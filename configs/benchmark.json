@@ -1,0 +1,18 @@
+{
+  "data": "data/processed/benchmark",
+  "output": "results/runs/benchmark",
+  "models": ["persistence", "gru", "xgboost", "cnn", "gnn", "graph_wavenet", "dcrnn", "stgnn"],
+  "seeds": [7, 19, 43],
+  "history_minutes": 120,
+  "horizons_minutes": [15, 30, 60, 120],
+  "hidden_dim": 64,
+  "message_layers": 3,
+  "epochs": 100,
+  "patience": 10,
+  "batch_size": 8,
+  "learning_rate": 0.001,
+  "stride": 1,
+  "device": "cpu",
+  "threads": 2,
+  "ablation": "none"
+}

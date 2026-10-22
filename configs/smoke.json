@@ -1,0 +1,18 @@
+{
+  "data": "data/processed/synthetic",
+  "output": "results/runs/smoke",
+  "models": ["persistence", "gru", "stgnn"],
+  "seeds": [7],
+  "history_minutes": 120,
+  "horizons_minutes": [15, 30, 60, 120],
+  "hidden_dim": 16,
+  "message_layers": 2,
+  "epochs": 2,
+  "patience": 2,
+  "batch_size": 4,
+  "learning_rate": 0.001,
+  "stride": 4,
+  "device": "cpu",
+  "threads": 2,
+  "ablation": "none"
+}

@@ -1,0 +1,75 @@
+{
+  "root": "../data/raw/example",
+  "network_id": "example",
+  "source": "REPLACE WITH DATASET DOI OR URL",
+  "version": "REPLACE WITH RELEASE IDENTIFIER",
+  "license": "REPLACE WITH VERIFIED RELEASE LICENSE",
+  "vertical_reference": "REPLACE WITH DOCUMENTED DATUM; depth above invert/ground",
+  "nodes": [
+    {
+      "file": "drain_nodes.csv",
+      "id": "id",
+      "type": 0,
+      "prefix": "drain_",
+      "base_elevation": "invert_m",
+      "rim_elevation": "rim_m",
+      "static": {"elevation_m": "invert_m", "capacity_m3s": "capacity_m3s"}
+    },
+    {
+      "file": "surface_nodes.csv",
+      "id": "id",
+      "type": 1,
+      "prefix": "surface_",
+      "base_elevation": "ground_m",
+      "surface_threshold_m": 0.1,
+      "grid_row": "row",
+      "grid_col": "col",
+      "static": {"elevation_m": "ground_m", "area_m2": "area_m2"}
+    }
+  ],
+  "edges": [
+    {
+      "file": "conduits.csv", "id": "id", "prefix": "pipe_",
+      "source": "from", "target": "to", "source_prefix": "drain_",
+      "target_prefix": "drain_", "relation": "drain",
+      "attributes": {"length_m": "length_m", "slope": "slope", "capacity_m3s": "capacity_m3s"}
+    },
+    {
+      "file": "conduits.csv", "id": "id", "prefix": "reverse_",
+      "source": "to", "target": "from", "source_prefix": "drain_",
+      "target_prefix": "drain_", "relation": "drain_reverse",
+      "attributes": {"length_m": "length_m", "capacity_m3s": "capacity_m3s"}
+    },
+    {
+      "file": "surface_edges.csv", "id": "id", "prefix": "surface_edge_",
+      "source": "from", "target": "to", "source_prefix": "surface_",
+      "target_prefix": "surface_", "relation": "surface",
+      "attributes": {"length_m": "length_m", "slope": "slope"}
+    },
+    {
+      "file": "connections.csv", "id": "id", "prefix": "up_",
+      "source": "drain", "target": "surface", "source_prefix": "drain_",
+      "target_prefix": "surface_", "relation": "drain_to_surface"
+    },
+    {
+      "file": "connections.csv", "id": "id", "prefix": "down_",
+      "source": "surface", "target": "drain", "source_prefix": "surface_",
+      "target_prefix": "drain_", "relation": "surface_to_drain"
+    }
+  ],
+  "events": [
+    {
+      "id": "storm_001", "family": "storm_001", "start": "2020-01-01T00:00:00",
+      "nodes": [
+        {"file": "storm_001_drain.csv", "id": "node_id", "prefix": "drain_",
+         "time": "minutes", "depth": "depth_m", "rain": "rain_m_per_s"},
+        {"file": "storm_001_surface.csv", "id": "node_id", "prefix": "surface_",
+         "time": "minutes", "depth": "depth_m", "rain": "rain_m_per_s"}
+      ],
+      "edges": [
+        {"file": "storm_001_flow.csv", "id": "edge_id", "prefix": "pipe_",
+         "time": "minutes", "flow": "flow_m3s"}
+      ]
+    }
+  ]
+}

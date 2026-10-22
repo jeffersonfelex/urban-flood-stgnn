@@ -1,0 +1,56 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\title{Coupled Drainage--Surface Graph Learning for Urban Flood Risk Nowcasting}
+\author{\IEEEauthorblockN{Author information pending venue instructions}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Working manuscript outline. This study will evaluate heterogeneous spatio-temporal
+graph learning using historical rainfall and hydraulic states. Public-data
+experiments, quantitative results, and conclusions are pending. This draft makes
+no claim of improved accuracy or operational readiness.
+\end{abstract}
+\begin{IEEEkeywords}
+urban flooding, graph neural networks, nowcasting, stormwater drainage
+\end{IEEEkeywords}
+
+\section{Introduction and Related Work}
+Describe infrastructure resilience and the forecasting question. Distinguish
+forecasts from hydraulic emulation conditioned on future forcing. Position against
+drainage transfer studies~\cite{garzon2026} and surface flood prediction~\cite{kazadi2024}.
+\textbf{PENDING: complete literature matrix.}
+
+\section{Method}
+Represent drainage and surface nodes with within-domain and exchange relations.
+For relation $r$, state-dependent messages have the form
+\begin{equation}
+ m_{ij,t}^{r}=\sigma\!\left(g_r(h_{i,t},h_{j,t},e_{ij})\right)
+ \phi_r(h_{i,t},h_{j,t},e_{ij}).
+\end{equation}
+Aggregate messages, update recurrent states, and predict depth increments,
+inundation scores, and signed edge flows. Explain train-only normalization,
+causal filling, masks, teacher forcing, calibration, and autoregressive rollout.
+Do not describe fixed connectivity as a learned changing topology.
+
+\section{Data and Experimental Protocol}
+\textbf{PENDING: releases, licenses, event counts, networks, units, sampling interval,
+thresholds, and split audit.} Evaluate 15, 30, 60, and 120 minute horizons. Compare
+persistence, GRU, XGBoost, surface CNN, non-recurrent GNN, and explicitly identified
+local graph baseline variants. Separate zero-shot transfer from target fine-tuning.
+
+\section{Results and Ablations}
+\textbf{PENDING: public-data experiments. No synthetic smoke results belong here.}
+Report physical-unit regression, flood discrimination/calibration, alerts,
+extremes, ranking, inference cost, and event-level uncertainty. Isolate exchange
+relations, dynamic gates, and the classification objective.
+
+\section{Limitations and Conclusion}
+Discuss simulated states, observation availability, future rainfall uncertainty,
+dataset scope, baseline modifications, and absence of conservation guarantees.
+\textbf{PENDING: conclusions supported by completed experiments.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
