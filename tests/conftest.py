@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from urban_flood_stgnn.data import (
@@ -7,6 +9,12 @@ from urban_flood_stgnn.data import (
     split_events,
     synthetic_dataset,
 )
+
+
+def pytest_configure(config):
+    # pytest creates --basetemp without parents; .cache/ is absent in fresh clones and CI.
+    if config.option.basetemp:
+        Path(config.option.basetemp).parent.mkdir(parents=True, exist_ok=True)
 
 
 @pytest.fixture

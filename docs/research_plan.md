@@ -42,13 +42,25 @@ Sensoriamento remoto fica fora desta versão.
 
 ## Artigo IEEE CCECE
 
-Alvo: CCECE 2027. Oito páginas é uma meta editorial, não um limite oficial confirmado.
-O anúncio da IEEE Toronto informa o evento em 23–26 de maio de 2027; prazo, trilha,
-anonimização e regras de páginas precisam ser verificados na chamada vigente.
-[Anúncio oficial](https://www.ieeetoronto.ca/event/40th-ieee-canadian-conference-on-electrical-and-computer-engineering-ccece-2027/).
+Alvo: CCECE 2027, de 23 a 26 de maio de 2027, na Toronto Metropolitan University.
+O [site oficial](https://attend.ieee.org/ccece-2027), consultado em 23/10/2026, informa:
 
-Distribuição: introdução/relacionados 1,5 página; método 2; dados/protocolo 1;
-resultados/ablações 2; limitações/conclusão 0,5; referências 1. Ajustar à chamada.
+| Item | Informação publicada |
+|---|---|
+| Artigo completo | Submissão até 25/01/2027; notificação 25/03/2027; versão final 15/04/2027 |
+| Tamanho | Até 8 páginas IEEE em duas colunas; 2 delas podem gerar taxa de excesso |
+| Pôster (alternativa) | 2 páginas; submissão até 01/04/2027 |
+| Trilha mais aderente | 6: Machine Learning, Data Analytics, Artificial Intelligence, and Computer Vision |
+
+A [chamada](https://attend.ieee.org/ccece-2027/call-for-paper/) não informa regras de
+anonimização, e o botão de submissão ainda aponta para um caminho de 2026. Reconferir
+ambos antes de submeter. Do dia da consulta até o prazo restam cerca de 13 semanas;
+o roadmap de 12 semanas só cabe se a fase de viabilidade começar imediatamente.
+
+Distribuição para 6 páginas sem taxa: introdução/relacionados 1; método 1,5;
+dados/protocolo 0,75; resultados/ablações 1,75; limitações/conclusão 0,25;
+referências 0,75. As 2 páginas pagas ficam para resultados, se o orçamento permitir.
+Candidatos de literatura estão em [literature.md](literature.md).
 
 Títulos candidatos:
 
@@ -90,7 +102,8 @@ Títulos candidatos:
 ## Estado da implementação
 
 Software para dados canônicos, conversão CSV, modelos locais, treino, avaliação,
-transferência, inferência, sensibilidades e testes implementado. O smoke sintético
+transferência, inferência, sensibilidades, comparação pareada por família e testes
+implementado. O smoke sintético
 verifica integração. Aquisição/auditoria de datasets reais, extração de formatos
 brutos, revisão bibliográfica completa, experimentos científicos e submissão permanecem
 pendentes. A existência do código não significa conclusão das semanas de pesquisa.

@@ -14,8 +14,9 @@ Use `tests/` for synthetic fixtures and regression tests, `configs/` for JSON ex
 - `uv run ruff format --check src tests`: verify formatting; omit `--check` to format.
 - `uv run python -m urban_flood_stgnn synthetic`: generate software-verification data.
 - `uv run python -m urban_flood_stgnn run --config configs/smoke.json`: train and evaluate a small experiment.
+- `uv run python -m urban_flood_stgnn compare --baseline RUN/MODEL --candidate RUN/MODEL`: paired event differences with a storm-family bootstrap; refuses runs with different data or test events.
 
-Use a new output directory for each run. Commands refuse to overwrite existing experiments. See `README.md` for import, validation, merge, and checkpoint inference commands.
+Python is pinned to 3.12 in `.python-version`. Keep the virtual environment outside synced folders (set `UV_PROJECT_ENVIRONMENT`). Use a new output directory for each run. Commands refuse to overwrite existing experiments. See `README.md` for import, validation, merge, and checkpoint inference commands.
 
 ## Coding Style & Naming Conventions
 
@@ -25,7 +26,11 @@ Use four spaces, 100-character lines, `snake_case` functions/modules, and `Pasca
 
 Use pytest files named `test_*.py`. Test causal filling, event-family separation, train-only normalization, horizon alignment, missing targets, rollout, and metrics. Run affected tests and Ruff before submitting. No coverage percentage is mandated.
 
-Use only information available at forecast emission. Preserve event families across networks. Calibrate and choose thresholds on validation, then freeze for testing. Synthetic results verify software; public-data validation remains pending. Label local baseline variants accurately and never invent research results.
+Seeds must change initialization, batch order, and teacher forcing; `sensor_dropout` removes a fixed sensor set per event, never per window. Compare models with `compare`, not by overlapping per-seed intervals. Literature claims need a verified DOI and a read paper; `docs/literature.md` lists candidates only. Use only information available at forecast emission. Preserve event families across networks. Calibrate and choose thresholds on validation, then freeze for testing. Synthetic results verify software; public-data validation remains pending. Label local baseline variants accurately and never invent research results.
+
+## Branching
+
+Work on a feature branch, merge it into `develop`, then merge `develop` into `main` (production). Never commit directly to `main`. No CI/CD gate is required yet; run pytest and Ruff locally before each merge.
 
 ## Commit & Pull Request Guidelines
 
