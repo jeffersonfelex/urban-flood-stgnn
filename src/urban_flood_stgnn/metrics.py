@@ -101,20 +101,44 @@ def bootstrap_events(values, seed=7, repetitions=1000) -> dict:
     }
 
 
-def peak_metrics(truth, prediction, mask, dt_minutes):
-    """Per-rollout peak errors over valid nodes, not across unrelated windows."""
-    depth_errors, time_errors = [], []
-    for node in range(truth.shape[1]):
-        valid = mask[:, node]
-        if not valid.any():
-            continue
-        true = np.where(valid, truth[:, node], -np.inf)
-        pred = np.where(valid, prediction[:, node], -np.inf)
-        depth_errors.append(abs(float(pred.max() - true.max())))
-        time_errors.append(abs(int(pred.argmax()) - int(true.argmax())) * dt_minutes)
+def cluster_bootstrap(values, clusters, seed=7, repetitions=1000) -> dict:
+    """Resample whole clusters, e.g. storm families shared by events in several networks.
+
+    The statistic is the event-weighted mean of the resampled clusters' events.
+    """
+    values = np.asarray([np.nan if v is None else v for v in values], dtype=float)
+    clusters = np.asarray(clusters)
+    keep = np.isfinite(values)
+    values, clusters = values[keep], clusters[keep]
+    if not len(values):
+        return {"mean": None, "ci95": None, "events": 0, "clusters": 0}
+    labels, index = np.unique(clusters, return_inverse=True)
+    sums = np.bincount(index, weights=values, minlength=len(labels))
+    counts = np.bincount(index, minlength=len(labels))
+    draws = np.random.default_rng(seed).integers(0, len(labels), (repetitions, len(labels)))
+    samples = sums[draws].sum(axis=1) / counts[draws].sum(axis=1)
     return {
-        "peak_mae_m": float(np.mean(depth_errors)) if depth_errors else None,
-        "peak_time_mae_minutes": float(np.mean(time_errors)) if time_errors else None,
+        "mean": float(values.mean()),
+        "ci95": np.quantile(samples, [0.025, 0.975]).tolist(),
+        "events": len(values),
+        "clusters": len(labels),
+    }
+
+
+def peak_metrics(truth, prediction, mask, dt_minutes):
+    """Per-rollout peak errors over valid nodes, not across unrelated windows.
+
+    truth, prediction, mask: [steps, nodes]; depths in m, dt in minutes.
+    """
+    nodes = np.asarray(mask, dtype=bool).any(axis=0)
+    if not nodes.any():
+        return {"peak_mae_m": None, "peak_time_mae_minutes": None}
+    true = np.where(mask, truth, -np.inf)[:, nodes]
+    pred = np.where(mask, prediction, -np.inf)[:, nodes]
+    timing = np.abs(pred.argmax(axis=0) - true.argmax(axis=0)) * dt_minutes
+    return {
+        "peak_mae_m": float(np.abs(pred.max(axis=0) - true.max(axis=0)).mean(dtype=float)),
+        "peak_time_mae_minutes": float(timing.mean()),
     }
 
 
@@ -123,44 +147,47 @@ def alert_metrics(event, records, threshold):
 
     An alert is positive if any forecast step exceeds the frozen probability threshold.
     False alert episodes merge consecutive positive issue windows with no true crossing.
+    Records share one rollout length; prob and mask are [steps, nodes].
     """
-    leads, missed, eligible, false_episodes = [], 0, 0, 0
+    leads, missed, eligible = [], 0, 0
+    if not records:
+        return {
+            "evaluable_node_event_onsets": 0,
+            "missed_onsets": 0,
+            "mean_lead_minutes": None,
+            "false_alert_node_episodes": 0,
+        }
     dt = float(event.minutes[1] - event.minutes[0])
-    truth = event.depth > event.graph.flood_threshold
-    for node in range(truth.shape[1]):
-        onsets = np.flatnonzero(truth[1:, node] & ~truth[:-1, node]) + 1
-        onsets = [t for t in onsets if np.isfinite(event.depth[t - 1 : t + 1, node]).all()]
-        for onset in onsets:
-            candidates = [
-                r
-                for r in records
-                if r["issue"] < onset <= r["issue"] + len(r["prob"])
-                and r["mask"][onset - r["issue"] - 1, node]
-            ]
-            if not candidates:
-                continue
-            eligible += 1
-            alarms = [r["issue"] for r in candidates if np.any(r["prob"][:, node] >= threshold)]
-            if alarms:
-                leads.append((onset - min(alarms)) * dt)
-            else:
-                missed += 1
-        previous_false = False
-        previous_issue = None
-        issue_gaps = np.diff(sorted({r["issue"] for r in records}))
-        issue_stride = int(issue_gaps.min()) if len(issue_gaps) else 1
-        for record in sorted(records, key=lambda r: r["issue"]):
-            start = record["issue"] + 1
-            valid = record["mask"][:, node]
-            future = truth[start : start + len(valid), node]
-            false = bool(
-                valid.all() and (record["prob"][:, node] >= threshold).any() and not future.any()
-            )
-            adjacent = (
-                previous_issue is not None and record["issue"] - previous_issue == issue_stride
-            )
-            false_episodes += int(false and not (previous_false and adjacent))
-            previous_false, previous_issue = false, record["issue"]
+    truth = event.depth > event.graph.flood_threshold  # [T, N]; NaN depth is not flooded
+    records = sorted(records, key=lambda r: r["issue"])
+    issues = np.array([r["issue"] for r in records])  # [R], ascending
+    mask = np.stack([r["mask"] for r in records]).astype(bool)  # [R, S, N]
+    alarm = np.stack([(r["prob"] >= threshold).any(axis=0) for r in records])  # [R, N]
+    steps = mask.shape[1]
+    finite = np.isfinite(event.depth)
+    rising = truth[1:] & ~truth[:-1] & finite[1:] & finite[:-1]  # [T-1, N]
+    for node, before in zip(*np.nonzero(rising.T), strict=True):
+        onset = before + 1
+        offset = onset - issues - 1  # rollout index of the onset in each window
+        rows = np.flatnonzero((offset >= 0) & (offset < steps))
+        rows = rows[mask[rows, offset[rows], node]]
+        if not len(rows):
+            continue
+        eligible += 1
+        alarmed = rows[alarm[rows, node]]
+        if len(alarmed):
+            leads.append((onset - issues[alarmed].min()) * dt)
+        else:
+            missed += 1
+    # Flooded-step counts inside each rollout window, via cumulative sums over time.
+    flooded = np.concatenate([np.zeros((1, truth.shape[1]), int), np.cumsum(truth, axis=0)])
+    start = np.minimum(issues + 1, len(truth))
+    future = flooded[np.minimum(start + steps, len(truth))] - flooded[start] > 0  # [R, N]
+    false = mask.all(axis=1) & alarm & ~future
+    gaps = np.diff(np.unique(issues))
+    adjacent = np.r_[False, np.diff(issues) == (int(gaps.min()) if len(gaps) else 1)]
+    continued = np.vstack([np.zeros_like(false[:1]), false[:-1]]) & adjacent[:, None]
+    false_episodes = int((false & ~continued).sum())
     return {
         "evaluable_node_event_onsets": eligible,
         "missed_onsets": missed,

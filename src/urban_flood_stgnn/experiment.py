@@ -7,6 +7,7 @@ import importlib.metadata
 import json
 import random
 import time
+import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -22,6 +23,7 @@ from urban_flood_stgnn.metrics import (
     bootstrap_events,
     choose_threshold,
     classification,
+    cluster_bootstrap,
     peak_metrics,
     ranking,
     regression,
@@ -116,7 +118,8 @@ def to_device(batch, device):
     return {k: v.to(device) if isinstance(v, torch.Tensor) else v for k, v in batch.items()}
 
 
-def fit_model(model, train, val, config, directory, epochs=None):
+def fit_model(model, train, val, config, directory, seed, epochs=None):
+    """Batch order depends on the run seed, so seed spread covers data order and init."""
     optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate)
     best, stale, history = float("inf"), 0, []
     count = epochs or config.epochs
@@ -130,7 +133,7 @@ def fit_model(model, train, val, config, directory, epochs=None):
         model.train()
         losses = []
         forcing = max(0.0, 1 - epoch / max(1, count / 2))
-        for batch in train.batches(config.batch_size, seed=config.seeds[0] + epoch):
+        for batch in train.batches(config.batch_size, seed=seed + epoch):
             batch = to_device(batch, config.device)
             graph = cache[batch["graph"].network_id]
             optimizer.zero_grad()
@@ -198,7 +201,7 @@ def fit_model(model, train, val, config, directory, epochs=None):
 
 def predict_records(model, windows, config, seed=7):
     records = []
-    rng = np.random.default_rng(seed)
+    lost = {}  # (network, event) -> sensors absent for the whole event
     cache = {
         e.graph.network_id: windows.norm.graph_tensors(e.graph, config.device)
         for e in windows.events
@@ -209,7 +212,13 @@ def predict_records(model, windows, config, seed=7):
         graph = cache[sample["event"].graph.network_id]
         sample["x"] = sample["x"].copy()
         if config.sensor_dropout:
-            missing = rng.random(sample["x"].shape[1]) < config.sensor_dropout
+            event = sample["event"]
+            key = (event.graph.network_id, event.event_id)
+            if key not in lost:
+                # A failed sensor stays failed for the entire event; set depends on seed and event.
+                rng = np.random.default_rng([seed, zlib.crc32("|".join(key).encode())])
+                lost[key] = rng.random(sample["x"].shape[1]) < config.sensor_dropout
+            missing = lost[key]
             sample["x"][:, missing, 0] = 0  # train mean; do not reveal hidden sensor history
             sample["x"][:, missing, 2] = 0
         started = time.perf_counter()
@@ -310,6 +319,7 @@ def summarize(records, calibration, threshold, extreme_cutoff, seed):
         result = {
             "network": network_id,
             "event": event_id,
+            "family": event.family_id,
             "rainfall_total_mm": total,
             "extreme": total is not None and extreme_cutoff is not None and total > extreme_cutoff,
             "horizons": {},
@@ -510,7 +520,9 @@ def run(config: Config) -> dict:
                 model = Forecaster(
                     norm, name, config.hidden_dim, config.message_layers, config.ablation
                 ).to(config.device)
-                history = fit_model(model, windows["train"], windows["val"], config, directory)
+                history = fit_model(
+                    model, windows["train"], windows["val"], config, directory, seed
+                )
                 if adaptation:
                     adapt_windows = {
                         k: Windows(
@@ -523,7 +535,12 @@ def run(config: Config) -> dict:
                         for k, partition in adaptation.items()
                     }
                     history += fit_model(
-                        model, adapt_windows["train"], adapt_windows["val"], config, directory
+                        model,
+                        adapt_windows["train"],
+                        adapt_windows["val"],
+                        config,
+                        directory,
+                        seed,
                     )
                 trained_events = splits["train"] + (adaptation["train"] if adaptation else [])
                 model.flow_relations = sorted(
@@ -567,6 +584,78 @@ def run(config: Config) -> dict:
             print(f"{name} seed={seed}: completed ({training_seconds:.2f}s training)", flush=True)
     write_json(root / "summary.json", reports)
     return reports
+
+
+COMPARISONS = {
+    # name: (report section, key, lower is better)
+    "depth_rmse_m": ("depth_m", "rmse", True),
+    "surface_depth_rmse_m": ("surface_depth_m", "rmse", True),
+    "flood_csi": ("flood", "csi", False),
+    "flood_pr_auc": ("flood", "pr_auc", False),
+}
+
+
+def _event_seed_means(reports, horizon, section, key):
+    """Average each test event over the seeds where the metric is defined."""
+    values = {}
+    for report in reports:
+        for event in report["events"]:
+            if "family" not in event:
+                raise ValueError("report predates family records; rerun the experiment")
+            value = event["horizons"][horizon][section].get(key)
+            entry = values.setdefault((event["network"], event["event"]), (event["family"], []))
+            if value is not None:
+                entry[1].append(value)
+    return {k: (family, float(np.mean(v)) if v else None) for k, (family, v) in values.items()}
+
+
+def compare(baseline, candidate, seed=7, repetitions=1000) -> dict:
+    """Paired candidate-minus-baseline event differences, bootstrapped by storm family.
+
+    `baseline` and `candidate` are RUN_DIR/MODEL prefixes of RUN_DIR/MODEL_seedN/report.json.
+    Both runs must share dataset hashes and test events; ablations may be separate runs.
+    """
+    runs, reports = {}, {}
+    for role, prefix in (("baseline", Path(baseline)), ("candidate", Path(candidate))):
+        provenance = prefix.parent / "provenance.json"
+        runs[role] = json.loads(provenance.read_text(encoding="utf-8"))
+        paths = sorted(prefix.parent.glob(f"{prefix.name}_seed*/report.json"))
+        if not paths:
+            raise FileNotFoundError(f"no reports match {prefix}_seed*/report.json")
+        rows = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+        reports[role] = sorted(rows, key=lambda r: r["seed"])
+    if runs["baseline"]["sha256"] != runs["candidate"]["sha256"]:
+        raise ValueError("runs used different dataset files; paired comparison is invalid")
+    if runs["baseline"]["splits"]["test"] != runs["candidate"]["splits"]["test"]:
+        raise ValueError("runs evaluated different test events; paired comparison is invalid")
+    horizons = list(reports["baseline"][0]["events"][0]["horizons"])
+    result = {
+        "baseline": str(baseline),
+        "candidate": str(candidate),
+        "seeds": {role: [r["seed"] for r in rows] for role, rows in reports.items()},
+        "synthetic": any(r["synthetic"] for rows in reports.values() for r in rows),
+        "difference": "candidate - baseline of seed-averaged event metrics",
+        "note": "Family-cluster bootstrap; no multiplicity correction across horizons/metrics.",
+        "horizons": {},
+    }
+    for horizon in horizons:
+        result["horizons"][horizon] = {}
+        for name, (section, key, lower) in COMPARISONS.items():
+            base = _event_seed_means(reports["baseline"], horizon, section, key)
+            cand = _event_seed_means(reports["candidate"], horizon, section, key)
+            paired = [
+                (family, cand[k][1] - value)
+                for k, (family, value) in sorted(base.items())
+                if value is not None and k in cand and cand[k][1] is not None
+            ]
+            differences = [d for _, d in paired]
+            summary = cluster_bootstrap(differences, [f for f, _ in paired], seed, repetitions)
+            summary["lower_is_better"] = lower
+            summary["candidate_better_events"] = int(
+                sum(d < 0 if lower else d > 0 for d in differences)
+            )
+            result["horizons"][horizon][name] = summary
+    return result
 
 
 def _peak_memory():
@@ -634,7 +723,8 @@ def forecast(checkpoint_path, data, network, event_id, output, issue=None, expla
     def predict(inputs, tensors):
         with torch.no_grad():
             result = model(inputs, tensors, max_steps)
-        depth = result["depth"][0].numpy() * norm.depth_std + norm.depth_mean
+        # Same nonnegative depth contract as predict_records, despite float round-off.
+        depth = np.maximum(0, result["depth"][0].numpy() * norm.depth_std + norm.depth_mean)
         scores = result["logits"][0].numpy()
         if config.ablation == "regression_only":
             scores = (depth - event.graph.flood_threshold) / norm.depth_std
