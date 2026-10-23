@@ -8,7 +8,7 @@ from pathlib import Path
 
 from urban_flood_stgnn.adapters import import_csv, merge_datasets
 from urban_flood_stgnn.data import load_dataset, split_events, synthetic_dataset
-from urban_flood_stgnn.experiment import Config, forecast, run
+from urban_flood_stgnn.experiment import Config, compare, forecast, run
 
 
 def main(argv=None):
@@ -39,6 +39,12 @@ def main(argv=None):
     prediction.add_argument("--issue-index", type=int)
     prediction.add_argument("--output", required=True)
     prediction.add_argument("--explain", action="store_true")
+    paired = commands.add_parser(
+        "compare", help="paired event differences between two RUN_DIR/MODEL prefixes"
+    )
+    paired.add_argument("--baseline", required=True, help="e.g. results/runs/x/persistence")
+    paired.add_argument("--candidate", required=True, help="e.g. results/runs/x/stgnn")
+    paired.add_argument("--seed", type=int, default=7)
     args = parser.parse_args(argv)
     try:
         if args.command == "synthetic":
@@ -74,6 +80,8 @@ def main(argv=None):
                     args.explain,
                 )
             )
+        elif args.command == "compare":
+            print(json.dumps(compare(args.baseline, args.candidate, args.seed), indent=2))
         else:
             values = json.loads(Path(args.config).read_text(encoding="utf-8"))
             if args.output:

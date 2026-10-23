@@ -4,7 +4,7 @@ import pytest
 import torch
 
 from urban_flood_stgnn.cli import main
-from urban_flood_stgnn.experiment import Config, calibrate, forecast, run
+from urban_flood_stgnn.experiment import Config, calibrate, compare, forecast, run
 
 
 def test_end_to_end_and_safe_checkpoint(dataset, tmp_path):
@@ -48,6 +48,44 @@ def test_end_to_end_and_safe_checkpoint(dataset, tmp_path):
     assert prediction_meta["issue_index"] == 39
     with pytest.raises(FileExistsError):
         run(config)
+    paired = compare(output / "persistence", output / "stgnn")
+    rmse = paired["horizons"]["60"]["depth_rmse_m"]
+    assert rmse["events"] == len(report["events"]) and rmse["clusters"] == rmse["events"]
+    assert rmse["ci95"][0] <= rmse["mean"] <= rmse["ci95"][1]
+    assert paired["synthetic"] and paired["seeds"] == {"baseline": [7], "candidate": [7]}
+    itself = compare(output / "stgnn", output / "stgnn")["horizons"]["15"]["depth_rmse_m"]
+    assert itself["mean"] == 0 and itself["ci95"] == [0, 0]
+    assert itself["candidate_better_events"] == 0
+    other = tmp_path / "other_run"
+    other.mkdir()
+    provenance = json.loads((output / "provenance.json").read_text())
+    provenance["sha256"]["manifest.json"] = "different"
+    (other / "provenance.json").write_text(json.dumps(provenance))
+    (other / "stgnn_seed7").mkdir()
+    (other / "stgnn_seed7/report.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="different dataset"):
+        compare(output / "stgnn", other / "stgnn")
+
+
+def test_training_batch_order_follows_run_seed(dataset, tmp_path, monkeypatch):
+    from urban_flood_stgnn.data import Windows
+    from urban_flood_stgnn.experiment import fit_model
+    from urban_flood_stgnn.models import Forecaster
+
+    _, _, splits, norm, _ = dataset
+    train = Windows(splits["train"], norm, stride=16)
+    val = Windows(splits["val"], norm, stride=16)
+    used, original = [], Windows.batches
+
+    def spy(self, batch_size, seed=None):
+        if self is train:
+            used.append(seed)
+        return original(self, batch_size, seed)
+
+    monkeypatch.setattr(Windows, "batches", spy)
+    config = Config("unused", "unused", seeds=[7, 19], epochs=2, hidden_dim=8)
+    fit_model(Forecaster(norm, "gru", hidden=8), train, val, config, tmp_path, seed=19)
+    assert used == [19, 20]
 
 
 def test_single_class_calibration_is_finite():
@@ -152,3 +190,28 @@ def test_spatial_transfer_and_finetuning(dataset, tmp_path, fraction):
     provenance = json.loads((output / "provenance.json").read_text())
     assert all(e["network"] == "toy" for e in provenance["splits"]["train"])
     assert bool(provenance["adaptation"]) == bool(fraction)
+
+
+def test_sensor_dropout_is_fixed_within_event_and_varies_by_seed(dataset):
+    import numpy as np
+
+    from urban_flood_stgnn.data import Windows
+    from urban_flood_stgnn.experiment import predict_records
+
+    _, _, splits, norm, _ = dataset
+    windows = Windows(splits["test"], norm, stride=4)
+    config = Config("unused", "unused", sensor_dropout=0.5)
+
+    def hidden(seed):
+        sets = {}
+        for record in predict_records("persistence", windows, config, seed):
+            # persistence repeats the last depth; hidden sensors equal the train mean.
+            key = record["event"].event_id
+            sets.setdefault(key, set()).add(
+                tuple(np.isclose(record["depth"][0], norm.depth_mean, atol=1e-6))
+            )
+        return sets
+
+    first = hidden(7)
+    assert all(len(v) == 1 for v in first.values())
+    assert first != hidden(19)

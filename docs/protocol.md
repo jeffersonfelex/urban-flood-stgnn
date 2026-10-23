@@ -82,7 +82,9 @@ usada no cenário com ajuste; zero-shot usa validação origem. A fração de aj
 arredondada para cima por família, com quantidade efetiva registrada. Não confundir
 10% dos eventos com 10% das janelas altamente correlacionadas.
 
-O modo `sensor_dropout` recalibra a validação para o cenário de sensores escolhido.
+No modo `sensor_dropout`, cada evento perde um conjunto fixo de sensores em todas as
+janelas, sorteado por seed e identidade do evento (falha persistente, não ruído por janela).
+Ele recalibra a validação para o cenário de sensores escolhido.
 Uma análise adicional de robustez com calibrador fixo deve usar o mesmo checkpoint
 e datasets de teste mascarados, preservando os alvos e seus manifestos originais.
 
@@ -107,10 +109,21 @@ Extremos são eventos cuja chuva média espacial acumulada excede o percentil 90
 eventos de treino. Eventos com chuva incompleta ficam sem classificação de extremo.
 Reportar número de eventos, desempenho extremo e degradação frente ao conjunto geral.
 
-O código produz intervalos bootstrap de 95% por evento para RMSE e CSI, separadamente
-por seed. Esses intervalos não são intervalos entre seeds nem testes de superioridade.
-Comparações científicas finais devem usar diferenças pareadas por evento e explicitar
-dependências entre eventos e redes. Latência é medida por emissão, após construção
+NSE por evento agrega nós e janelas; a variância espacial entre nós o infla, então
+não comparar com NSE calculado por nó na literatura. CSI, precisão e recall ficam
+indefinidos quando o denominador é nulo (por exemplo, evento seco sem alarmes); esses
+eventos saem das médias e do bootstrap, e o número de eventos usados é reportado.
+
+`summary.json` traz intervalos bootstrap de 95% por evento para RMSE e CSI, separadamente
+por seed. Eles tratam eventos como independentes e não são testes de superioridade.
+Comparações entre modelos ou ablações usam `compare`: diferenças candidato − baseline
+pareadas por evento, com cada evento médio entre as seeds disponíveis, e reamostragem
+de famílias de chuva inteiras, pois a mesma tempestade em redes diferentes gera eventos
+dependentes. O comando também conta os eventos favoráveis ao candidato. Não há correção
+para múltiplos horizontes e métricas; com poucas famílias de teste o intervalo percentil
+é instável. Seeds variam inicialização, ordem dos batches e teacher forcing.
+
+Latência é medida por emissão, após construção
 dos tensores; memória reportada é o pico do processo, não memória exclusiva do modelo.
 
 ## Critério de conclusão
