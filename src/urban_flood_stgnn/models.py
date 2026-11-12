@@ -146,7 +146,8 @@ class Forecaster(nn.Module):
     """Shared causal rollout interface for graph and temporal model comparisons.
 
     x: [batch, history, nodes, 4] (normalized depth/rain and observation masks).
-    Returns normalized depth, flood logits, and signed normalized edge flow.
+    Returns normalized depth, flood logits, signed normalized edge flow and velocity (scaled per
+    relation), and normalized stored volume (scaled per node type).
     Only optional training teacher targets may contain future information.
     """
 
@@ -184,6 +185,11 @@ class Forecaster(nn.Module):
         self.flow_head = nn.Sequential(
             nn.Linear(hidden * 2 + 6, hidden), nn.SiLU(), nn.Linear(hidden, 1)
         )
+        # Auxiliary heads are always built so runs with and without aux losses share an init.
+        self.velocity_head = nn.Sequential(
+            nn.Linear(hidden * 2 + 6, hidden), nn.SiLU(), nn.Linear(hidden, 1)
+        )
+        self.volume_head = nn.Linear(hidden, 1)
 
     def encode(self, values, graph):
         b, n, _ = values.shape
@@ -233,7 +239,7 @@ class Forecaster(nn.Module):
             for t in range(x.shape[1]):
                 hidden = self.recurrent(self.encode(x[:, t], graph), hidden, graph)
         current = x[:, -1, :, 0]
-        depths, logits, flows = [], [], []
+        depths, logits, flows, velocities, volumes = [], [], [], [], []
         source, target = graph["edge_index"]
         attrs = graph["edge_attr"].unsqueeze(0).expand(x.shape[0], -1, -1)
         for step in range(steps):
@@ -245,11 +251,10 @@ class Forecaster(nn.Module):
             depth = (physical - self.depth_mean) / self.depth_std
             depths.append(depth)
             logits.append(self.flood_head(hidden).squeeze(-1))
-            flows.append(
-                self.flow_head(
-                    torch.cat([hidden[:, source], hidden[:, target], attrs], dim=-1)
-                ).squeeze(-1)
-            )
+            pairs = torch.cat([hidden[:, source], hidden[:, target], attrs], dim=-1)
+            flows.append(self.flow_head(pairs).squeeze(-1))
+            velocities.append(self.velocity_head(pairs).squeeze(-1))
+            volumes.append(self.volume_head(hidden).squeeze(-1))
             current = depth
             if teacher is not None and teacher_forcing > 0:
                 choose = torch.rand_like(current) < teacher_forcing
@@ -272,4 +277,6 @@ class Forecaster(nn.Module):
             "depth": torch.stack(depths, 1),
             "logits": torch.stack(logits, 1),
             "flow": torch.stack(flows, 1),
+            "velocity": torch.stack(velocities, 1),
+            "volume": torch.stack(volumes, 1),
         }

@@ -110,6 +110,11 @@ Modifique uma cópia da configuração para cada experimento:
 - `train_network` e `test_network`: redes origem e destino para transferência.
 - `finetune_fraction`: `0.0` para ausência de ajuste; `0.1` para ajuste com famílias
   do treino da rede destino, arredondado para cima e registrado na proveniência.
+- `aux_weights`: pesos de perdas auxiliares, `{"velocity": w, "volume": w, "peak": w}`; vazio
+  por padrão (sem efeito). Compare com e sem eles usando `compare`, nunca por intervalos por
+  seed. `velocity` e `volume` exigem esses campos nos eventos (veja o contrato de dados); `peak`
+  penaliza o erro do pico de profundidade por nó ao longo do horizonte. O relatório traz vazão,
+  velocidade e volume por relação/tipo de nó. Os pesos devem ser escolhidos na validação.
 - `seeds`: `[7, 19, 43]` no benchmark; `device`: `cpu` por padrão.
 
 A calibração é ajustada na validação do cenário configurado. Para estudos de robustez

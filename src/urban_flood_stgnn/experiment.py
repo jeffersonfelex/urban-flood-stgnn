@@ -17,7 +17,7 @@ from sklearn.linear_model import LogisticRegression
 
 from urban_flood_stgnn import __version__
 from urban_flood_stgnn.baselines import BoostedTrees, persistence
-from urban_flood_stgnn.data import Normalizer, Windows, load_dataset, split_events
+from urban_flood_stgnn.data import RELATIONS, Normalizer, Windows, load_dataset, split_events
 from urban_flood_stgnn.metrics import (
     alert_metrics,
     bootstrap_events,
@@ -29,6 +29,8 @@ from urban_flood_stgnn.metrics import (
     regression,
 )
 from urban_flood_stgnn.models import Forecaster
+
+AUX_LOSSES = {"velocity", "volume", "peak"}
 
 
 @dataclass
@@ -53,8 +55,12 @@ class Config:
     train_network: str | None = None
     test_network: str | None = None
     finetune_fraction: float = 0.0
+    # Extra loss weights on top of depth/flood/flow: velocity, volume, peak (all off by default).
+    aux_weights: dict[str, float] = field(default_factory=dict)
 
     def validate(self):
+        if not set(self.aux_weights) <= AUX_LOSSES or min(self.aux_weights.values(), default=0) < 0:
+            raise ValueError(f"aux_weights keys must be in {sorted(AUX_LOSSES)} with weights >= 0")
         known = {"persistence", "xgboost", *Forecaster.KINDS}
         if not self.models or not set(self.models) <= known or not self.seeds:
             raise ValueError(f"models must be selected from {sorted(known)}; seeds cannot be empty")
@@ -92,7 +98,18 @@ def masked_mean(values, mask):
     return values[mask].mean() if mask.any() else values.sum() * 0
 
 
-def objective(output, batch, graph, norm, regression_only=False, surface_only=False):
+def grouped_mean(error, mask, groups, count):
+    """Average per relation/node type, then sum, so 16 pipes are not drowned by 8,000 cells."""
+    total = error.sum() * 0
+    for group in range(count):
+        total = total + masked_mean(error, mask & (groups == group)[None, None])
+    return total
+
+
+def objective(
+    output, batch, graph, norm, regression_only=False, surface_only=False, aux_weights=None
+):
+    aux = aux_weights or {}
     mask = batch["mask"]
     if surface_only:
         mask = mask & (graph["node_type"] == 1)[None, None]
@@ -109,8 +126,27 @@ def objective(output, batch, graph, norm, regression_only=False, surface_only=Fa
             pos_weight=weight,
         )
         loss = loss + masked_mean(flood_loss, mask)
+    edges, nodes = graph["edge_type"], graph["node_type"]
     if not surface_only:
-        loss = loss + masked_mean((output["flow"] - batch["flow"]) ** 2, batch["flow_mask"])
+        flow = (output["flow"] - batch["flow"]) ** 2
+        loss = loss + grouped_mean(flow, batch["flow_mask"], edges, len(RELATIONS))
+        if aux.get("velocity"):
+            error = (output["velocity"] - batch["velocity"]) ** 2
+            loss = loss + aux["velocity"] * grouped_mean(
+                error, batch["velocity_mask"], edges, len(RELATIONS)
+            )
+    if aux.get("volume"):
+        observed = batch["volume_mask"]
+        if surface_only:
+            observed = observed & (nodes == 1)[None, None]
+        error = (output["volume"] - batch["volume"]) ** 2
+        loss = loss + aux["volume"] * grouped_mean(error, observed, nodes, 2)
+    if aux.get("peak"):
+        # Rollout peak depth per node; finite fill keeps masked entries out of the gradient.
+        floor = -1e9
+        peak_true = batch["y"].masked_fill(~mask, floor).amax(dim=1)
+        peak_pred = output["depth"].masked_fill(~mask, floor).amax(dim=1)
+        loss = loss + aux["peak"] * masked_mean((peak_pred - peak_true) ** 2, mask.any(dim=1))
     return loss
 
 
@@ -152,6 +188,7 @@ def fit_model(model, train, val, config, directory, seed, epochs=None):
                 norm,
                 config.ablation == "regression_only",
                 model.kind == "cnn",
+                config.aux_weights,
             )
             if not torch.isfinite(loss):
                 raise RuntimeError("nonfinite training loss; inspect data and normalization")
@@ -222,7 +259,11 @@ def predict_records(model, windows, config, seed=7):
             sample["x"][:, missing, 0] = 0  # train mean; do not reveal hidden sensor history
             sample["x"][:, missing, 2] = 0
         started = time.perf_counter()
+        etype, ntype = sample["event"].graph.edge_type, sample["event"].graph.node_type
         flow = np.full(sample["flow"].shape, np.nan)
+        velocity = np.full(sample["velocity"].shape, np.nan)
+        volume = np.full(sample["volume"].shape, np.nan)
+        velocity_mask, volume_mask = sample["velocity_mask"].copy(), sample["volume_mask"].copy()
         if model == "persistence":
             normalized = persistence(sample)
             score = None
@@ -241,9 +282,22 @@ def predict_records(model, windows, config, seed=7):
             if config.ablation == "regression_only":
                 score = None
             if model.kind != "cnn":
-                flow = output["flow"][0].cpu().numpy() * norm.flow_std + norm.flow_mean
+                flow = (
+                    output["flow"][0].cpu().numpy() * norm.flow_std[etype] + norm.flow_mean[etype]
+                )
                 supported = getattr(model, "flow_relations", [])
-                flow[:, ~np.isin(sample["event"].graph.edge_type, supported)] = np.nan
+                flow[:, ~np.isin(etype, supported)] = np.nan
+                # Auxiliary heads count only where the training events had that target.
+                velocity = (
+                    output["velocity"][0].cpu().numpy() * norm.velocity_std[etype]
+                    + norm.velocity_mean[etype]
+                )
+                velocity_mask &= np.isin(etype, getattr(model, "velocity_relations", []))
+                volume = (
+                    output["volume"][0].cpu().numpy() * norm.volume_std[ntype]
+                    + norm.volume_mean[ntype]
+                )
+                volume_mask &= np.isin(ntype, getattr(model, "volume_types", []))
         if config.device.startswith("cuda"):
             torch.cuda.synchronize()
         latency = time.perf_counter() - started
@@ -263,9 +317,16 @@ def predict_records(model, windows, config, seed=7):
                 "depth": depth,
                 "score": score,
                 "mask": mask,
-                "flow_truth": sample["flow"] * norm.flow_std + norm.flow_mean,
+                "flow_truth": sample["flow"] * norm.flow_std[etype] + norm.flow_mean[etype],
                 "flow": flow,
                 "flow_mask": sample["flow_mask"],
+                "velocity_truth": sample["velocity"] * norm.velocity_std[etype]
+                + norm.velocity_mean[etype],
+                "velocity": velocity,
+                "velocity_mask": velocity_mask,
+                "volume_truth": sample["volume"] * norm.volume_std[ntype] + norm.volume_mean[ntype],
+                "volume": volume,
+                "volume_mask": volume_mask,
                 "latency_seconds": latency,
             }
         )
@@ -335,17 +396,47 @@ def summarize(records, calibration, threshold, extreme_cutoff, seed):
             for key in ("recall_at_10", "ndcg_at_10"):
                 values = [r[key] for r in ranks if r[key] is not None]
                 rank_means[key] = float(np.mean(values)) if values else None
-            flow_truth, flow, flow_mask = [
-                np.stack([r[key][step - 1] for r in rows])
-                for key in ("flow_truth", "flow", "flow_mask")
-            ]
+            stacked = {
+                key: np.stack([r[key][step - 1] for r in rows])
+                for key in (
+                    "flow_truth",
+                    "flow",
+                    "flow_mask",
+                    "velocity_truth",
+                    "velocity",
+                    "velocity_mask",
+                    "volume_truth",
+                    "volume",
+                    "volume_mask",
+                )
+            }
+            etype, ntype = event.graph.edge_type, event.graph.node_type
+
+            def by_group(name, groups, names, stacked=stacked):
+                truth, prediction, observed = (
+                    stacked[f"{name}_truth"],
+                    stacked[name],
+                    stacked[f"{name}_mask"],
+                )
+                return {
+                    label: regression(truth, prediction, observed & (groups == g))
+                    for g, label in enumerate(names)
+                    if (observed & (groups == g)).any()
+                }
+
             result["horizons"][str(int(step * dt))] = {
                 "depth_m": regression(y, p, mask),
                 "drain_depth_m": regression(y, p, mask & (event.graph.node_type == 0)),
                 "surface_depth_m": regression(y, p, mask & (event.graph.node_type == 1)),
                 "flood": classification(labels, prob, threshold, mask),
                 "ranking": rank_means,
-                "flow_m3s": regression(flow_truth, flow, flow_mask),
+                "flow_m3s": regression(
+                    stacked["flow_truth"], stacked["flow"], stacked["flow_mask"]
+                ),
+                # Pooling relations hides pipe errors under surface cells; report them apart.
+                "flow_m3s_by_relation": by_group("flow", etype, RELATIONS),
+                "velocity_ms_by_relation": by_group("velocity", etype, RELATIONS),
+                "volume_m3_by_node_type": by_group("volume", ntype, ("drain", "surface")),
             }
         peaks = [peak_metrics(r["truth"], r["depth"], r["mask"], dt) for r in rows]
         result["rollout_peaks"] = {
@@ -418,6 +509,20 @@ def save_predictions(directory, records):
             **{
                 k: np.stack([r[k] for r in rows])
                 for k in ("depth", "truth", "prob", "mask", "flow", "flow_truth", "flow_mask")
+            },
+            # Auxiliary targets are large (every surface edge); float32 halves the files.
+            **{
+                k: np.stack([r[k] for r in rows]).astype(
+                    bool if k.endswith("_mask") else np.float32
+                )
+                for k in (
+                    "velocity",
+                    "velocity_truth",
+                    "velocity_mask",
+                    "volume",
+                    "volume_truth",
+                    "volume_mask",
+                )
             },
             issue_index=np.array([r["issue"] for r in rows]),
             node_ids=rows[0]["event"].graph.node_ids,
@@ -548,6 +653,23 @@ def run(config: Config) -> dict:
                         int(relation)
                         for e in trained_events
                         for relation in e.graph.edge_type[np.isfinite(e.flow).any(axis=0)]
+                    }
+                )
+                # Only meaningful when the matching aux loss trained the head.
+                model.velocity_relations = sorted(
+                    {
+                        int(relation)
+                        for e in trained_events
+                        if e.velocity is not None and config.aux_weights.get("velocity")
+                        for relation in e.graph.edge_type[np.isfinite(e.velocity).any(axis=0)]
+                    }
+                )
+                model.volume_types = sorted(
+                    {
+                        int(kind)
+                        for e in trained_events
+                        if e.volume is not None and config.aux_weights.get("volume")
+                        for kind in e.graph.node_type[np.isfinite(e.volume).any(axis=0)]
                     }
                 )
             training_seconds = time.perf_counter() - started
@@ -711,6 +833,8 @@ def forecast(checkpoint_path, data, network, event_id, output, issue=None, expla
         depth=padded(event.depth),
         rain=padded(event.rain),
         flow=padded(event.flow),
+        velocity=None,  # auxiliary targets are not forecast inputs; lengths would not match
+        volume=None,
         minutes=np.arange(issue + 1 + max_steps) * dt + event.minutes[0],
     )
     windows = Windows([causal_event], norm, config.history_minutes, config.horizons_minutes)
@@ -729,7 +853,8 @@ def forecast(checkpoint_path, data, network, event_id, output, issue=None, expla
         if config.ablation == "regression_only":
             scores = (depth - event.graph.flood_threshold) / norm.depth_std
         probability = calibrate(scores, checkpoint["calibration"])
-        flow = result["flow"][0].numpy() * norm.flow_std + norm.flow_mean
+        etype = event.graph.edge_type
+        flow = result["flow"][0].numpy() * norm.flow_std[etype] + norm.flow_mean[etype]
         supported_edges = np.isin(event.graph.edge_type, checkpoint["flow_relations"])
         flow[:, ~supported_edges] = np.nan
         if model.kind == "cnn":

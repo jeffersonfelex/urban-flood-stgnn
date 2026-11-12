@@ -66,6 +66,15 @@ normalizados; não inventar capacidade, área ou declividade desconhecidas.
 | `depth` | `[T,N]` | Profundidade não negativa em m |
 | `rain` | `[T,N]` | Intensidade não negativa em m/s |
 | `flow` | `[T,E]` | Opcional, vazão assinada em m³/s |
+| `velocity` | `[T,E]` | Opcional, velocidade média assinada na direção da aresta, em m/s |
+| `volume` | `[T,N]` | Opcional, volume armazenado na célula, em m³ (NaN em nós sem essa grandeza) |
+
+`velocity` e `volume` são rótulos auxiliares: servem só como alvos de treino e avaliação, nunca
+como entrada na previsão. Eventos sem eles continuam válidos; as máscaras os excluem da perda.
+A vazão, a velocidade e o volume são normalizados por relação (arestas) ou por tipo de nó, com
+estatísticas só do treino, porque dutos e células de superfície diferem em ordens de grandeza.
+Uma vazão física que atravessa uma conexão 1D–2D deve ser gravada em uma só das duas relações
+(`surface_to_drain` ou `drain_to_surface`), com o sinal registrado, para não duplicar o alvo.
 
 Medições ausentes usam NaN. `flow` omitido equivale a ausência de todos os alvos de
 vazão. O experimento exige o mesmo intervalo temporal em todos os eventos. Chuva
@@ -93,6 +102,13 @@ tabelas de nós, arestas e séries longas por evento.
 - `minutes_per_time_unit` converte índices/tempos numéricos; `time_format: "datetime"`
   calcula minutos desde o início do evento para timestamps ISO.
 - `delimiter` permite CSV separado por ponto e vírgula.
+- `velocity`/`velocity_factor` (tabelas de arestas do evento) e `volume`/`volume_factor`
+  (tabelas de nós do evento) preenchem os alvos auxiliares; as tabelas de arestas podem ter só
+  `velocity`, só `flow`, ou ambos.
+- `allow_missing_base: true` deixa NaN a profundidade (e o volume) dos nós sem cota de base,
+  em vez de recusar a importação; sem a opção o adaptador continua falhando.
+- `depth_tolerance_m` zera profundidades ligeiramente negativas por arredondamento de float32.
+- Os arrays dinâmicos são gravados em float32 para conter a memória de centenas de eventos.
 
 Não há junção automática com tabelas externas de timestep. Faça essa transformação
 explicitamente se os intervalos não forem uniformes. Valores negativos de profundidade,
