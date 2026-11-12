@@ -78,6 +78,8 @@ class Event:
     rain: np.ndarray  # [T, N], rainfall intensity in m/s
     flow: np.ndarray  # [T, E], signed conduit/surface flow in m3/s; NaN if absent
     split: str | None = None
+    velocity: np.ndarray | None = None  # [T, E], signed along edge direction, m/s; optional
+    volume: np.ndarray | None = None  # [T, N], water stored in a cell, m3; optional
 
     def validate(self) -> None:
         self.graph.validate()
@@ -96,7 +98,14 @@ class Event:
             raise ValueError("flow must have shape [T, E]")
         if np.nanmin(self.depth, initial=0) < 0 or np.nanmin(self.rain, initial=0) < 0:
             raise ValueError("depth and rainfall must be nonnegative")
-        if any(np.isinf(x).any() for x in (self.depth, self.rain, self.flow)):
+        if self.velocity is not None and self.velocity.shape != (t, e):
+            raise ValueError("velocity must have shape [T, E]")
+        if self.volume is not None and self.volume.shape != (t, n):
+            raise ValueError("volume must have shape [T, N]")
+        if self.volume is not None and np.nanmin(self.volume, initial=0) < 0:
+            raise ValueError("volume must be nonnegative")
+        optional = [x for x in (self.velocity, self.volume) if x is not None]
+        if any(np.isinf(x).any() for x in (self.depth, self.rain, self.flow, *optional)):
             raise ValueError("use NaN for missing measurements")
         if self.split not in (None, "train", "val", "test"):
             raise ValueError("split must be train, val, test, or omitted")
@@ -109,8 +118,7 @@ def _local(root: Path, name: str) -> Path:
     return path
 
 
-def load_dataset(root: str | Path) -> tuple[list[Event], dict]:
-    root = Path(root)
+def read_manifest(root: Path) -> tuple[dict, dict[str, Graph]]:
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("schema_version") != 1 or manifest.get("units") != "SI":
         raise ValueError("expected schema_version=1 and units=SI")
@@ -125,26 +133,43 @@ def load_dataset(root: str | Path) -> tuple[list[Event], dict]:
         if graph.network_id in graphs:
             raise ValueError("duplicate network ID")
         graphs[graph.network_id] = graph
-    events = []
-    for entry in manifest["events"]:
-        with np.load(_local(root, entry["file"]), allow_pickle=False) as arrays:
-            graph = graphs[entry["network"]]
-            flow = arrays.get(
-                "flow", np.full((len(arrays["minutes"]), len(graph.edge_type)), np.nan)
-            )
-            event = Event(
-                entry["id"],
-                entry["family"],
-                entry["start"],
-                graph,
-                arrays["minutes"],
-                arrays["depth"],
-                arrays["rain"],
-                flow,
-                entry.get("split"),
-            )
-        event.validate()
-        events.append(event)
+    return manifest, graphs
+
+
+def read_event(root: Path, entry: dict, graphs: dict[str, Graph]) -> Event:
+    with np.load(_local(root, entry["file"]), allow_pickle=False) as arrays:
+        graph = graphs[entry["network"]]
+        flow = arrays.get("flow", np.full((len(arrays["minutes"]), len(graph.edge_type)), np.nan))
+        event = Event(
+            entry["id"],
+            entry["family"],
+            entry["start"],
+            graph,
+            arrays["minutes"],
+            arrays["depth"],
+            arrays["rain"],
+            flow,
+            entry.get("split"),
+            velocity=arrays["velocity"] if "velocity" in arrays.files else None,
+            volume=arrays["volume"] if "volume" in arrays.files else None,
+        )
+    event.validate()
+    return event
+
+
+def iter_events(root: str | Path):
+    """Yield validated events one at a time, so large datasets can be summarized in flat memory.
+
+    Returns (manifest, generator); duplicate-identity checks stay in load_dataset.
+    """
+    root = Path(root)
+    manifest, graphs = read_manifest(root)
+    return manifest, (read_event(root, entry, graphs) for entry in manifest["events"])
+
+
+def load_dataset(root: str | Path) -> tuple[list[Event], dict]:
+    manifest, events = iter_events(root)
+    events = list(events)
     identities = [(e.graph.network_id, e.event_id) for e in events]
     if not events or len(identities) != len(set(identities)):
         raise ValueError("dataset must have events with unique network/event identities")
@@ -202,31 +227,64 @@ def _stats(values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return np.asarray(mean), np.where(std > 1e-6, std, 1.0)
 
 
+def _group_stats(events: list[Event], key: str, edges: bool, groups: int):
+    """Mean/std per relation (edges) or node type, from running sums over train events.
+
+    Groups differ by orders of magnitude (pipe flow vs surface flow), so they are never pooled.
+    shortcut: E[x^2]-E[x]^2 in float64; use a Welford merge if values ever span many decades.
+    """
+    mean, std = np.zeros(groups), np.ones(groups)
+    for g in range(groups):
+        count = total = squares = 0.0
+        for e in events:
+            values = getattr(e, key)
+            if values is None:
+                continue
+            labels = e.graph.edge_type if edges else e.graph.node_type
+            chosen = values[:, labels == g].astype(np.float64).ravel()
+            chosen = chosen[np.isfinite(chosen)]
+            count += chosen.size
+            total += chosen.sum()
+            squares += np.square(chosen).sum()
+        if count:
+            mean[g] = total / count
+            spread = np.sqrt(max(squares / count - mean[g] ** 2, 0.0))
+            std[g] = spread if spread > 1e-6 else 1.0
+    return mean, std
+
+
 @dataclass
 class Normalizer:
     depth_mean: float
     depth_std: float
     rain_mean: float
     rain_std: float
-    flow_mean: float
-    flow_std: float
+    flow_mean: np.ndarray  # [5], per relation
+    flow_std: np.ndarray
     static_mean: np.ndarray
     static_std: np.ndarray
     edge_mean: np.ndarray
     edge_std: np.ndarray
+    velocity_mean: np.ndarray  # [5], per relation
+    velocity_std: np.ndarray
+    volume_mean: np.ndarray  # [2], per node type
+    volume_std: np.ndarray
 
     @classmethod
     def fit(cls, train: list[Event]) -> Normalizer:
         if not train or any(e.split in ("val", "test") for e in train):
             raise ValueError("normalization requires training events only")
         moments = []
-        for key in ("depth", "rain", "flow"):
+        for key in ("depth", "rain"):
             mean, std = _stats(np.concatenate([getattr(e, key).reshape(-1) for e in train]))
             moments.extend([float(mean), float(std)])
         graphs = {e.graph.network_id: e.graph for e in train}.values()
         sm, ss = _stats(np.concatenate([g.static for g in graphs]))
         em, es = _stats(np.concatenate([g.edge_attr for g in graphs]))
-        return cls(*moments, sm, ss, em, es)
+        flow = _group_stats(train, "flow", True, len(RELATIONS))
+        velocity = _group_stats(train, "velocity", True, len(RELATIONS))
+        volume = _group_stats(train, "volume", False, 2)
+        return cls(*moments, *flow, sm, ss, em, es, *velocity, *volume)
 
     def to_dict(self) -> dict:
         return {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in vars(self).items()}
@@ -314,13 +372,35 @@ class Windows:
         ).astype(np.float32)
         future = slice(issue + 1, issue + 1 + max(steps))
         target = event.depth[future]
-        flow = event.flow[future]
+        etype, ntype = event.graph.edge_type, event.graph.node_type
+
+        def grouped(values, mean, std, labels, width):
+            """Normalize by relation/node type; absent optional targets are fully masked."""
+            if values is None:
+                return np.zeros((len(target), width), np.float32), np.zeros(
+                    (len(target), width), bool
+                )
+            raw = values[future]
+            scaled = np.nan_to_num((raw - mean[labels]) / std[labels]).astype(np.float32)
+            return scaled, np.isfinite(raw)
+
+        flow, flow_mask = grouped(event.flow, norm.flow_mean, norm.flow_std, etype, len(etype))
+        velocity, velocity_mask = grouped(
+            event.velocity, norm.velocity_mean, norm.velocity_std, etype, len(etype)
+        )
+        volume, volume_mask = grouped(
+            event.volume, norm.volume_mean, norm.volume_std, ntype, len(ntype)
+        )
         return {
             "x": x,
             "y": np.nan_to_num((target - norm.depth_mean) / norm.depth_std).astype(np.float32),
             "mask": np.isfinite(target),
-            "flow": np.nan_to_num((flow - norm.flow_mean) / norm.flow_std).astype(np.float32),
-            "flow_mask": np.isfinite(flow),
+            "flow": flow,
+            "flow_mask": flow_mask,
+            "velocity": velocity,
+            "velocity_mask": velocity_mask,
+            "volume": volume,
+            "volume_mask": volume_mask,
             "event": event,
             "issue": issue,
             "steps": steps,
@@ -348,7 +428,17 @@ class Windows:
                 yield {
                     **{
                         k: torch.as_tensor(np.stack([r[k] for r in group]))
-                        for k in ("x", "y", "mask", "flow", "flow_mask")
+                        for k in (
+                            "x",
+                            "y",
+                            "mask",
+                            "flow",
+                            "flow_mask",
+                            "velocity",
+                            "velocity_mask",
+                            "volume",
+                            "volume_mask",
+                        )
                     },
                     "rows": group,
                     "graph": group[0]["event"].graph,
@@ -409,8 +499,18 @@ def synthetic_dataset(root: str | Path, seed: int = 7, events: int = 12) -> Path
                 0.85 * depth[step - 1] + rain[step] * 900 * 4 + incoming,
             )
         flow = (depth[:, edges[0]] - depth[:, edges[1]]) * 0.2
+        velocity = flow * 0.5
+        volume = np.where(node_type == 1, depth * 100, np.nan)  # only surface cells store volume
         filename = f"event_{i:03d}.npz"
-        np.savez_compressed(root / filename, minutes=t * 15, depth=depth, rain=rain, flow=flow)
+        np.savez_compressed(
+            root / filename,
+            minutes=t * 15,
+            depth=depth,
+            rain=rain,
+            flow=flow,
+            velocity=velocity,
+            volume=volume,
+        )
         manifest["events"].append(
             {
                 "id": f"event_{i:03d}",
