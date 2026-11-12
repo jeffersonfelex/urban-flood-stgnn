@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import numpy as np
-from sklearn.metrics import average_precision_score
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 
 def divide(numerator: float, denominator: float) -> float | None:
@@ -57,6 +57,8 @@ def classification(truth, probability, threshold=0.5, mask=None) -> dict:
         "false_alarm_ratio": divide(fp, tp + fp),
         "false_positive_rate": divide(fp, fp + tn),
         "pr_auc": float(average_precision_score(y, p)) if y.any() and (~y).any() else None,
+        # Threshold-free ranking quality; undefined with one class. PR-AUC suits rare floods better.
+        "roc_auc": float(roc_auc_score(y, p)) if y.any() and (~y).any() else None,
         "brier": float(np.mean((p - y) ** 2)),
     }
 

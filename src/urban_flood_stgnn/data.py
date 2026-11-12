@@ -118,8 +118,7 @@ def _local(root: Path, name: str) -> Path:
     return path
 
 
-def load_dataset(root: str | Path) -> tuple[list[Event], dict]:
-    root = Path(root)
+def read_manifest(root: Path) -> tuple[dict, dict[str, Graph]]:
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     if manifest.get("schema_version") != 1 or manifest.get("units") != "SI":
         raise ValueError("expected schema_version=1 and units=SI")
@@ -134,28 +133,43 @@ def load_dataset(root: str | Path) -> tuple[list[Event], dict]:
         if graph.network_id in graphs:
             raise ValueError("duplicate network ID")
         graphs[graph.network_id] = graph
-    events = []
-    for entry in manifest["events"]:
-        with np.load(_local(root, entry["file"]), allow_pickle=False) as arrays:
-            graph = graphs[entry["network"]]
-            flow = arrays.get(
-                "flow", np.full((len(arrays["minutes"]), len(graph.edge_type)), np.nan)
-            )
-            event = Event(
-                entry["id"],
-                entry["family"],
-                entry["start"],
-                graph,
-                arrays["minutes"],
-                arrays["depth"],
-                arrays["rain"],
-                flow,
-                entry.get("split"),
-                velocity=arrays["velocity"] if "velocity" in arrays.files else None,
-                volume=arrays["volume"] if "volume" in arrays.files else None,
-            )
-        event.validate()
-        events.append(event)
+    return manifest, graphs
+
+
+def read_event(root: Path, entry: dict, graphs: dict[str, Graph]) -> Event:
+    with np.load(_local(root, entry["file"]), allow_pickle=False) as arrays:
+        graph = graphs[entry["network"]]
+        flow = arrays.get("flow", np.full((len(arrays["minutes"]), len(graph.edge_type)), np.nan))
+        event = Event(
+            entry["id"],
+            entry["family"],
+            entry["start"],
+            graph,
+            arrays["minutes"],
+            arrays["depth"],
+            arrays["rain"],
+            flow,
+            entry.get("split"),
+            velocity=arrays["velocity"] if "velocity" in arrays.files else None,
+            volume=arrays["volume"] if "volume" in arrays.files else None,
+        )
+    event.validate()
+    return event
+
+
+def iter_events(root: str | Path):
+    """Yield validated events one at a time, so large datasets can be summarized in flat memory.
+
+    Returns (manifest, generator); duplicate-identity checks stay in load_dataset.
+    """
+    root = Path(root)
+    manifest, graphs = read_manifest(root)
+    return manifest, (read_event(root, entry, graphs) for entry in manifest["events"])
+
+
+def load_dataset(root: str | Path) -> tuple[list[Event], dict]:
+    manifest, events = iter_events(root)
+    events = list(events)
     identities = [(e.graph.network_id, e.event_id) for e in events]
     if not events or len(identities) != len(set(identities)):
         raise ValueError("dataset must have events with unique network/event identities")

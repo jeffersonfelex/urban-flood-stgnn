@@ -31,6 +31,8 @@ from urban_flood_stgnn.metrics import (
 from urban_flood_stgnn.models import Forecaster
 
 AUX_LOSSES = {"velocity", "volume", "peak"}
+LR_SCHEDULES = {"none", "plateau", "cosine"}
+LOSSES = {"mse", "huber"}
 
 
 @dataclass
@@ -57,8 +59,17 @@ class Config:
     finetune_fraction: float = 0.0
     # Extra loss weights on top of depth/flood/flow: velocity, volume, peak (all off by default).
     aux_weights: dict[str, float] = field(default_factory=dict)
+    # Optimization options; defaults reproduce the earlier Adam + squared-error training.
+    weight_decay: float = 0.0  # decoupled (AdamW); 0 is plain Adam
+    lr_schedule: str = "none"  # "none", "plateau" (halve on stalled validation), or "cosine"
+    loss: str = "mse"  # "mse" or "huber" (robust to extreme-peak errors) for regression terms
 
     def validate(self):
+        if self.weight_decay < 0 or self.lr_schedule not in LR_SCHEDULES or self.loss not in LOSSES:
+            raise ValueError(
+                f"need weight_decay >= 0, lr_schedule in {sorted(LR_SCHEDULES)}, "
+                f"loss in {sorted(LOSSES)}"
+            )
         if not set(self.aux_weights) <= AUX_LOSSES or min(self.aux_weights.values(), default=0) < 0:
             raise ValueError(f"aux_weights keys must be in {sorted(AUX_LOSSES)} with weights >= 0")
         known = {"persistence", "xgboost", *Forecaster.KINDS}
@@ -106,14 +117,28 @@ def grouped_mean(error, mask, groups, count):
     return total
 
 
+def penalty(prediction, target, kind="mse"):
+    """Elementwise error on normalized values; Huber turns linear beyond one std."""
+    if kind == "huber":
+        return torch.nn.functional.huber_loss(prediction, target, reduction="none", delta=1.0)
+    return (prediction - target) ** 2
+
+
 def objective(
-    output, batch, graph, norm, regression_only=False, surface_only=False, aux_weights=None
+    output,
+    batch,
+    graph,
+    norm,
+    regression_only=False,
+    surface_only=False,
+    aux_weights=None,
+    loss_kind="mse",
 ):
     aux = aux_weights or {}
     mask = batch["mask"]
     if surface_only:
         mask = mask & (graph["node_type"] == 1)[None, None]
-    loss = masked_mean((output["depth"] - batch["y"]) ** 2, mask)
+    loss = masked_mean(penalty(output["depth"], batch["y"], loss_kind), mask)
     if not regression_only:
         labels = (batch["y"] * norm.depth_std + norm.depth_mean > graph["threshold"]).float()
         positives = labels[mask].sum()
@@ -128,10 +153,10 @@ def objective(
         loss = loss + masked_mean(flood_loss, mask)
     edges, nodes = graph["edge_type"], graph["node_type"]
     if not surface_only:
-        flow = (output["flow"] - batch["flow"]) ** 2
+        flow = penalty(output["flow"], batch["flow"], loss_kind)
         loss = loss + grouped_mean(flow, batch["flow_mask"], edges, len(RELATIONS))
         if aux.get("velocity"):
-            error = (output["velocity"] - batch["velocity"]) ** 2
+            error = penalty(output["velocity"], batch["velocity"], loss_kind)
             loss = loss + aux["velocity"] * grouped_mean(
                 error, batch["velocity_mask"], edges, len(RELATIONS)
             )
@@ -139,14 +164,15 @@ def objective(
         observed = batch["volume_mask"]
         if surface_only:
             observed = observed & (nodes == 1)[None, None]
-        error = (output["volume"] - batch["volume"]) ** 2
+        error = penalty(output["volume"], batch["volume"], loss_kind)
         loss = loss + aux["volume"] * grouped_mean(error, observed, nodes, 2)
     if aux.get("peak"):
         # Rollout peak depth per node; finite fill keeps masked entries out of the gradient.
         floor = -1e9
         peak_true = batch["y"].masked_fill(~mask, floor).amax(dim=1)
         peak_pred = output["depth"].masked_fill(~mask, floor).amax(dim=1)
-        loss = loss + aux["peak"] * masked_mean((peak_pred - peak_true) ** 2, mask.any(dim=1))
+        peak = penalty(peak_pred, peak_true, loss_kind)
+        loss = loss + aux["peak"] * masked_mean(peak, mask.any(dim=1))
     return loss
 
 
@@ -156,9 +182,18 @@ def to_device(batch, device):
 
 def fit_model(model, train, val, config, directory, seed, epochs=None):
     """Batch order depends on the run seed, so seed spread covers data order and init."""
-    optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate)
+    # AdamW with weight_decay=0 is identical to Adam, so the default behavior is unchanged.
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay
+    )
     best, stale, history = float("inf"), 0, []
     count = epochs or config.epochs
+    scheduler = {
+        "plateau": lambda: torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optimizer, factor=0.5, patience=max(1, config.patience // 3)
+        ),
+        "cosine": lambda: torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=count),
+    }.get(config.lr_schedule, lambda: None)()
     norm = train.norm
     cache = {
         e.graph.network_id: norm.graph_tensors(e.graph, config.device)
@@ -189,6 +224,7 @@ def fit_model(model, train, val, config, directory, seed, epochs=None):
                 config.ablation == "regression_only",
                 model.kind == "cnn",
                 config.aux_weights,
+                config.loss,
             )
             if not torch.isfinite(loss):
                 raise RuntimeError("nonfinite training loss; inspect data and normalization")
@@ -219,9 +255,14 @@ def fit_model(model, train, val, config, directory, seed, epochs=None):
                 "loss": float(np.mean(losses)),
                 "val_mean_normalized_rmse": score,
                 "teacher_forcing": forcing,
+                "learning_rate": optimizer.param_groups[0]["lr"],
                 "seconds": time.perf_counter() - started,
             }
         )
+        if config.lr_schedule == "plateau":
+            scheduler.step(score)
+        elif scheduler is not None:
+            scheduler.step()
         if score < best:
             best, stale = score, 0
             torch.save(model.state_dict(), directory / "best_weights.pt")
