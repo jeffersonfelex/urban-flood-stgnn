@@ -18,3 +18,7 @@ results/runs/*
 .env
 .env.*
 !.env.example
+
+# Notebook drafts from synthetic data and Jupyter state; real-data figures go to paper/figures
+notebooks/output/
+.ipynb_checkpoints/

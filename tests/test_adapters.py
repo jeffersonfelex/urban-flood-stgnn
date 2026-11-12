@@ -79,6 +79,69 @@ def test_csv_units_elevations_and_graph_mapping(tmp_path):
         import_csv(path, output)
 
 
+def test_missing_base_and_rounding_tolerance_are_explicit_options(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "nodes.csv").write_text("id,base,thr\na,10,2\nb,,2\n")
+    (raw / "series.csv").write_text("step,id,level\n0,a,9.9999\n0,b,11\n1,a,10.5\n1,b,11\n")
+    series = {"file": "series.csv", "id": "id", "time": "step", "depth": "level",
+              "depth_mode": "elevation", "depth_factor": 0.3048}  # fmt: skip
+    mapping = {
+        "root": "raw", "network_id": "n", "source": "unit test", "version": "1", "license": "t",
+        "vertical_reference": "ft",
+        "nodes": [{"file": "nodes.csv", "id": "id", "type": 0, "base_elevation": "base",
+                   "threshold": "thr", "length_factor": 0.3048}],
+        "edges": [],
+        "events": [{"id": "s", "family": "f", "start": "2020-01-01", "nodes": [series]}],
+    }  # fmt: skip
+    path = tmp_path / "mapping.json"
+    path.write_text(json.dumps(mapping))
+    with pytest.raises(ValueError, match="base elevation"):
+        import_csv(path, tmp_path / "strict")
+    series.update(allow_missing_base=True, depth_tolerance_m=1e-4)
+    path.write_text(json.dumps(mapping))
+    import_csv(path, tmp_path / "lenient")
+    depth = load_dataset(tmp_path / "lenient")[0][0].depth
+    np.testing.assert_allclose(depth[:, 0], [0.0, 0.1524])  # rounding clipped, real depth kept
+    assert np.isnan(depth[:, 1]).all()  # no base: missing measurement, never an invented depth
+
+
+def test_velocity_volume_columns_and_cells_without_a_base(tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    (raw / "nodes.csv").write_text("id,base,thr\na,10,2\nb,,2\n")
+    (raw / "edges.csv").write_text("id,from,to\ne,a,b\n")
+    (raw / "series.csv").write_text(
+        "step,id,level,vol\n0,a,11,100\n0,b,11,5\n1,a,11,100\n1,b,11,5\n"
+    )
+    (raw / "edge_series.csv").write_text("step,id,vel,flow\n0,e,10,2\n1,e,,2\n")
+    mapping = {
+        "root": "raw", "network_id": "n", "source": "unit test", "version": "1", "license": "t",
+        "vertical_reference": "ft",
+        "nodes": [{"file": "nodes.csv", "id": "id", "type": 0, "base_elevation": "base",
+                   "threshold": "thr", "length_factor": 0.3048}],
+        "edges": [{"file": "edges.csv", "id": "id", "source": "from", "target": "to",
+                   "relation": "drain"}],
+        "events": [{
+            "id": "s", "family": "f", "start": "2020-01-01",
+            "nodes": [{"file": "series.csv", "id": "id", "time": "step", "depth": "level",
+                       "depth_mode": "elevation", "depth_factor": 0.3048,
+                       "allow_missing_base": True, "volume": "vol", "volume_factor": 0.5}],
+            "edges": [{"file": "edge_series.csv", "id": "id", "time": "step", "flow": "flow",
+                       "velocity": "vel", "velocity_factor": 0.3048}],
+        }],
+    }  # fmt: skip
+    path = tmp_path / "mapping.json"
+    path.write_text(json.dumps(mapping))
+    import_csv(path, tmp_path / "out")
+    event = load_dataset(tmp_path / "out")[0][0]
+    np.testing.assert_allclose(event.volume[:, 0], [50.0, 50.0])  # factor applied
+    assert np.isnan(event.volume[:, 1]).all()  # no base: unusable cell, volume dropped as well
+    np.testing.assert_allclose(event.velocity[0, 0], 3.048, rtol=1e-6)
+    assert np.isnan(event.velocity[1, 0])  # blank measurement stays missing
+    np.testing.assert_allclose(event.flow[:, 0], [2.0, 2.0])
+
+
 def test_merge_preserves_storm_families_and_rejects_duplicate_networks(dataset, tmp_path):
     root, _, _, _, _ = dataset
     with pytest.raises(ValueError, match="distinct network"):

@@ -9,3 +9,28 @@ uv run python -m urban_flood_stgnn run --config configs/smoke.json
 
 Scripts futuros de extração SWMM/GIS devem preservar unidades, IDs, datum, versão
 e famílias de eventos. A lógica reutilizável pertence ao pacote.
+
+## UrbanFloodBench (release completa)
+
+`build_urbanfloodbench.py` gera, por rede, as tabelas de arestas já unidas aos atributos
+estáticos e um mapeamento CSV com fatores de conversão de pés/polegadas para SI. Depois,
+o CLI converte e valida:
+
+```powershell
+uv run --no-project python scripts/build_urbanfloodbench.py data/raw/Dataset_Rerelease/Models data/processed/ufb
+uv run python -m urban_flood_stgnn import-csv data/processed/ufb/mapping_Model_1.json --output data/processed/ufb/model_1
+uv run python -m urban_flood_stgnn import-csv data/processed/ufb/mapping_Model_2.json --output data/processed/ufb/model_2
+uv run python -m urban_flood_stgnn validate data/processed/ufb/model_1
+```
+
+Alvos gravados por evento: profundidade, chuva, vazão (dutos 1D, arestas 2D e troca 1D–2D na
+aresta `surface_to_drain`), velocidade (arestas 1D e 2D) e volume das células 2D. A vazão de
+troca vem do `inlet_flow` dos nós 1D (positivo de 2D para 1D, conforme a página do Kaggle; nos
+dados piloto quase todos os valores são positivos, o que é coerente) e só entra em uma das duas
+relações para não duplicar o alvo.
+
+Decisões a revisar (também gravadas em `vertical_reference` do manifesto): eventos de teste
+oficiais ficam de fora (níveis ocultos); o mesmo número de evento é a mesma família nas duas
+redes (não verificado); base 1D é o menor nível simulado quando fica abaixo da cota de fundo
+listada; unidades presumidas em pés para as duas redes; 12 células 2D de área zero do Model_1
+ficam com profundidade e volume NaN.

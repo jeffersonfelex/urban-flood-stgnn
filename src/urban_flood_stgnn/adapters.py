@@ -110,6 +110,13 @@ def import_csv(mapping_path: str | Path, output: str | Path) -> Path:
         time_lookup = {value: i for i, value in enumerate(timestamps)}
         depth = np.full((len(timestamps), len(ids)), np.nan)
         rain = depth.copy()
+        # Optional targets exist only when some table maps them; absent ones stay None.
+        volume = depth.copy() if any("volume" in spec for spec, _ in node_tables) else None
+        velocity = (
+            np.full((len(timestamps), len(edge_ids)), np.nan)
+            if any("velocity" in spec for spec in event.get("edges", []))
+            else None
+        )
         seen = set()
         for spec, rows in node_tables:
             for row in rows:
@@ -120,11 +127,19 @@ def import_csv(mapping_path: str | Path, output: str | Path) -> Path:
                 seen.add((t, n))
                 value = number(row, spec.get("depth"), spec.get("depth_factor", 1))
                 if spec.get("depth_mode", "depth") == "elevation":
-                    if not np.isfinite(bases[n]):
+                    # allow_missing_base: nodes without a base keep NaN depth (missing target).
+                    if not np.isfinite(bases[n]) and not spec.get("allow_missing_base"):
                         raise ValueError("water elevations require a base elevation for every node")
                     value -= bases[n]
+                    # depth_tolerance_m: float32 rounding below the base is clipped to zero.
+                    if -spec.get("depth_tolerance_m", 0.0) <= value < 0:
+                        value = 0.0
                 depth[t, n] = value
                 rain[t, n] = number(row, spec.get("rain"), spec.get("rain_factor", 1))
+                # Cells without a base are not real cells (zero area); their volume is unusable too.
+                unusable = spec.get("allow_missing_base") and not np.isfinite(bases[n])
+                if volume is not None and "volume" in spec and not unusable:
+                    volume[t, n] = number(row, spec["volume"], spec.get("volume_factor", 1))
         flow = np.full((len(timestamps), len(edge_ids)), np.nan)
         seen_edges = set()
         for spec in event.get("edges", []):
@@ -134,12 +149,24 @@ def import_csv(mapping_path: str | Path, output: str | Path) -> Path:
                 if (t, e) in seen_edges:
                     raise ValueError("duplicate edge/timestamp measurement")
                 seen_edges.add((t, e))
-                flow[t, e] = number(row, spec["flow"], spec.get("flow_factor", 1))
+                if "flow" in spec:
+                    flow[t, e] = number(row, spec["flow"], spec.get("flow_factor", 1))
+                if "velocity" in spec:
+                    velocity[t, e] = number(row, spec["velocity"], spec.get("velocity_factor", 1))
         filename = f"event_{index:04d}.npz"
+        # float32 halves memory for ~100 events of [T, edges]; sources are single precision.
+        arrays = {
+            "depth": depth,
+            "rain": rain,
+            "flow": flow,
+            "velocity": velocity,
+            "volume": volume,
+        }
         prepared.append(
             (
                 filename,
-                {"minutes": np.array(timestamps), "depth": depth, "rain": rain, "flow": flow},
+                {"minutes": np.array(timestamps)}
+                | {k: v.astype(np.float32) for k, v in arrays.items() if v is not None},
             )
         )
         entry = {
