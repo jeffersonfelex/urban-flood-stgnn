@@ -1,5 +1,8 @@
 # Entradas de execução
 
+As entradas de [Camber e CARTO](../docs/platforms.md) usam `camber_job.py` e
+`export_carto.py`. O exportador geográfico requer o extra `geo`.
+
 Use o CLI instalado em vez de duplicar lógica em scripts:
 
 ```powershell
