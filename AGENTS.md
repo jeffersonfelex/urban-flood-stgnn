@@ -8,8 +8,8 @@ Use `tests/` for synthetic fixtures and regression tests, `configs/` for JSON ex
 
 ## Build, Test, and Development Commands
 
-- `uv sync --locked --extra dev --extra trees --extra notebooks`: install the locked CPU environment, tests, linting, XGBoost, and the notebook stack (Matplotlib, ipykernel, nbformat). Drop `--extra notebooks` if you do not need plots; the figure tests skip without it.
-- `pip install -r requirements.txt` (or `uv pip install --index-strategy unsafe-best-match -r requirements.txt`): the same pinned libraries without `uv sync`. It includes the CPU PyTorch index. `uv.lock` is the source of truth; regenerate the file after changing dependencies with `{ printf '%s\n' "# Pinned from uv.lock (the source of truth). Python 3.12; CPU PyTorch." "# Regenerate: see 'Build, Test, and Development Commands' in AGENTS.md." "--extra-index-url https://download.pytorch.org/whl/cpu"; uv export --frozen --no-hashes --no-emit-project --no-header --extra dev --extra trees --extra notebooks; } > requirements.txt`.
+- `uv sync --locked --extra dev --extra trees --extra notebooks --extra geo`: install the locked CPU environment, tests, coverage, linting, XGBoost, notebooks and geographic export. Drop optional extras you do not need.
+- `pip install -r requirements.txt` (or `uv pip install --index-strategy unsafe-best-match -r requirements.txt`): the same pinned libraries without `uv sync`. It includes the CPU PyTorch index. `uv.lock` is the source of truth; regenerate the file after changing dependencies with `{ printf '%s\n' "# Pinned from uv.lock (the source of truth). Python 3.12; CPU PyTorch." "# Regenerate: see 'Build, Test, and Development Commands' in AGENTS.md." "--extra-index-url https://download.pytorch.org/whl/cpu"; uv export --frozen --no-hashes --no-emit-project --no-header --extra dev --extra trees --extra notebooks --extra geo; } > requirements.txt`.
 - `uv run pytest -q`: run the suite, including synthetic end-to-end experiments.
 - `uv run ruff check src tests`: check imports and style.
 - `uv run ruff format --check src tests`: verify formatting; omit `--check` to format.
