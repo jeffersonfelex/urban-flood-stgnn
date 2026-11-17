@@ -130,7 +130,7 @@ numpy==2.5.4 ; python_full_version >= '3.12'
     #   torch-geometric
     #   urban-flood-stgnn
     #   xgboost
-nvidia-nccl-cu12==2.32.3 ; python_full_version < '3.12' and sys_platform == 'linux'
+nvidia-nccl-cu12==2.32.6 ; python_full_version < '3.12' and sys_platform == 'linux'
     # via xgboost
 nvidia-nccl-cu13==2.32.3 ; python_full_version >= '3.12' and sys_platform == 'linux'
     # via xgboost
