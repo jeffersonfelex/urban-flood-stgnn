@@ -134,7 +134,7 @@ numpy==2.5.4 ; python_full_version >= '3.12'
     #   torch-geometric
     #   urban-flood-stgnn
     #   xgboost
-nvidia-nccl-cu12==2.32.3 ; python_full_version < '3.12' and sys_platform == 'linux'
+nvidia-nccl-cu12==2.32.6 ; python_full_version < '3.12' and sys_platform == 'linux'
     # via xgboost
 nvidia-nccl-cu13==2.32.3 ; python_full_version >= '3.12' and sys_platform == 'linux'
     # via xgboost
@@ -204,7 +204,7 @@ rpds-py==2026.9.1
     # via
     #   jsonschema
     #   referencing
-ruff==0.17.1
+ruff==0.17.5
     # via urban-flood-stgnn
 scikit-learn==1.9.1
     # via urban-flood-stgnn
