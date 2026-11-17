@@ -1,0 +1,18 @@
+{
+  "data": "data/processed/ufb_all",
+  "output": "results/runs/camber_cpu",
+  "models": ["persistence", "stgnn"],
+  "seeds": [7, 19, 43],
+  "history_minutes": 60,
+  "horizons_minutes": [15, 30, 60],
+  "hidden_dim": 16,
+  "message_layers": 1,
+  "epochs": 20,
+  "patience": 5,
+  "batch_size": 2,
+  "learning_rate": 0.001,
+  "stride": 24,
+  "device": "cpu",
+  "threads": 4,
+  "aux_weights": {}
+}
