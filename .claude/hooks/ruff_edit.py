@@ -24,7 +24,7 @@ def main() -> int:
     if not relative.startswith(("src/", "tests/")):
         return 0
     run = lambda *args: subprocess.run(  # noqa: E731
-        ["uv", "run", "--no-sync", "ruff", *args, relative],
+        [sys.executable, "-m", "ruff", *args, relative],
         cwd=root,
         capture_output=True,
         text=True,
