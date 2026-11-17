@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/jefferson.ffaria/Documents/GitHub/urban-flood-stgnn/.venv/Scripts/python.exe 'C:/Users/jefferson.ffaria/Documents/GitHub/urban-flood-stgnn/.codex/hooks/guard_paths.py'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Users/jefferson.ffaria/Documents/GitHub/urban-flood-stgnn/.venv/Scripts/python.exe 'C:/Users/jefferson.ffaria/Documents/GitHub/urban-flood-stgnn/.codex/hooks/ruff_edit.py'",
+            "timeout": 90
+          }
+        ]
+      }
+    ]
+  }
+}
