@@ -84,7 +84,7 @@ jobs:
       - run: uv build --no-sources
       - name: Check the installed wheel through the CLI
         run: |
-          uv pip install --no-deps --reinstall dist/*.whl
+          uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" --no-deps --reinstall dist/*.whl
           cd "$RUNNER_TEMP"
           "$UV_PROJECT_ENVIRONMENT/bin/python" -m urban_flood_stgnn --help
       - name: Record distribution checksums
