@@ -41,7 +41,10 @@ Seeds must change initialization, batch order, and teacher forcing; `sensor_drop
 
 ## Branching
 
-Work on a feature branch, merge it into `develop`, then merge `develop` into `main` (production). Never commit directly to `main`. No CI/CD gate is required yet; run pytest and Ruff locally before each merge.
+Work on a feature branch, open a PR into `develop`, then promote `develop` into `main`
+through a second PR. Never commit directly to `main`. Require the `ci` status check and
+resolved review threads before merging. Run pytest and Ruff locally before each merge.
+See `docs/ci_cd.md` for the workflow and repository rules.
 
 ## Commit & Pull Request Guidelines
 
