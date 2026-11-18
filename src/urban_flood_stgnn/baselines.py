@@ -33,16 +33,21 @@ class BoostedTrees:
     def fit(self, windows):
         from xgboost import XGBRegressor
 
-        by_step = {}
-        for i in range(len(windows)):
-            sample = windows.sample(i)
-            graph = windows.norm.graph_tensors(sample["event"].graph)
-            features = tree_features(sample, graph)
-            for step in range(len(sample["y"])):
+        # Materialize one rollout step at a time to bound RAM on full datasets.
+        steps = max(len(windows.sample(i)["y"]) for i in range(len(windows)))
+        for step in range(steps):
+            rows = []
+            for i in range(len(windows)):
+                sample = windows.sample(i)
+                if step >= len(sample["y"]):
+                    continue
+                graph = windows.norm.graph_tensors(sample["event"].graph)
+                features = tree_features(sample, graph)
                 valid = sample["mask"][step]
                 if valid.any():
-                    by_step.setdefault(step, []).append((features[valid], sample["y"][step, valid]))
-        for step, rows in by_step.items():
+                    rows.append((features[valid], sample["y"][step, valid]))
+            if not rows:
+                continue
             model = XGBRegressor(
                 n_estimators=100,
                 max_depth=4,
