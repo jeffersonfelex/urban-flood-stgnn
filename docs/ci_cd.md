@@ -27,11 +27,18 @@ nessas branches, grupos de merge e chamadas do workflow de release.
 - Ruff cobre código, testes e hooks.
 - Pytest inclui os extras de árvores e notebooks para exercitar também as figuras.
 - Linux e Windows executam a mesma suíte.
+- Coverage mede linhas e branches do pacote. O relatório de Linux é enviado ao
+  Codecov por OIDC em um job com `id-token: write`. PRs de forks preservam o
+  relatório como artefato. A cobertura aparece como informação nos PRs.
 - O pacote é construído com `uv build --no-sources`. O wheel é instalado
   e a CLI é chamada fora do checkout para confirmar que o artefato funciona.
 - Resultados JUnit ficam disponíveis por sete dias e distribuições por 14 dias.
 - O job `ci` falha se qualquer verificação necessária falhar, for cancelada
   ou ficar sem execução.
+
+O envio ao Codecov precisa da autorização do repositório na conta Codecov.
+Uma falha de autenticação aparece no job `coverage`, incluído no check `ci`.
+Consulte [as integrações de pesquisa](platforms.md) para a ativação das contas.
 
 O CI usa fixtures sintéticas. A validação científica com os eventos públicos
 continua sendo um experimento separado, com configurações e resultados próprios.
