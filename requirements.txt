@@ -17,7 +17,9 @@ attrs==26.1.0
     #   jsonschema
     #   referencing
 certifi==2026.10.19
-    # via requests
+    # via
+    #   pyproj
+    #   requests
 cffi==2.1.1 ; implementation_name == 'pypy'
     # via pyzmq
 charset-normalizer==3.5.2
@@ -35,6 +37,8 @@ contourpy==1.3.3 ; python_full_version < '3.12'
     # via matplotlib
 contourpy==1.4.0 ; python_full_version >= '3.12'
     # via matplotlib
+coverage==7.17.3
+    # via urban-flood-stgnn
 cycler==0.12.1
     # via matplotlib
 debugpy==1.8.22
@@ -98,11 +102,11 @@ matplotlib-inline==0.2.2
     #   ipython
 mpmath==1.3.0
     # via sympy
-multidict==7.1.0
+multidict==7.2.1
     # via
     #   aiohttp
     #   yarl
-narwhals==2.27.1
+narwhals==2.28.0
     # via scikit-learn
 nbformat==5.11.1
     # via urban-flood-stgnn
@@ -176,6 +180,10 @@ pyparsing==3.3.3
     # via
     #   matplotlib
     #   torch-geometric
+pyproj==3.7.2 ; python_full_version < '3.12'
+    # via urban-flood-stgnn
+pyproj==3.8.0 ; python_full_version >= '3.12'
+    # via urban-flood-stgnn
 pytest==9.1.1
     # via urban-flood-stgnn
 python-dateutil==4.0.0
@@ -196,7 +204,7 @@ rpds-py==2026.9.1
     # via
     #   jsonschema
     #   referencing
-ruff==0.17.1
+ruff==0.17.5
     # via urban-flood-stgnn
 scikit-learn==1.9.1
     # via urban-flood-stgnn
