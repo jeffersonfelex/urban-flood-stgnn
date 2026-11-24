@@ -222,7 +222,7 @@ stack-data==0.6.3
     # via ipython
 sympy==1.14.0
     # via torch
-threadpoolctl==3.7.0
+threadpoolctl==3.8.0
     # via scikit-learn
 torch==2.14.1 ; sys_platform == 'darwin'
     # via urban-flood-stgnn
