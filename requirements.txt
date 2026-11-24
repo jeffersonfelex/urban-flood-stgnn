@@ -47,7 +47,7 @@ executing==2.3.0
     # via stack-data
 fastjsonschema==2.22.3
     # via nbformat
-filelock==4.2.4
+filelock==4.2.12
     # via torch
 fonttools==4.68.0
     # via matplotlib
