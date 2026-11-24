@@ -262,7 +262,7 @@ xgboost==3.2.0 ; python_full_version < '3.12'
     # via urban-flood-stgnn
 xgboost==3.4.1 ; python_full_version >= '3.12'
     # via urban-flood-stgnn
-xxhash==4.0.2
+xxhash==4.1.0
     # via torch-geometric
 yarl==1.25.1
     # via aiohttp
