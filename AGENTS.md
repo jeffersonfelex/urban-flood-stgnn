@@ -8,6 +8,23 @@ ignoradas em `.cache/` e `results/runs/` são registros locais e podem não exis
 outro checkout. Não interpretar um plano, uma autenticação ou um status antigo
 como prova de integração concluída ou de treino atualmente em execução.
 
+Retomada local em 26/11/2026: o usuário recuperou a base em `data/ufb_all`.
+Os 140 arquivos passaram na comparação de tamanho e SHA-256 com o catálogo
+anterior. Esse é o caminho físico atual; `data/processed/ufb_all` nos planos
+antigos permanece como proveniência. O novo executor aceita o caminho alternativo
+sem mudar os dados ou editar checkpoints históricos. A retomada usa uma pasta
+nova, `results/runs/continuation_resume_20261126`, com reaproveitamento verificado
+das duas continuações completas e até quatro novos treinos. Consultar o estado
+em `.cache/continuation_resume_job_20261126_retry/status.json` antes de informar progresso.
+A integração automática OneDrive continua pendente, mas a cópia local verificada
+permite essa retomada sem aguardar a autenticação do armazenamento remoto.
+A primeira tentativa de retomada foi interrompida pelo limite de RAM: a
+compactação automática disparada pelo commit Git consumiu quase 20 GB. Somente
+essa manutenção foi interrompida, preservando o commit; a RAM disponível voltou
+a cerca de 22 GiB. Ao fazer novos commits durante treinos, desativar a manutenção
+automática apenas no comando (`git -c maintenance.auto=false -c gc.auto=0 commit`),
+sem alterar a configuração global do usuário nem reduzir as reservas do treino.
+
 ### Base utilizada e contrato científico
 
 - A base canônica atual é `data/processed/ufb_all`: 137 eventos de duas redes,
