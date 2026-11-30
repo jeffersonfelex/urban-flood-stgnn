@@ -1,0 +1,11 @@
+# Recorded evaluation hashes cover exact bytes, including line endings. These files must check
+# out with the endings they had when hashed, on every OS and autocrlf setting. Do not change.
+src/urban_flood_stgnn/continuation.py text eol=lf
+src/urban_flood_stgnn/trend_diagnostic.py text eol=lf
+src/urban_flood_stgnn/external_baselines.py text eol=lf
+src/urban_flood_stgnn/external_model04.py text eol=lf
+src/urban_flood_stgnn/development.py text eol=crlf
+src/urban_flood_stgnn/experiment.py text eol=crlf
+src/urban_flood_stgnn/models.py text eol=crlf
+src/urban_flood_stgnn/data.py text eol=crlf
+src/urban_flood_stgnn/metrics.py text eol=crlf
