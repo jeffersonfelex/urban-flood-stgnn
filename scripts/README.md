@@ -1,5 +1,10 @@
 # Entradas de execução
 
+O [armazenamento Drive](../docs/drive_storage.md) usa
+`python -m urban_flood_stgnn.drive_storage` para listar, preparar datasets
+verificados e arquivar resultados. `camber_job.py` aceita `--drive-dataset`,
+`--drive-catalog` e `--publish-drive`, com dados ativos no disco do no.
+
 As entradas de [Camber e CARTO](../docs/platforms.md) usam `camber_job.py` e
 `export_carto.py`. O exportador geográfico requer o extra `geo`.
 
