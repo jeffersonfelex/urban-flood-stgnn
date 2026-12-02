@@ -73,3 +73,39 @@ python -m urban_flood_stgnn.external_baselines_model03 --cache CACHE \
 
 `external_baselines.py` nao foi alterado, porque seu hash integra o registro do
 Model 04; o novo avaliador reutiliza `score` e `rain_shape` sem modificacao.
+
+## Auditoria completa e avaliacao em 02/12/2026
+
+Executado uma vez no Colab (Python 3.13.18, NumPy 2.4.6; ambiente diferente do
+lock 3.12) com o commit 0dbe60b. Os hashes de `data.py`, `trend_diagnostic.py`,
+`metrics.py` e `external_baselines.py` coincidiram com o plano congelado e o
+registro do Model 04 antes da execucao.
+
+- `testzip` confirmou a coorte fixada: 87 eventos legiveis, o ZIP 61-70 indisponivel.
+  O inventario cobriu 80 arquivos sob `Model_03_Part_*`.
+- 721, 829 ou 937 instantes de 5 minutos; todos comecam em 02/10/2024 00:00.
+- Superficie: zero conflitos abaixo de -0,0001 m (minimo -1,5e-9 m); 13 celulas
+  excluidas pela mascara geometrica; nenhum valor faltante nas celulas aceitas.
+- Chuva espacialmente uniforme em todos os eventos; nenhum evento seco; nenhuma
+  forma de chuva repetida; nenhuma coincidencia com as chuvas da base antiga.
+- 1D: 511.754 de 4.680.975 niveis abaixo do invert (minimo -0,0766 m). O grupo
+  continua bloqueado pela regra anterior; nao ha agregado 1D-2D.
+- O vinculo recalculou os hashes e reproduziu as 87 conversoes antes do escore.
+
+Foram avaliadas 2.983 janelas de superficie, sem ajuste no destino. RMSE macro
+por evento (cm), pesos iguais:
+
+| Horizonte | Persistencia | Tendencia linear | Eventos com tendencia melhor |
+| --- | ---: | ---: | ---: |
+| 15 min | 1,583 | 1,298 | 79/87 |
+| 30 min | 2,695 | 2,220 | 76/87 |
+| 60 min | 4,453 | 3,856 | 71/87 |
+
+Diferente do Model 04 (vantagem so em 15 minutos), aqui a tendencia teve RMSE
+medio menor nos tres horizontes. Continua sendo transferencia espacial somente
+2D em simulacoes, com familias geradoras desconhecidas: sem intervalos de
+confianca, significancia ou validacao operacional. Os dois dominios ja foram
+consultados e nao confirmam ajustes posteriores.
+
+Resultados e caches: Google Drive `urban-flood-stgnn/results/model03_audit_20261202`
+e `model03_surface_transfer_20261202` (com `run.log` e `run.sh`).
