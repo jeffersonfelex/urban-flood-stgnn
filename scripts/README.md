@@ -19,6 +19,10 @@ O [armazenamento Drive](../docs/drive_storage.md) usa
 verificados e arquivar resultados. `camber_job.py` aceita `--drive-dataset`,
 `--drive-catalog` e `--publish-drive`, com dados ativos no disco do no.
 
+A [investigação 1D](../docs/drain_1d_audit.md) usa
+`python scripts/audit_drain_1d.py SHAPEFILES STATIC [CSV_1D]` apenas para
+descrever os arquivos, sem escore nem referência vertical.
+
 As entradas de [Camber e CARTO](../docs/platforms.md) usam `camber_job.py` e
 `export_carto.py`. O exportador geográfico requer o extra `geo`.
 

@@ -19,6 +19,18 @@ Até esclarecer isso, reportar diferenças pontuais, sem intervalos por família
 ou alegação de confirmação independente. Model 03 continua para a etapa seguinte,
 sem reajustar a solução após consultar o Model 04. Ver `docs/datasets.md`.
 
+**Atualização 03/12/2026** ([investigação](drain_1d_audit.md)). Os estáticos 1D
+são coerentes: o CSV é igual ao shapefile e `surface = invert + depth`. O invert
+é o menor invert dos condutos. `Depth <= 0` ocorre só em bueiros e no exutório.
+A ordem dos CSVs dinâmicos já incorpora `node_1d_mapping`; a permutação não
+explica o problema. No Model_04 o nível em t=0 é uma condição inicial fixa,
+igual entre eventos e mínima em cada nó: 284/293 nós começam abaixo do invert,
+mediana −0,45 m, até −8,86 m. No Model_03 a diferença é de décimos de pé.
+Hipótese, sem confirmação: a cota interna do HEC-RAS difere do `InvertElev` do
+shapefile. O bloqueio continua até haver resposta dos autores ou acesso à
+geometria HEC-RAS. Os metadados por evento (tempo de retorno, duração, padrão
+ARR) não são publicados, e as famílias seguem desconhecidas.
+
 ## B7. Confirmacao independente depois da rodada curta (24/11/2026)
 
 Registro original: New Orleans e Coogee da edicao DOI 10.25910/96sa-yk38 eram
