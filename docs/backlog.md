@@ -1,5 +1,13 @@
 # Backlog
 
+## B6. Confirmacao independente depois da rodada curta (24/11/2026)
+
+New Orleans e Coogee da edicao DOI 10.25910/96sa-yk38 sao candidatos ainda nao
+avaliados. A pagina do repositorio retornou HTTP 403; falta adquirir README e
+arquivos, auditar datum/unidades/familias e converter sem usar alvos do destino
+para normalizacao ou ajuste. `ufb_all_v1` repete os 137 IDs de `ufb_all` e nao
+serve como confirmacao independente. Ver [protocolo](independent_evaluation.md).
+
 Itens adiados de propósito. Cada um registra por que importa e o que falta decidir; nada aqui
 foi resolvido.
 
