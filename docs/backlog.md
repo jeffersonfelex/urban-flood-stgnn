@@ -19,6 +19,17 @@ Até esclarecer isso, reportar diferenças pontuais, sem intervalos por família
 ou alegação de confirmação independente. Model 03 continua para a etapa seguinte,
 sem reajustar a solução após consultar o Model 04. Ver `docs/datasets.md`.
 
+## B7. Confirmacao independente depois da rodada curta (24/11/2026)
+
+Registro original: New Orleans e Coogee da edicao DOI 10.25910/96sa-yk38 eram
+candidatos ainda nao avaliados (HTTP 403 no repositorio). `ufb_all_v1` repete os
+137 IDs de `ufb_all` e nao serve como confirmacao independente. Ver
+[protocolo](independent_evaluation.md).
+
+**Atualizacao.** Os dois dominios novos foram adquiridos depois como Model 04
+(26/11/2026) e Model 03 (02/12/2026) e avaliados uma vez, so na superficie 2D,
+com a solucao congelada. Familias geradoras e 1D seguem pendentes (B6).
+
 ## B1. Definição da profundidade 2D no UrbanFloodBench
 
 **Situação.** `scripts/build_urbanfloodbench.py` mede a profundidade 2D como

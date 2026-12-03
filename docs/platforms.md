@@ -1,5 +1,9 @@
 # Codecov, Camber e CARTO
 
+O armazenamento privado de datasets e resultados no Google Drive esta descrito
+em [Drive](drive_storage.md), com configuracao `.env`, catalogo SHA-256 e
+preparacao de dados no disco do ambiente de computacao.
+
 ## Codecov
 
 O CI gera `coverage.xml` em Linux e Windows e publica o relatório de Linux pelo

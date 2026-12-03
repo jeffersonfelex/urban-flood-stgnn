@@ -1,0 +1,18 @@
+{
+  "data": "data/processed/ufb_all",
+  "output": "results/runs/local_extended_cpu_20261118",
+  "models": ["persistence", "gru", "stgnn", "xgboost"],
+  "seeds": [7, 19, 43, 71, 101],
+  "history_minutes": 60,
+  "horizons_minutes": [15, 30, 60],
+  "hidden_dim": 16,
+  "message_layers": 1,
+  "epochs": 20,
+  "patience": 5,
+  "batch_size": 2,
+  "learning_rate": 0.001,
+  "stride": 24,
+  "device": "cpu",
+  "threads": 6,
+  "aux_weights": {}
+}

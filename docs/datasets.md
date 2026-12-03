@@ -1,5 +1,10 @@
 # Inventário e auditoria dos datasets
 
+A verificacao de candidatos externos de 24/11/2026 esta em
+[avaliacao independente](independent_evaluation.md). Os dois dominios novos da
+edicao ampliada foram adquiridos depois: Model 04 (abaixo e em
+[model04_audit](model04_audit.md)) e Model 03 ([model03_audit](model03_audit.md)).
+
 O UrbanFloodBench da competição foi convertido para o formato canônico. A auditoria abaixo
 trata da profundidade 2D nessa versão. Disponibilidade pública não equivale a permissão de
 redistribuição.

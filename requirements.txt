@@ -47,7 +47,7 @@ executing==2.3.0
     # via stack-data
 fastjsonschema==2.22.3
     # via nbformat
-filelock==4.2.4
+filelock==4.2.12
     # via torch
 fonttools==4.68.0
     # via matplotlib
@@ -65,7 +65,7 @@ idna==3.20
     #   yarl
 iniconfig==2.3.1
     # via pytest
-ipykernel==6.31.0
+ipykernel==7.4.0
     # via urban-flood-stgnn
 ipython==9.18.1
     # via ipykernel
@@ -102,15 +102,15 @@ matplotlib-inline==0.2.2
     #   ipython
 mpmath==1.3.0
     # via sympy
-multidict==7.1.0
+multidict==7.2.1
     # via
     #   aiohttp
     #   yarl
-narwhals==2.27.1
+narwhals==2.28.0
     # via scikit-learn
 nbformat==5.11.1
     # via urban-flood-stgnn
-nest-asyncio==1.6.0
+nest-asyncio2==1.7.4
     # via ipykernel
 networkx==3.6.1 ; python_full_version < '3.12'
     # via torch
@@ -161,7 +161,6 @@ propcache==0.5.4
     #   yarl
 psutil==7.2.2
     # via
-    #   ipykernel
     #   ipython
     #   torch-geometric
     #   urban-flood-stgnn
@@ -204,7 +203,7 @@ rpds-py==2026.9.1
     # via
     #   jsonschema
     #   referencing
-ruff==0.17.5
+ruff==0.17.6
     # via urban-flood-stgnn
 scikit-learn==1.9.1
     # via urban-flood-stgnn
@@ -222,7 +221,7 @@ stack-data==0.6.3
     # via ipython
 sympy==1.14.0
     # via torch
-threadpoolctl==3.7.0
+threadpoolctl==3.8.0
     # via scikit-learn
 torch==2.14.1 ; sys_platform == 'darwin'
     # via urban-flood-stgnn
@@ -262,7 +261,7 @@ xgboost==3.2.0 ; python_full_version < '3.12'
     # via urban-flood-stgnn
 xgboost==3.4.1 ; python_full_version >= '3.12'
     # via urban-flood-stgnn
-xxhash==4.0.2
+xxhash==4.1.0
     # via torch-geometric
 yarl==1.25.1
     # via aiohttp
