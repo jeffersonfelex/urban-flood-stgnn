@@ -47,6 +47,11 @@ variantes. Não alterar teacher forcing, learning rate ou épocas nessa triagem.
 Aumentar épocas também muda o calendário de teacher forcing na implementação
 atual, portanto exigiria um experimento separado para interpretar o efeito.
 
+Exceção para mudança de backend ou versão do PyTorch: o
+[ambiente CUDA](cuda_environment.md) exige `--retrain-reference`. A referência
+também é treinada no mesmo ambiente das variantes: são 18 treinos na triagem e
+até quatro na etapa de estabilidade. Não misturar resultados das duas execuções.
+
 ## Seleção e interpretação
 
 O score de seleção é a média dos RMSEs macro por evento, horizonte e tipo de nó

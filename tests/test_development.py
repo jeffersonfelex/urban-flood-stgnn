@@ -109,6 +109,77 @@ def test_validation_pairing_uses_families_and_averages_seeds():
         development.paired_validation([rows(2)], [rows(1)[:1]])
 
 
+def test_execution_changes_require_explicit_reference_retraining(dataset, tmp_path, monkeypatch):
+    root, _ = explicit_manifest(dataset)
+    reference = tmp_path / "reference"
+    run(
+        Config(
+            str(root),
+            str(reference),
+            models=["stgnn"],
+            seeds=[7],
+            epochs=1,
+            hidden_dim=8,
+            message_layers=1,
+            stride=16,
+        )
+    )
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    with pytest.raises(ValueError, match="CUDA requested but unavailable"):
+        development.run_study(root, reference, tmp_path / "no_gpu", [7], device="cuda")
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: True)
+    with pytest.raises(ValueError, match="device change requires"):
+        development.run_study(root, reference, tmp_path / "different_device", [7], device="cuda")
+    provenance = json.loads((reference / "provenance.json").read_text())
+    provenance["versions"]["torch"] = "different"
+    (reference / "provenance.json").write_text(json.dumps(provenance))
+    with pytest.raises(ValueError, match="PyTorch version change requires"):
+        development.run_study(root, reference, tmp_path / "different_torch", [7])
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires an actual CUDA device")
+def test_cuda_development_retrains_reference_and_candidate_on_gpu(dataset, tmp_path, monkeypatch):
+    root, _ = explicit_manifest(dataset)
+    reference = tmp_path / "reference"
+    run(
+        Config(
+            str(root),
+            str(reference),
+            models=["stgnn"],
+            seeds=[7],
+            epochs=1,
+            hidden_dim=8,
+            message_layers=1,
+            stride=16,
+        )
+    )
+    original = development.fit_model
+    fitted_devices = []
+
+    def fit(model, *args, **kwargs):
+        fitted_devices.append(str(next(model.parameters()).device))
+        return original(model, *args, **kwargs)
+
+    monkeypatch.setattr(development, "fit_model", fit)
+    original_read = development.read_event
+
+    def read(path, entry, graphs):
+        assert entry["split"] != "test"
+        return original_read(path, entry, graphs)
+
+    monkeypatch.setattr(development, "read_event", read)
+    output = tmp_path / "gpu_study"
+    development.run_study(
+        root, reference, output, [7], ["balanced_depth"], device="cuda", retrain_reference=True
+    )
+    assert fitted_devices == ["cuda:0", "cuda:0"]
+    plan = json.loads((output / "plan.json").read_text())
+    assert plan["execution_device"] == "cuda" and plan["reference_mode"] == "retrained"
+    assert plan["accelerator"]["name"] == torch.cuda.get_device_name(0)
+    assert (output / "reference_seed7/history.json").exists()
+    assert (output / "balanced_depth_seed7/validation_metrics.json").exists()
+
+
 def test_validation_only_study_runs_and_disabled_flow_is_not_forecast(
     dataset, tmp_path, monkeypatch
 ):

@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import importlib.metadata
 import json
+import os
 import platform
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -98,17 +99,26 @@ def load_development(data: Path) -> tuple[dict, dict, dict]:
 def validation_metrics(model, windows: Windows) -> list[dict]:
     """Event-level physical depth errors; all nodes and each node type separately."""
     sums = {}
+    device = "cpu" if model == "persistence" else next(model.parameters()).device
+    graphs = {
+        event.graph.network_id: windows.norm.graph_tensors(event.graph, device)
+        for event in windows.events
+    }
     for i in range(len(windows)):
         sample = windows.sample(i)
         event = sample["event"]
-        graph = windows.norm.graph_tensors(event.graph)
+        graph = graphs[event.graph.network_id]
         if model == "persistence":
             prediction = np.repeat(sample["x"][-1:, :, 0], len(sample["y"]), axis=0)
         else:
             with torch.no_grad():
-                prediction = model(torch.as_tensor(sample["x"][None]), graph, len(sample["y"]))[
-                    "depth"
-                ][0].numpy()
+                prediction = (
+                    model(
+                        torch.as_tensor(sample["x"][None], device=device), graph, len(sample["y"])
+                    )["depth"][0]
+                    .cpu()
+                    .numpy()
+                )
         error = (prediction - sample["y"]) * windows.norm.depth_std
         for horizon, step in zip(windows.horizons, sample["steps"], strict=True):
             for kind, code in (("all", None), ("drain", 0), ("surface", 1)):
@@ -143,7 +153,13 @@ def validation_metrics(model, windows: Windows) -> list[dict]:
 
 
 def run_study(
-    data: Path, reference: Path, output: Path, seeds: list[int], variants: list[str] | None = None
+    data: Path,
+    reference: Path,
+    output: Path,
+    seeds: list[int],
+    variants: list[str] | None = None,
+    device: str = "cpu",
+    retrain_reference: bool = False,
 ) -> dict:
     """Replay frozen reference checkpoints and train five isolated, predeclared variants."""
     data, reference, output = (
@@ -156,8 +172,19 @@ def run_study(
     provenance = json.loads((reference / "provenance.json").read_text(encoding="utf-8"))
     base = Config(**provenance["config"])
     base.validate()
-    if base.device != "cpu":
-        raise ValueError("development study currently supports CPU only")
+    if device not in {"cpu", "cuda"}:
+        raise ValueError("execution device must be cpu or cuda")
+    if device == "cuda" and not torch.cuda.is_available():
+        raise ValueError("CUDA requested but unavailable; refusing silent CPU fallback")
+    if device != base.device and not retrain_reference:
+        raise ValueError(
+            "a device change requires retraining the reference in the same environment"
+        )
+    if (
+        provenance["versions"]["torch"] != importlib.metadata.version("torch")
+        and not retrain_reference
+    ):
+        raise ValueError("a PyTorch version change requires retraining the reference")
     if base.models.count("stgnn") != 1 or base.train_network or base.sensor_dropout:
         raise ValueError("study requires a standard ST-GNN reference without transfer/dropout")
     if base.ablation != "none" or base.depth_balance or base.flow_weight != 1 or base.aux_weights:
@@ -214,6 +241,16 @@ def run_study(
         config=asdict(base),
         seeds=seeds,
         variants=chosen_variants,
+        execution_device=device,
+        reference_mode="retrained" if retrain_reference else "replayed",
+        accelerator={
+            "cuda_runtime": torch.version.cuda,
+            "name": torch.cuda.get_device_name(0) if device == "cuda" else None,
+            "total_memory_bytes": torch.cuda.get_device_properties(0).total_memory
+            if device == "cuda"
+            else None,
+            "cublas_workspace_config": os.environ.get("CUBLAS_WORKSPACE_CONFIG"),
+        },
         input_sha256=hashes,
         reference_files_sha256=checkpoint_hashes,
         implementation_sha256={
@@ -250,14 +287,15 @@ def run_study(
                 output=str(directory),
                 models=["stgnn"],
                 seeds=[seed],
+                device=device,
                 **changes,
             )
             seed_everything(seed, config.threads)
             model = Forecaster(
                 norm, "stgnn", config.hidden_dim, config.message_layers, config.ablation
-            )
+            ).to(device)
             print(f"{variant} seed={seed}: starting validation development", flush=True)
-            if variant == "reference":
+            if variant == "reference" and not retrain_reference:
                 path = reference / f"stgnn_seed{seed}/checkpoint.pt"
                 if (
                     hashlib.sha256(path.read_bytes()).hexdigest()
@@ -348,10 +386,21 @@ def main(argv=None) -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seeds", nargs="+", type=int, default=[7, 19, 43])
     parser.add_argument("--variants", nargs="*", choices=list(VARIANTS))
+    parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
+    parser.add_argument("--retrain-reference", action="store_true")
     args = parser.parse_args(argv)
     print(
         json.dumps(
-            run_study(args.data, args.reference, args.output, args.seeds, args.variants), indent=2
+            run_study(
+                args.data,
+                args.reference,
+                args.output,
+                args.seeds,
+                args.variants,
+                args.device,
+                args.retrain_reference,
+            ),
+            indent=2,
         )
     )
 
