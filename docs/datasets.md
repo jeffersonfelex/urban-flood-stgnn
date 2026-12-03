@@ -1,17 +1,18 @@
 # Inventário e auditoria dos datasets
 
 A verificacao de candidatos externos de 24/11/2026 esta em
-[avaliacao independente](independent_evaluation.md). A edicao com quatro dominios
-foi identificada por metadados publicos, mas seus arquivos novos ainda nao foram
-adquiridos (HTTP 403 no repositorio). Nao ha resultado externo confirmado.
+[avaliacao independente](independent_evaluation.md). Os dois dominios novos da
+edicao ampliada foram adquiridos depois: Model 04 (abaixo e em
+[model04_audit](model04_audit.md)) e Model 03 ([model03_audit](model03_audit.md)).
 
-Nenhum dataset público foi baixado ou validado nesta entrega. As fontes abaixo são
-candidatas de pesquisa; disponibilidade pública não equivale a permissão de redistribuição.
+O UrbanFloodBench da competição foi convertido para o formato canônico. A auditoria abaixo
+trata da profundidade 2D nessa versão. Disponibilidade pública não equivale a permissão de
+redistribuição.
 Registrar release, DOI, licença, data, hashes, unidade, datum e eventos na aquisição.
 
 | Fonte | Papel | Evidência e verificação restante |
 |---|---|---|
-| UrbanFloodBench | Candidato principal 1D–2D | Conectividade acoplada descrita; amostra Kaggle incompleta; confirmar release integral |
+| UrbanFloodBench | Dataset principal 1D–2D | Edição da competição convertida, com 137 eventos rotulados; datum e licença da cópia local seguem parcialmente documentados |
 | TU Delft Loenen/Tuindorp | Validação 1D e transferência | Simulações SWMM e artefatos disponíveis; conferir licença, famílias e extração |
 | SWMM GNN Nodal Depths | Referência autorregressiva | Auditar sobreposição com Tuindorp antes de assumir independência |
 | UrbanFloodCast | Complemento de superfície | Benchmark distinto com áreas de Berlim; não assumir drenagem equivalente |
@@ -31,7 +32,115 @@ Fontes primárias:
   Conferir também o pacote apontado pela versão publicada do artigo; registros
   diferentes no Zenodo não devem ser presumidos equivalentes.
 
+## Auditoria da profundidade 2D do UrbanFloodBench
+
+Auditoria de 17 de novembro de 2026 sobre os CSVs de `Dataset_Rerelease`, obtido em
+12 de novembro de 2026, com os 84 eventos marcados como `train` no manifesto de
+`ufb_all`. O cruzamento usa `node_idx` entre `2d_nodes_static.csv` e
+`2d_nodes_dynamic_all.csv`. Foram exigidos área positiva e valores finitos para
+nível, elevação mínima e volume. As duas medidas em metros são
+`(water_level - min_elevation) × 0,3048` e `(water_volume / area) × 0,3048`,
+usando as unidades em pés, pés quadrados e pés cúbicos.
+
+| Checagem no treino | Model_1 | Model_2 |
+|---|---:|---:|
+| Eventos | 43 | 41 |
+| Registros célula × instante válidos | 38.929.040 | 43.045.887 |
+| Registros excluídos pelo filtro estático | 126.120 | 0 |
+| Registros válidos com volume positivo | 37.961.461 | 42.319.356 |
+| Volume positivo e média acima da profundidade local em mais de 0,1 mm | 0 | 0 |
+| Volume zero e profundidade local acima de 0,1 mm | 37 | 0 |
+| Registros válidos acima de 10 cm pela profundidade local | 15,64% | 65,17% |
+| Registros válidos acima de 10 cm pela profundidade média | 3,08% | 17,38% |
+| Eventos com maioria das células acima de 10 cm no instante 0, pela profundidade local | 7 | 24 |
+| Eventos com maioria das células acima de 10 cm no instante 0, pela profundidade média | 0 | 0 |
+
+No `Model_2/event_1`, as 4.299 células têm volume positivo no instante 0, com
+chuva registrada igual a zero. Nesse instante, 2.372 células excedem 10 cm pela
+profundidade local e 60 pela média. O pacote local contém CSVs e shapefiles. Os
+arquivos de projeção identificam o sistema horizontal, e a checagem local não
+encontrou os planos ou resultados HDF do HEC-RAS para confirmar a referência
+vertical e a inicialização diretamente.
+
+O Kaggle usa `water_level` como alvo oficial e descreve o campo 2D como
+profundidade ou elevação da água. O manual do HEC-RAS descreve uma elevação da
+água por célula e uma relação elevação–volume baseada no relevo interno. Sob a
+hipótese de datum comum, os dados de treino são consistentes com a interpretação
+`water_level - min_elevation` como profundidade acima do ponto mais baixo da
+célula. `water_volume / area` é a lâmina equivalente sobre a área total da
+célula. [Kaggle](https://www.kaggle.com/competitions/urban-flood-modelling/data) ·
+[Manual do HEC-RAS](https://www.hec.usace.army.mil/confluence/rasdocs/rasum/latest/entering-and-editing-geometric-data/2d-flow-areas)
+
+Para a comparação com o Kaggle, a definição operacional mantém a transformação
+reversível da ETL e o volume como auxiliar opcional. O limiar de 10 cm acima
+do ponto mais baixo descreve excedência local. A taxa correspondente não mede a
+fração de área alagada. A confirmação externa do datum e da origem do volume
+inicial segue em [B1](backlog.md#b1-definição-da-profundidade-2d-no-urbanfloodbench).
+O [registro acadêmico](https://doi.org/10.25910/96sa-yk38) descreve uma edição
+de quatro domínios, com CC BY-NC 4.0 segundo o [laboratório organizador](https://rail.comp.nus.edu.sg/).
+A correspondência dessa licença com os arquivos locais da competição segue pendente.
+
+Os eventos do UrbanFloodBench são saídas de simulações hidráulicas públicas.
+O piloto usa esses eventos como referência do simulador. A marca `synthetic: false`
+no manifesto distingue essa fonte da fixture sintética do software.
+
+### Famílias de chuva no UrbanFloodBench
+
+Os 137 eventos rotulados têm chuva uniforme e valores finitos nas células 2D de
+área positiva. Os 12 elementos de área zero do `Model_1` foram excluídos dessa
+checagem. O horário inicial é o mesmo nos 137 eventos e não identifica famílias.
+
+Foi extraído um hietograma por evento, removendo apenas os zeros iniciais e finais.
+Foram encontradas 137 séries distintas com arredondamento a 12 casas decimais em
+m/s. A divisão pelo pico de cada evento, com arredondamento a cinco casas, também
+resultou em 137 séries distintas. Nenhuma repetição exata ou proporcional foi
+detectada entre treino, validação e teste.
+
+O manifesto mantém 79 grupos, incluindo 58 pares de mesmo número nas duas redes.
+Os pares permanecem na mesma partição por cautela, pois séries distintas ainda
+podem ter sido geradas a partir de um mesmo cenário. A auditoria não identifica
+famílias de geração que dependam de parâmetros ausentes dos CSVs. O
+`validate` aprovou os 137 eventos, com 84 no treino, 28 na validação e 25 no teste.
+
 ## Aquisição e aceitação
+
+### Model 04 recebido em 26/11/2026
+
+A edição em `data/raw/Model_04_Part_1` e `Model_04_Part_2` contém 459 arquivos
+(19.660.076.391 bytes), com 85 eventos completos de cinco CSVs cada. São
+simulações públicas. Há 293 nós 1D e 8.905 células 2D. A
+[configuração oficial do Model 04](https://github.com/Pyrexiaa/urbanfloodbench-2026/blob/main/data_preprocessing/configs/config_1d2d_model4.yaml)
+declara SI e passo de 300 segundos; os PRJs locais declaram GDA94/MGA56 em metros.
+Não aplicar a conversão de pés da edição antiga. A edição ampliada é declarada
+CC BY-NC 4.0 no registro DOI 10.25910/96sa-yk38 e na página dos autores;
+a cópia local não trouxe README ou checksums oficiais.
+
+A auditoria dos 85 eventos encontrou 37 séries de 493 instantes, 25 de 253 e
+23 de 145. Foram calculados hashes locais para todos os arquivos, sem alegar
+comparação com checksums do publicador. O produto compacto de aproximadamente
+587 MB é um cache de auditoria/avaliação de baselines, não um dataset canônico
+de grafos. A chuva é mantida em unidade nativa para comparar formas; não é
+usada como entrada dos previsores nem declarada como m/s.
+
+Escopo aceito: superfície com `water_level - min_elevation`, em metros. A máscara
+geométrica prévia exclui 104 células de área zero sem elevação mínima, IDs
+8801–8904, mantendo 8.801 células. Não houve diferença abaixo de -0,0001 m
+nos alvos 2D auditados; ruído menor é truncado em zero e valores ausentes
+continuam mascarados. Os caches preservam IDs, referências estáticas e áreas.
+
+Profundidade 1D bloqueada: 6.614.157 de 8.174.993 observações ficam abaixo do
+invert estático por mais de 0,0001 m. Não inferir uma base dos mínimos dos alvos
+externos nem descartar silenciosamente essas observações para calcular métricas.
+É necessário esclarecer referência vertical, definição ou mapeamento 1D.
+
+A avaliação autorizada usa a tendência linear congelada e persistência,
+histórico de 12 amostras, stride 24 e horizontes 15/30/60 minutos. Não há treino,
+calibração ou seleção no destino. A independência das famílias de geração
+permanece desconhecida: reportar transferência espacial 2D, diferenças pontuais
+pareadas e nenhuma inferência de significância por bootstrap de eventos.
+Os arquivos em `results/runs/model04_audit_20261126` registram a auditoria;
+um suplemento exclusivo vincula hashes dos caches após uma segunda comparação
+integral com os CSVs brutos. Não alterar os arquivos de origem.
 
 1. Adquirir a versão completa pela origem, sem copiar dados restritos para o Git.
 2. Confirmar geometria, conectividade e orientação das vazões.
