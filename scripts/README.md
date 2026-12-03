@@ -1,11 +1,5 @@
 # Entradas de execução
 
-<<<<<<< HEAD
-O [armazenamento Drive](../docs/drive_storage.md) usa
-`python -m urban_flood_stgnn.drive_storage` para listar, preparar datasets
-verificados e arquivar resultados. `camber_job.py` aceita `--drive-dataset`,
-`--drive-catalog` e `--publish-drive`, com dados ativos no disco do no.
-=======
 A [rodada curta](../docs/continuation_study.md) usa
 `python -m urban_flood_stgnn.continuation` para seis continuacoes de tres epocas,
 selecionadas apenas na validacao. A [avaliacao independente](../docs/independent_evaluation.md)
@@ -19,7 +13,11 @@ O [diagnostico de tendencia e fases](../docs/trend_diagnostic.md) usa
 `python -m urban_flood_stgnn.trend_diagnostic` para avaliar um baseline causal
 fixo e repetir a inferencia dos checkpoints na validacao. Depois execute
 `python scripts/plot_trend_diagnostic.py PASTA_DO_DIAGNOSTICO` para gerar figuras.
->>>>>>> origin/develop
+
+O [armazenamento Drive](../docs/drive_storage.md) usa
+`python -m urban_flood_stgnn.drive_storage` para listar, preparar datasets
+verificados e arquivar resultados. `camber_job.py` aceita `--drive-dataset`,
+`--drive-catalog` e `--publish-drive`, com dados ativos no disco do no.
 
 As entradas de [Camber e CARTO](../docs/platforms.md) usam `camber_job.py` e
 `export_carto.py`. O exportador geográfico requer o extra `geo`.
