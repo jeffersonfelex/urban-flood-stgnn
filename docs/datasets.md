@@ -1,5 +1,10 @@
 # Inventário e auditoria dos datasets
 
+A verificacao de candidatos externos de 24/11/2026 esta em
+[avaliacao independente](independent_evaluation.md). A edicao com quatro dominios
+foi identificada por metadados publicos, mas seus arquivos novos ainda nao foram
+adquiridos (HTTP 403 no repositorio). Nao ha resultado externo confirmado.
+
 Nenhum dataset público foi baixado ou validado nesta entrega. As fontes abaixo são
 candidatas de pesquisa; disponibilidade pública não equivale a permissão de redistribuição.
 Registrar release, DOI, licença, data, hashes, unidade, datum e eventos na aquisição.
