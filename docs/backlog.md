@@ -1,15 +1,46 @@
 # Backlog
 
-## B6. Confirmacao independente depois da rodada curta (24/11/2026)
+Cada item registra o contexto, as decisões tomadas e as pendências.
 
-New Orleans e Coogee da edicao DOI 10.25910/96sa-yk38 sao candidatos ainda nao
-avaliados. A pagina do repositorio retornou HTTP 403; falta adquirir README e
-arquivos, auditar datum/unidades/familias e converter sem usar alvos do destino
-para normalizacao ou ajuste. `ufb_all_v1` repete os 137 IDs de `ufb_all` e nao
-serve como confirmacao independente. Ver [protocolo](independent_evaluation.md).
+## B6. Profundidade 1D e famílias do Model 04
 
-Itens adiados de propósito. Cada um registra por que importa e o que falta decidir; nada aqui
-foi resolvido.
+Em 26/11/2026 foram recebidas as duas partes do Model 04, com 85 eventos.
+A auditoria completa encontrou 6.614.157 de 8.174.993 níveis 1D abaixo do invert
+estático por mais de 0,0001 m. A avaliação de profundidade 1D está bloqueada;
+não estimar a referência vertical pelos mínimos dos alvos externos. Esclarecer
+datum, definição ou mapeamento antes de incluir esse grupo.
+
+Somente a superfície foi aceita para a etapa de transferência espacial, com
+8.801 células após exclusão geométrica fixa de 104 elementos de área zero.
+O histórico e os horizontes permanecem congelados. A correspondência entre
+famílias geradoras das redes não foi fornecida; não assumir independência de
+tempestades com base em IDs ou ausência de hietogramas normalizados repetidos.
+Até esclarecer isso, reportar diferenças pontuais, sem intervalos por famílias
+ou alegação de confirmação independente. Model 03 continua para a etapa seguinte,
+sem reajustar a solução após consultar o Model 04. Ver `docs/datasets.md`.
+
+**Atualização 03/12/2026** ([investigação](drain_1d_audit.md)). Os estáticos 1D
+são coerentes: o CSV é igual ao shapefile e `surface = invert + depth`. O invert
+é o menor invert dos condutos. `Depth <= 0` ocorre só em bueiros e no exutório.
+A ordem dos CSVs dinâmicos já incorpora `node_1d_mapping`; a permutação não
+explica o problema. No Model_04 o nível em t=0 é uma condição inicial fixa,
+igual entre eventos e mínima em cada nó: 284/293 nós começam abaixo do invert,
+mediana −0,45 m, até −8,86 m. No Model_03 a diferença é de décimos de pé.
+Hipótese, sem confirmação: a cota interna do HEC-RAS difere do `InvertElev` do
+shapefile. O bloqueio continua até haver resposta dos autores ou acesso à
+geometria HEC-RAS. Os metadados por evento (tempo de retorno, duração, padrão
+ARR) não são publicados, e as famílias seguem desconhecidas.
+
+## B7. Confirmacao independente depois da rodada curta (24/11/2026)
+
+Registro original: New Orleans e Coogee da edicao DOI 10.25910/96sa-yk38 eram
+candidatos ainda nao avaliados (HTTP 403 no repositorio). `ufb_all_v1` repete os
+137 IDs de `ufb_all` e nao serve como confirmacao independente. Ver
+[protocolo](independent_evaluation.md).
+
+**Atualizacao.** Os dois dominios novos foram adquiridos depois como Model 04
+(26/11/2026) e Model 03 (02/12/2026) e avaliados uma vez, so na superficie 2D,
+com a solucao congelada. Familias geradoras e 1D seguem pendentes (B6).
 
 ## B1. Definição da profundidade 2D no UrbanFloodBench
 
@@ -28,11 +59,19 @@ foi resolvido.
 começa molhada. Isso enfraquece o peso da perda de inundação, o limiar de alerta e a
 antecedência de alerta, que assumem inundação rara.
 
-**Decidir.**
-- Usar a profundidade média (`volume / area`), que muda a variável prevista em relação ao
-  nível da água do Kaggle; ou manter `min_elevation` e escolher um limiar 2D maior.
-- Investigar se os eventos que começam molhados são condição inicial das simulações ou efeito
-  do datum. A página de dados do Kaggle não diz.
+**Definição operacional.** Manter `water_level - min_elevation` como alvo 2D para a
+comparação com o Kaggle e manter o volume como auxiliar opcional. A
+[auditoria dos 84 eventos de treino](datasets.md#auditoria-da-profundidade-2d-do-urbanfloodbench)
+verificou a consistência com `volume / area` nas duas redes. Interpretar 10 cm
+como excedência local e avaliar o limiar de alerta na validação.
+
+**Limitação da documentação pública.** A documentação do Kaggle informa a unidade
+em pés e admite profundidade ou elevação para `water_level` 2D. O
+[material público do artigo](https://doi.org/10.1016/j.envsoft.2026.107154) e o
+[repositório complementar](https://github.com/Pyrexiaa/urbanfloodbench-2026)
+consultados não confirmam o datum de `min_elevation` na edição local nem a origem
+do volume positivo no instante 0 de `Model_2/event_1`. A definição operacional
+adota datum comum como hipótese, sustentada pela auditoria.
 
 **Custo.** Refazer a ETL leva cerca de 25 minutos.
 
@@ -76,8 +115,23 @@ porque mudam a taxa de inundação e a extensão alagada.
 
 - A licença do conjunto completo do UrbanFloodBench não foi verificada (a amostra do Kaggle é
   CC BY-NC-ND 4.0).
-- O mesmo número de evento vale como a mesma família nas duas redes; isso não foi verificado.
-- O mínimo da base 1D usa todos os eventos rotulados, não só o treino.
+- O mesmo número de evento agrupa as duas redes por cautela. A
+  [auditoria das chuvas](datasets.md#famílias-de-chuva-no-urbanfloodbench) não encontrou
+  hietogramas repetidos ou proporcionais entre partições. A origem dos cenários
+  agrupados pelo mesmo número continua desconhecida.
+- O cálculo da base 1D consulta todos os eventos rotulados. Em `ufb_all`, recalcular
+  com apenas os 84 eventos de treino produziu as mesmas bases nos 215 nós 1D.
+  Limitar o cálculo ao treino em futuras conversões.
 - O `forecast` não devolve velocidade nem volume.
 - O carregamento do dataset completo ainda guarda todos os eventos em memória durante o treino.
-- Treinar nos dados reais e comparar com e sem `aux_weights` com `compare`.
+- Piloto do ST-GNN no `ufb_all` concluído com duas épocas e semente 7. A adição de
+  velocidade e volume com peso 0,1 cada aumentou o RMSE de profundidade em 1,76,
+  2,65 e 6,13 mm nos horizontes de 15, 30 e 60 minutos. Os intervalos pareados
+  de 95% por família ficaram acima de zero nos três horizontes. Os intervalos
+  do CSI incluíram zero. Configurações e comparação em
+  `results/runs/ufb_aux_pilot_20261117/`. Usar o modelo sem auxiliares como
+  referência até replicar com múltiplas sementes.
+  O piloto usa histórico de 60 minutos e emissões a cada 120 minutos
+  (`stride: 24` no passo de 5 minutos). Os pesos auxiliares foram fixados em 0,1
+  antes da execução. Como o teste já foi examinado, as próximas comparações
+  nessa partição dão continuidade à exploração desses resultados.

@@ -4,9 +4,10 @@ Framework de pesquisa para nowcasting de alagamentos urbanos em grafos de drenag
 e superfície, com horizontes de **15, 30, 60 e 120 minutos**. Implementa mensagens
 heterogêneas, recorrência temporal, previsão autorregressiva e avaliação reproduzível.
 
-**Estado atual:** pipeline executável e validado com fixtures sintéticas. Ainda não
-há resultados científicos em datasets públicos, evidência de superioridade sobre
-baselines ou validação operacional. A dinâmica sintética não é um simulador hidráulico.
+O pipeline passou nos testes com fixtures sintéticas e tem um piloto exploratório
+com 137 eventos simulados do UrbanFloodBench. A auditoria e os resultados estão em
+[datasets](docs/datasets.md) e no [backlog](docs/backlog.md). A replicação com múltiplas
+sementes, a comparação com baselines e a validação operacional seguem pendentes.
 
 ## Instalação
 
@@ -125,8 +126,9 @@ A calibração é ajustada na validação do cenário configurado. Para estudos 
 com calibração fixa entre cenários, reutilize o checkpoint e aplique as máscaras aos
 dados de entrada. Não compare cenários recalibrados como se tivessem o mesmo limiar.
 
-O modelo atual prevê profundidade nodal e vazão em arestas; volume e velocidade
-como estados adicionais ficam para uma extensão do contrato. Um experimento exige
+Os modelos neurais preveem profundidade nodal e vazão em arestas, com volume
+e velocidade como alvos auxiliares opcionais. O comando `forecast` exporta
+profundidade, probabilidade de inundação e vazão. Um experimento exige
 um único passo temporal compartilhado. Horizontes incompatíveis são rejeitados,
 sem interpolação silenciosa. CNN requer índices de raster fornecidos e só é avaliada
 nos nós de superfície; XGBoost e persistência são baselines de profundidade.
