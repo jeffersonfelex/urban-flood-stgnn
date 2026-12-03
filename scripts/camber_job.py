@@ -23,12 +23,16 @@ def main(argv=None) -> None:
     data = parser.add_mutually_exclusive_group(required=True)
     data.add_argument("--data", type=Path)
     data.add_argument(
-        "--cloud-dataset", "--drive-dataset", dest="drive_dataset",
+        "--cloud-dataset",
+        "--drive-dataset",
+        dest="drive_dataset",
         help="relative path under the configured cloud root, e.g. processed/ufb_all",
     )
     parser.add_argument("--cloud-catalog", "--drive-catalog", dest="drive_catalog", type=Path)
     parser.add_argument("--env-file", type=Path, default=Path(".env"))
-    parser.add_argument("--publish-cloud", "--publish-drive", dest="publish_drive", action="store_true")
+    parser.add_argument(
+        "--publish-cloud", "--publish-drive", dest="publish_drive", action="store_true"
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.output.exists():
@@ -39,7 +43,9 @@ def main(argv=None) -> None:
     if args.drive_dataset and not args.drive_catalog:
         parser.error("--cloud-dataset requires --cloud-catalog")
     if args.drive_dataset and "manifest.json" not in read_catalog(args.drive_catalog)["files"]:
-        parser.error("training requires a canonical dataset catalog with manifest.json, not raw ZIPs")
+        parser.error(
+            "training requires a canonical dataset catalog with manifest.json, not raw ZIPs"
+        )
     dataset = (
         storage.pull(args.drive_dataset, args.drive_catalog) if args.drive_dataset else args.data
     )
