@@ -1,5 +1,9 @@
 # Entradas de execução
 
+O [estudo de desenvolvimento](../docs/validation_study.md) usa
+`python -m urban_flood_stgnn.development` para ablações de treino/validação sem
+abrir arrays dos eventos de teste.
+
 As entradas de [Camber e CARTO](../docs/platforms.md) usam `camber_job.py` e
 `export_carto.py`. O exportador geográfico requer o extra `geo`.
 

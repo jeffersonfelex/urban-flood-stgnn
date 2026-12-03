@@ -63,8 +63,16 @@ class Config:
     weight_decay: float = 0.0  # decoupled (AdamW); 0 is plain Adam
     lr_schedule: str = "none"  # "none", "plateau" (halve on stalled validation), or "cosine"
     loss: str = "mse"  # "mse" or "huber" (robust to extreme-peak errors) for regression terms
+    depth_balance: bool = False  # equal weight for observed drainage/surface groups
+    flow_weight: float = 1.0  # existing flow objective; zero disables training/support
 
     def validate(self):
+        if (
+            not isinstance(self.depth_balance, bool)
+            or not np.isfinite(self.flow_weight)
+            or self.flow_weight < 0
+        ):
+            raise ValueError("depth_balance must be bool and flow_weight finite and >= 0")
         if self.weight_decay < 0 or self.lr_schedule not in LR_SCHEDULES or self.loss not in LOSSES:
             raise ValueError(
                 f"need weight_decay >= 0, lr_schedule in {sorted(LR_SCHEDULES)}, "
@@ -133,12 +141,20 @@ def objective(
     surface_only=False,
     aux_weights=None,
     loss_kind="mse",
+    depth_balance=False,
+    flow_weight=1.0,
 ):
     aux = aux_weights or {}
     mask = batch["mask"]
     if surface_only:
         mask = mask & (graph["node_type"] == 1)[None, None]
-    loss = masked_mean(penalty(output["depth"], batch["y"], loss_kind), mask)
+    depth_error = penalty(output["depth"], batch["y"], loss_kind)
+    loss = masked_mean(depth_error, mask)
+    if depth_balance:
+        groups = [mask & (graph["node_type"] == kind)[None, None] for kind in (0, 1)]
+        observed = [group for group in groups if group.any()]
+        if observed:
+            loss = torch.stack([masked_mean(depth_error, group) for group in observed]).mean()
     if not regression_only:
         labels = (batch["y"] * norm.depth_std + norm.depth_mean > graph["threshold"]).float()
         positives = labels[mask].sum()
@@ -154,7 +170,7 @@ def objective(
     edges, nodes = graph["edge_type"], graph["node_type"]
     if not surface_only:
         flow = penalty(output["flow"], batch["flow"], loss_kind)
-        loss = loss + grouped_mean(flow, batch["flow_mask"], edges, len(RELATIONS))
+        loss = loss + flow_weight * grouped_mean(flow, batch["flow_mask"], edges, len(RELATIONS))
         if aux.get("velocity"):
             error = penalty(output["velocity"], batch["velocity"], loss_kind)
             loss = loss + aux["velocity"] * grouped_mean(
@@ -225,6 +241,8 @@ def fit_model(model, train, val, config, directory, seed, epochs=None):
                 model.kind == "cnn",
                 config.aux_weights,
                 config.loss,
+                depth_balance=config.depth_balance,
+                flow_weight=config.flow_weight,
             )
             if not torch.isfinite(loss):
                 raise RuntimeError("nonfinite training loss; inspect data and normalization")
@@ -258,6 +276,11 @@ def fit_model(model, train, val, config, directory, seed, epochs=None):
                 "learning_rate": optimizer.param_groups[0]["lr"],
                 "seconds": time.perf_counter() - started,
             }
+        )
+        print(
+            f"epoch {epoch + 1}/{count}: loss={history[-1]['loss']:.6g}, "
+            f"validation_normalized_rmse={score:.6g} ({history[-1]['seconds']:.1f}s)",
+            flush=True,
         )
         if config.lr_schedule == "plateau":
             scheduler.step(score)
@@ -693,6 +716,7 @@ def run(config: Config) -> dict:
                     {
                         int(relation)
                         for e in trained_events
+                        if config.flow_weight > 0
                         for relation in e.graph.edge_type[np.isfinite(e.flow).any(axis=0)]
                     }
                 )
@@ -725,6 +749,7 @@ def run(config: Config) -> dict:
                         "state_dict": model.state_dict(),
                         "normalizer": norm.to_dict(),
                         "model": name,
+                        "seed": seed,
                         "config": asdict(config),
                         "calibration": calibration,
                         "threshold": threshold,
