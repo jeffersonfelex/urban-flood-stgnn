@@ -1,186 +1,282 @@
 # Repository Guidelines
 
-## Estado do projeto e prioridade atual (26/11/2026)
+## Estado do projeto e prioridade atual (02/12/2026)
 
-O usuário decidiu concluir os ajustes da base atual antes de ampliar o dataset.
-Retomar a partir deste estado, conferindo os arquivos de evidência abaixo. Pastas
-ignoradas em `.cache/` e `results/runs/` são registros locais e podem não existir em
-outro checkout. Não interpretar um plano, uma autenticação ou um status antigo
-como prova de integração concluída ou de treino atualmente em execução.
+A rodada limitada de ajustes terminou e a solução foi congelada. Model_04 e
+Model_03 já foram avaliados uma vez, somente na superfície 2D, com a mesma
+solução (Model_03 em 02/12/2026, sem reajuste após Model_04). Nenhum novo escore
+externo está autorizado sem protocolo separado.
+Esta atualização é documental: não inicia treino, transferência de arquivos,
+publicação de dados ou merge. Consultar evidências antes de informar progresso.
+Datas nos nomes das execuções identificam sua criação, não o estado atual.
 
-Retomada local em 26/11/2026: o usuário recuperou a base em `data/ufb_all`.
-Os 140 arquivos passaram na comparação de tamanho e SHA-256 com o catálogo
-anterior. Esse é o caminho físico atual; `data/processed/ufb_all` nos planos
-antigos permanece como proveniência. O novo executor aceita o caminho alternativo
-sem mudar os dados ou editar checkpoints históricos. A retomada usa uma pasta
-nova, `results/runs/continuation_resume_20261126`, com reaproveitamento verificado
-das duas continuações completas e até quatro novos treinos. Consultar o estado
-em `.cache/continuation_resume_job_20261126_retry/status.json` antes de informar progresso.
-A integração automática OneDrive continua pendente, mas a cópia local verificada
-permite essa retomada sem aguardar a autenticação do armazenamento remoto.
-A primeira tentativa de retomada foi interrompida pelo limite de RAM: a
-compactação automática disparada pelo commit Git consumiu quase 20 GB. Somente
-essa manutenção foi interrompida, preservando o commit; a RAM disponível voltou
-a cerca de 22 GiB. Ao fazer novos commits durante treinos, desativar a manutenção
-automática apenas no comando (`git -c maintenance.auto=false -c gc.auto=0 commit`),
-sem alterar a configuração global do usuário nem reduzir as reservas do treino.
+### Localização dos dados e preservação dos resultados
 
-### Base utilizada e contrato científico
+- Em 30/11/2026, a base canônica está em `data/processed/ufb_all`. Ela contém
+  137 eventos de duas redes: treino 84, validação 28 e teste 25. O catálogo em
+  `.cache/drive-storage-20261124/configs/storage/ufb_all.json` fixa 140 arquivos
+  e 2.827.503.482 bytes: manifesto, dois grafos e 137 eventos NPZ.
+- Na retomada de 26/11 os 140 arquivos passaram por comparação de tamanho e
+  SHA-256 quando estavam em `data/ufb_all`. Esse caminho é histórico. A mudança
+  de pasta foi suportada sem editar checkpoints; verificar existência e hashes
+  novamente se os arquivos forem movidos ou recuperados.
+- `data/raw` existe, mas estava vazio na conferência de 30/11. As duas partes
+  descompactadas do Model_04 estavam ali na avaliação de 26/11. Não presumir
+  que os brutos continuam acessíveis, que foram apagados remotamente ou que
+  existe backup completo. Model_03 não foi encontrado nessa pasta nesta revisão.
+- Em 02/12/2026 a pasta `urban-flood-stgnn/data` do OneDrive institucional
+  (6.378 arquivos, 82,3 GiB, `raw` e `processed`) foi copiada pelo Colab para o
+  Google Drive em `urban-flood-stgnn/dataset` (pasta 1Pn1_KIw6HyW3LnlTvo2t7ZD0pITnibfy).
+  A cópia conferiu tamanhos, não SHA-256. `raw/train.npz` também conferiu MD5.
+  O `ufb_all` no Drive ainda não foi comparado com o catálogo SHA-256.
+- No Drive, `raw/Model_03_Part_1..10` guarda os ZIPs do Model_03. O ZIP 41–50
+  faltava no OneDrive e foi recuperado de objetos soltos do `.git` (hash Git e CRC
+  conferidos) para `raw/Model_03_Part_5`. O nome não indica os IDs: ele contém os
+  eventos 1, 22, 31, 35, 51, 62, 63, 78, 82 e 95. Dois ZIPs `train/` sem
+  identificação, também recuperados do `.git`, estão em `raw/train_recuperados_git`.
+  Cópias locais desses três ZIPs ficam em `Downloads/model03_recuperado`.
+- Teste `zipfile.testzip` no Colab em 02/12/2026 nos 12 ZIPs Model_03 do Drive:
+  `StaticFiles.zip`, `ShapeFiles.zip` e nove ZIPs dinâmicos passaram no CRC,
+  somando 87 eventos distintos. `DynamicFiles61-70.zip` (2.600.730.624 bytes)
+  não abre (sem diretório central, provavelmente truncado); a cópia do OneDrive
+  tem o mesmo tamanho. Faltam os IDs 8, 11, 12, 47, 52, 55, 58, 60, 64 e 90,
+  provavelmente os desse ZIP; o total oficial de eventos ainda não foi conferido.
+  Sem nova cópia íntegra, a auditoria Model_03 trata esses eventos como
+  indisponíveis, decisão registrada antes de qualquer escore.
+- Resultados, relatórios e caches Model_04 continuam salvos localmente em
+  `results/runs/model04_surface_transfer_20261126` e
+  `results/runs/model04_audit_20261126`. Os cinco hashes de artefatos listados em
+  `verification.json` foram reconferidos em 30/11 e coincidiram. Isso não equivale
+  a uma nova comparação com brutos ausentes nem comprova cópia no OneDrive.
+- Não há envio verificado desses resultados ao OneDrive. `.cache/` e
+  `results/runs/` são ignorados pelo Git e podem não existir em outro checkout.
+  Um commit de código não preserva automaticamente os experimentos. Conservar
+  planos, seleções congeladas, checkpoints, melhores pesos, históricos, métricas,
+  catálogos, vinculação do cache e proveniência antes de qualquer limpeza.
 
-- A base canônica atual é `data/processed/ufb_all`: 137 eventos de duas redes,
-  divididos em 84 de treino, 28 de validação e 25 de teste. São simulações públicas
-  UrbanFloodBench, não observações de campo. O campo `synthetic: false` distingue
-  esses dados da fixture de software; não significa dados observacionais.
-- O catálogo preparado em
-  `.cache/drive-storage-20261124/configs/storage/ufb_all.json` fixa 140 arquivos e
-  2.827.503.482 bytes: `manifest.json`, dois grafos e 137 eventos em `.npz`.
-  Para os ajustes atuais, recuperar essa versão processada e os artefatos dos
-  experimentos. Consultar os brutos se houver necessidade de revisar a conversão.
-- Profundidade é o alvo principal. Vazão, classificação de inundação, velocidade
-  e volume têm papéis e pesos distintos; não afirmar que todos foram removidos
-  apenas porque `aux_weights` está vazio. Vazão e classificação continuam ativas
-  por padrão. A variante `without_flow` remove a perda de vazão, não todas as
-  tarefas auxiliares, e não equivale à variante `depth_only`.
-- Manter a definição operacional 2D `water_level - min_elevation`, convertida de
-  pés para metros na edição atual. Ela representa profundidade máxima na célula,
-  não `water_volume / area`. O datum comum é uma hipótese auditada, ainda sem
-  confirmação documental completa. O volume inicial positivo e a alta proporção
-  de células molhadas no Model_2 afetam a interpretação dos alertas. Ver B1 em
-  `docs/backlog.md` antes de alterar alvos, unidades ou limiares.
-- O teste atual já foi consultado. Novos resultados nessa partição são
-  exploratórios. Uma confirmação independente exige dados ainda intocados,
-  independência de famílias e seleção congelada antes de avaliar seus alvos.
+### Contrato dos dados e integridade científica
 
-### Avanços confirmados e limites dos resultados
+- UrbanFloodBench fornece simulações hidráulicas públicas, não observações de
+  campo. `synthetic: false` diferencia a fonte da fixture de software; não
+  transforma as simulações em dados observacionais.
+- Profundidade é o alvo principal. `aux_weights={}` não remove as perdas padrão
+  de vazão e classificação. `without_flow` remove a perda de vazão;
+  `depth_only` também remove a classificação. Velocidade e volume são auxiliares
+  distintos. Registrar pesos e ablações efetivos, não apenas seus nomes.
+- Na base antiga, manter a profundidade operacional 2D como
+  `water_level - min_elevation`, de pés para metros: profundidade máxima na célula,
+  não `water_volume / area`. Datum comum é uma hipótese auditada, sem confirmação
+  documental integral. Volume inicial positivo e muitos nós molhados no Model_2
+  limitam a interpretação dos alertas. Ler B1 em `docs/backlog.md` antes de mudar
+  alvos, unidades, referências ou limiares.
+- Model_04 possui configuração oficial SI e passo de 300 segundos. Não repetir
+  a conversão de pés. Seu cache compacto não é dataset canônico de grafos;
+  `rain_native` conserva a unidade nativa para auditoria da forma da chuva e
+  não é declarado em m/s nem usado como entrada dos previsores.
+- O teste antigo já foi consultado; resultados adicionais nele são exploratórios.
+  Model_04 também já foi consultado. Nenhum deles confirma de forma independente
+  uma solução ajustada posteriormente a partir desses resultados.
+- Não inferir a base vertical pelos mínimos de alvos externos, ajustar limiares,
+  escolher sementes ou fazer fine-tuning no destino. Regras geométricas e de
+  elegibilidade devem anteceder os erros. Famílias desconhecidas não podem ser
+  substituídas por IDs de eventos para alegar bootstrap por tempestades.
 
-- O experimento local com persistência, GRU, ST-GNN e XGBoost terminou com cinco
-  sementes: `7, 19, 43, 71, 101`. O ST-GNN não superou a persistência em RMSE nos
-  horizontes avaliados. XGBoost melhorou RMSE em 60 minutos nessa avaliação
-  exploratória, sem ganho consistente de CSI. Isso não demonstra ganho de uma
-  combinação residual ST-GNN + XGBoost.
-- O diagnóstico de gradientes na validação motivou as ablações. Escalas maiores
-  das perdas de vazão e classificação na amostra não provam prejuízo causal.
-- A triagem CUDA terminou e foi auditada: 18 treinos, seis variantes e sementes
-  `7, 19, 43`, nos 28 eventos de validação. O RMSE macro médio entre eventos,
-  horizontes e sementes foi 2,979 cm para persistência, 3,303 cm para o ST-GNN de
-  referência e 3,195 cm para `without_flow`, a melhor variante neural da triagem.
-  Nenhuma candidata passou o critério de elegibilidade (`selected=null`). As
-  sementes condicionais `71/101` não foram executadas nessa triagem.
-- A tendência linear foi avaliada na validação: benefício exploratório em
-  15 minutos, sem superioridade estabelecida em 30/60 minutos. Fases como subida,
-  pico e recessão usam o futuro apenas no diagnóstico retrospectivo; nunca como
-  entrada ou regra de seleção operacional.
-- A continuação curta segue incompleta. O plano previa seis continuações de até
-  três épocas (`without_flow` e `depth_only`, sementes `7/19/43`). Apenas
-  `continued_no_flow_seed7` e `continued_no_flow_seed19` têm saídas completas.
-  O último status é `stopped_resource_reserve`, por espaço livre abaixo de 3 GiB.
-  O executor usa `.cache/cuda-experiments-20261123` (`codex/cuda-experiments`),
-  não a implementação mais antiga do checkout principal. Ainda não existe
-  `frozen_selection.json` na pasta dessa continuação.
-  Não iniciar outra busca ou mais sementes automaticamente para compensar isso.
-- O Camber foi utilizado para smoke test e experimento público segundo os relatos
-  da execução remota. Recuperar os relatórios originais antes de tratar o resumo
-  colado no chat como auditoria local dos resultados remotos.
-- A pergunta de pesquisa candidata é: a correção residual melhora a previsão de
-  inundação de um ST-GNN sem chuva futura disponível, e o ganho se mantém numa rede
-  nova? Continua sendo hipótese, sem ganho híbrido demonstrado. GNN + XGBoost já
-  aparece na literatura do UrbanFloodBench; a combinação por si só não comprova
-  originalidade nem garante aceitação em congresso.
+### Experimentos concluídos e decisão congelada
 
-### Armazenamento, integrações e problemas encontrados
+- Experimento local com persistência, GRU, ST-GNN e XGBoost: cinco sementes
+  `7, 19, 43, 71, 101`. ST-GNN não superou persistência em RMSE nos horizontes
+  avaliados. XGBoost melhorou RMSE em 60 minutos no teste exploratório, sem ganho
+  consistente de CSI. Isso não demonstra benefício de um híbrido residual.
+- Diagnóstico de gradientes na validação motivou ablações. Escalas maiores das
+  perdas de vazão/classificação na amostra não estabelecem prejuízo causal.
+- Triagem CUDA: 18 treinos, seis variantes e sementes `7, 19, 43`, nos 28 eventos
+  de validação. RMSE macro entre eventos, horizontes e sementes: persistência
+  2,979 cm, ST-GNN referência 3,303 cm e melhor neural `without_flow` 3,195 cm.
+  Nenhuma candidata elegível (`selected=null`); as sementes condicionais 71/101
+  não foram executadas nessa triagem. Não misturar os resultados CPU e CUDA.
+- A continuação limitada terminou em `results/runs/continuation_resume_20261126`:
+  seis continuações de até três épocas nas sementes 7/19/43, duas reaproveitadas
+  após reprodução das métricas e quatro novos treinos. A retomada levou cerca de
+  51 minutos. A variante somente profundidade melhorou o RMSE geral para 2,779 cm,
+  mas não cumpriu o critério de superfície.
+- `frozen_selection.json` nessa pasta fixa `selected_method=linear_trend`,
+  `selected_neural=null`, com persistência como comparador. Não há ST-GNN ou
+  híbrido selecionado para essa avaliação externa. Não repetir a busca nem
+  acrescentar sementes automaticamente. `continuation_validation_20261124`
+  conserva a interrupção antiga, não o resultado final.
+- Tendência linear usa apenas o histórico observado. Fases como subida, pico e
+  recessão foram diagnósticos retrospectivos; rótulos que dependem do futuro
+  nunca entram como preditores ou seletores operacionais.
+- Camber foi usado para smoke test e experimento público segundo os relatos
+  remotos. Recuperar os artefatos originais antes de chamar o resumo do chat de
+  auditoria local. Não relatar job remoto ativo sem consultar seu estado.
 
-- A cópia remota de trabalho está no OneDrive institucional, dentro de
-  `Documents/urban-flood-stgnn/data`. No projeto, o caminho da base é
-  `data/processed/ufb_all`. Na configuração OneDrive preparada, a raiz relativa
-  do projeto é `urban-flood-stgnn`; não omitir `data/` nos caminhos do dataset.
-  A ausência das antigas pastas `raw/processed` no último inventário local não
-  comprova apagamento remoto; conferir a existência de cada cópia antes de usar.
-- A conferência pelo navegador encontrou os 140 nomes da base canônica e tamanhos
-  compatíveis com os valores arredondados da interface. Não verificou SHA-256
-  remoto nem certificou os 6.301 arquivos do inventário antigo. Não declarar o
-  backup integral validado ou apagar originais com base nessa conferência.
-- A integração de armazenamento existe somente na branch `codex/drive-storage`,
-  worktree `.cache/drive-storage-20261124`; não está integrada ao código principal.
-  Há código preparado para rclone, seleção Google Drive/OneDrive, cache com
-  hashes e publicação verificada em destino novo. As últimas mudanças OneDrive
-  ainda não passaram pela validação necessária.
-- O disco cheio interrompeu uma gravação nessa branch e deixou
-  `tests/test_drive_storage.py` com zero bytes. Restaurar esse arquivo antes de
-  executar os testes ou integrar a funcionalidade. Atualizar também
-  `docs/drive_storage.md`, que ainda descreve somente Google Drive, e os exemplos
-  de caminhos OneDrive. Não confundir os testes antigos aprovados com aprovação
-  das mudanças recentes.
-- O login no navegador não autentica rclone. A autorização própria ainda precisa
-  ser concluída e verificada. O usuário escolheu conferir OneDrive pelo navegador
-  e prefere Chrome; não insistir na instalação do conector SharePoint.
-- Na conferência de 26/11/2026, C: voltou a ter cerca de 51 GB livres. O bloqueio
-  anterior foi real, mas não descrever o disco como ainda cheio sem medir de novo.
-  Planejar espaço para dataset, cache parcial, ambiente e resultados antes de
-  retomar. A carga atual mantém todos os eventos em memória; medir RAM e VRAM.
-- OneDrive serve como armazenamento; treino precisa de cópia de trabalho local ou
-  no Camber. Não tratar a pasta do navegador como um caminho de disco utilizável
-  pelo Python. Não usar sincronização destrutiva nem remover fontes após cópia
-  sem verificar integridade e destino persistente.
-- Hugging Face privado foi uma recomendação futura, sem repositório, upload ou
-  integração concluídos. Não publicar dados brutos sem verificar a licença da
-  edição exata. Não presumir capacidade ou benefício gratuito sem confirmação.
-- CI/CD, envio de cobertura ao Codecov e exportação GeoJSON para CARTO estão
-  documentados em `docs/ci_cd.md` e `docs/platforms.md`. O usuário concluiu os mapas
-  dos modelos 1 e 2 no CARTO. Camber e CARTO são independentes; mapas não são
-  requisito para treinar. Revalidar permissões e serviços se houver falha de acesso.
+### Model_04 avaliação concluída em 26/11/2026
 
-### Próximos passos, nesta ordem
+Foram auditados 459 arquivos brutos, 19.660.076.391 bytes e 85 eventos completos.
+São 37 séries de 493 instantes, 25 de 253 e 23 de 145, em passos de cinco minutos.
+A avaliação utilizou 1.128 janelas em 8.801 células 2D. A máscara geométrica fixa
+excluiu 104 elementos de área zero sem elevação mínima, IDs 8801–8904.
+Não houve conflito 2D abaixo da referência por mais de 0,0001 m.
 
-1. Restaurar os testes de armazenamento, corrigir a documentação OneDrive e
-   validar a integração na branch existente. Concluir a autorização do rclone
-   sem colocar tokens no código, nos logs ou no Git.
-2. Recuperar somente `ufb_all` para uma área de trabalho com espaço suficiente;
-   comparar tamanho e SHA-256 com o catálogo fixado e validar o manifesto.
-   Preservar checkpoints, `best_weights.pt`, históricos, configurações,
-   proveniência e relatórios. Não baixar toda a base bruta para essa retomada.
-3. Conferir os dois treinos de continuação já completos e retomar somente o
-   restante do plano limitado. Não sobrescrever execuções; usar retomada
-   explicitamente suportada ou novo diretório com proveniência da continuação.
-   Comparar na validação, mantendo CPU e CUDA em avaliações separadas.
-4. Auditar a rodada e congelar a decisão, incluindo persistência ou outro
-   baseline como escolha válida se nenhuma variante neural for elegível.
-   Não chamar continuação de replicação independente nem reutilizar o teste
-   consultado como confirmação.
-5. Se prosseguir com a hipótese residual, registrar um protocolo separado antes
-   do treino. Gerar resíduos fora da amostra por famílias dentro do treino para
-   ajustar o XGBoost. Comparar persistência, tendência, XGBoost isolado, ST-GNN
-   isolado e híbrido com as mesmas entradas causais e orçamento declarado.
-   Ajustes, normalização e calibração não usam teste ou alvos do domínio externo.
-6. Só depois ampliar a base: auditar a nova edição, mapear redes e eventos,
-   verificar licença, unidades, datum, duplicatas e famílias entre domínios.
-   Os candidatos New Orleans/Coogee ainda não têm avaliação externa concluída;
-   não atribuir esses nomes aos arquivos locais sem confirmar seu mapeamento.
-   `ufb_all_v1` repete os mesmos 137 IDs e não é confirmação independente.
-7. Avaliar uma vez nos dados independentes após congelar a solução e preparar
-   tabelas/figuras do artigo com limitações, custos e comparações pareadas.
-   Promover mudanças por PR para `develop` e depois `main`, com os checks exigidos.
+| Horizonte | Persistência RMSE cm | Tendência linear RMSE cm |
+| --- | ---: | ---: |
+| 15 minutos | 3,299 | 3,174 |
+| 30 minutos | 5,223 | 5,263 |
+| 60 minutos | 7,401 | 8,683 |
 
-Os novos dados ficam adiados por decisão do usuário. O inventário anterior
-registrou 22 ZIPs (~49,1 GB); 21 índices foram legíveis e
-`data/Model_03_Part_7/DynamicFiles61-70.zip` falhou na leitura. Reinspecionar antes
-de concluir corrupção ou baixar novamente. A extração dos ZIPs legíveis foi
-estimada em ~144,8 GB, sem o arquivo ilegível. Não estão todos descompactados nem
-auditados; não houve verificação integral de CRC ou de hashes de origem dos ZIPs.
-Os diretórios `data/Model_*` estão fora das regras atuais que ignoram
-`data/raw/*` e `data/processed/*`; nunca usar `git add .` para incluir esses volumes.
+As médias dão o mesmo peso a cada evento. Tendência teve RMSE médio menor somente
+em 15 minutos, sem superioridade uniforme. Não trocar a solução antes de Model_03.
+Não são resultados externos do ST-GNN ou da correção residual por XGBoost.
+
+Profundidade 1D bloqueada: 6.614.157 de 8.174.993 níveis ficaram abaixo do invert
+estático. Esclarecer datum, definição ou mapeamento antes de avaliar esse grupo.
+Não mascarar essas diferenças como ausência comum, truncá-las para melhorar
+métricas ou produzir um agregado 1D–2D. Ver B6 em `docs/backlog.md`.
+
+O cache de auditoria/baselines ocupa aproximadamente 587 MB e preserva IDs,
+referências estáticas e áreas. A segunda passagem verificou hashes brutos e
+reproduziu todas as conversões 2D antes de escrever `cache_binding.json`.
+O avaliador exigiu essa vinculação e os hashes congelados antes dos escores.
+Oito testes afetados, Ruff e revisões ETL/integridade passaram nessa implementação;
+isso não equivale a aprovação de CI ou da suíte inteira em todas as branches.
+
+Nenhuma forma de chuva normalizada pelo pico e arredondada a cinco casas
+coincidiu com os 137 eventos antigos. Isso não comprova famílias geradoras
+independentes. Reportar **transferência espacial somente 2D em simulações**,
+diferenças pontuais pareadas, sem intervalos de confiança, significância ou
+validação operacional. Chuva do teste antigo foi lida para auditoria de forçantes,
+não seus alvos.
+
+### Model_03 avaliação concluída em 02/12/2026
+
+Executada uma vez no Colab (Python 3.13.18, NumPy 2.4.6; fora do lock 3.12) com
+`codex/model03-evaluation` (commit 0dbe60b). O código lê os CSVs dentro dos ZIPs
+do Drive e converte pés em metros uma vez (`source_units: US`). A coorte foi fixada
+antes do escore: 87 eventos legíveis; `DynamicFiles61-70.zip` ilegível (IDs 8, 11,
+12, 47, 52, 55, 58, 60, 64 e 90 ausentes). Inventário de 80 arquivos com SHA-256.
+Superfície: zero conflitos 2D, 13 células excluídas pela máscara, chuva uniforme,
+sem eventos secos, formas repetidas ou coincidências com as chuvas antigas.
+1D bloqueado: 511.754 de 4.680.975 níveis abaixo do invert (mínimo −0,0766 m).
+O vínculo recalculou hashes e reproduziu as 87 conversões antes do escore.
+
+| Horizonte | Persistência RMSE cm | Tendência linear RMSE cm | Tendência melhor |
+| --- | ---: | ---: | ---: |
+| 15 minutos | 1,583 | 1,298 | 79/87 eventos |
+| 30 minutos | 2,695 | 2,220 | 76/87 eventos |
+| 60 minutos | 4,453 | 3,856 | 71/87 eventos |
+
+2.983 janelas, pesos iguais por evento. Ao contrário do Model_04, a tendência
+teve RMSE médio menor nos três horizontes. Mesmo rótulo: transferência espacial
+somente 2D em simulações, famílias desconhecidas, sem intervalos de confiança,
+significância ou validação operacional; não confirma ajustes posteriores.
+Protocolo e números em `docs/model03_audit.md` da branch. Caches (~87 NPZ) e
+resultados ficam no Google Drive em `urban-flood-stgnn/results/model03_audit_20261202`
+e `model03_surface_transfer_20261202` (96 arquivos, 4,44 GiB, SHA-256 conferido
+após remontar o Drive); não há cópia local.
+
+### Código, armazenamento e problemas operacionais
+
+| Funcionalidade | Branch e worktree local |
+| --- | --- |
+| CUDA e continuações | `codex/cuda-experiments` em `.cache/cuda-experiments-20261123` |
+| Auditoria e avaliação Model_04 | `codex/model04-evaluation` em `.cache/model04-evaluation-20261126` |
+| Integração de armazenamento | `codex/drive-storage` em `.cache/drive-storage-20261124` |
+| Auditoria e avaliação Model_03 | `codex/model03-evaluation` em `.cache/model03-evaluation-20261202` |
+
+- Em 03/12/2026 o código dessas branches está em `develop` e `main`, cada PR com CI
+  verde: #13, #14, #21 (inclui #23, Model_03), #22, #24 (dependências) e #25
+  (sincronização de `main`); #12 promoveu `develop` para `main`. Nenhum PR ficou
+  aberto. #24 consolidou os bumps do dependabot no `uv.lock` (os PRs só mudavam
+  `requirements.txt`), regenerou `requirements.txt`, ampliou `ipykernel` para `<8`
+  e deixou mpmath 1.4.1 de fora (sympy exige `<1.4`). As regras de `develop`
+  bloqueiam "Update branch" direto: sincronizar por PR. O CI roda Ruff também em
+  `.claude/hooks`, `.codex/hooks` e dois scripts. Preservar mudanças existentes;
+  revisar o diff antes de stage.
+  Nunca incluir datasets, caches e grandes artefatos com `git add .`.
+- OneDrive institucional: raiz relativa de projeto `urban-flood-stgnn`, dataset
+  `data/processed/ufb_all` sob `Documents`. A conferência antiga no navegador
+  encontrou os 140 nomes canônicos e tamanhos arredondados compatíveis; não
+  verificou hashes remotos nem os 6.301 arquivos do inventário antigo.
+  Em 02/12/2026 o link anônimo da pasta `data` ("qualquer pessoa pode editar"),
+  usado na cópia pelo Colab, foi excluído; a pasta ficou só com o proprietário.
+  Uma nova cópia pelo Colab exige criar outro link temporário.
+- Integração rclone preparada, mas ainda sem conexão/transporte completos
+  verificados. O usuário relatou autorização institucional pendente. Login no
+  navegador não autentica a CLI. O usuário prefere Chrome e recusou instalar o
+  conector SharePoint; não insistir nisso nem expor tokens nos logs ou no Git.
+- A branch `codex/drive-storage` aponta para a pasta `dataset` do Google Drive
+  (remote `ufb_drive`) e tem 27 testes com um rclone falso local (commit de0f106).
+  A transferência real com o remote autenticado ainda não foi verificada.
+- OneDrive armazena arquivos; o processamento precisa de uma cópia de trabalho
+  local ou no Camber. Fazer por rede/evento quando possível. Não usar operações
+  destrutivas de sincronização nem remover fontes sem cópia persistente verificada.
+  Não baixar ou descompactar toda a edição para executar uma única etapa.
+- Em 02/12 havia cerca de 101 GB livres em C:. É uma fotografia, não reserva
+  garantida. Medir RAM, VRAM e disco antes de rodar. A carga de treino ainda mantém
+  todos os eventos em memória; preservar as proteções de recursos.
+- Em 26/11, manutenção automática do Git após commit consumiu quase 20 GB de RAM
+  e interrompeu a primeira retomada. A compactação foi interrompida preservando o
+  commit. Durante treinos, usar `git -c maintenance.auto=false -c gc.auto=0 commit`
+  para evitar essa manutenção apenas naquele comando, sem mudar configuração global.
+  Um `git fetch` simples também a disparou (cerca de 21 GB). Usar as mesmas opções
+  em qualquer comando Git. Em 02/12, depois de recuperar os ZIPs únicos, `git prune`
+  removeu cerca de 56 GiB de objetos soltos e temporários, e o `.git` ficou com 1,9 MB.
+- Hashes congelados são dos bytes exatos. CRLF/LF em uma worktree nova pode causar
+  rejeição. Conferir se a diferença é somente de fim de linha e recuperar os bytes
+  originais registrados; nunca contornar a checagem ou reescrever os hashes aceitos.
+- CI/CD e Codecov estão documentados em `docs/ci_cd.md` e `docs/platforms.md`.
+  CARTO tem mapas dos modelos 1/2 concluídos pelo usuário; é independente do
+  Camber e não condiciona o treino. Revalidar acesso/CI quando necessário.
+- Hugging Face privado foi apenas recomendado, sem upload ou integração concluídos.
+  Verificar licença da edição exata antes de redistribuir dados. Não presumir
+  armazenamento ilimitado ou benefício gratuito sem confirmar os termos.
+
+### Próximos passos
+
+1. Preservar resultados locais e preparar uma cópia persistente verificável quando
+   houver destino acessível. Não anunciar upload ou backup completo sem evidência.
+2. Model_03 avaliado (ver seção acima). Uma cópia íntegra de
+   `DynamicFiles61-70.zip` só viria da fonte oficial; reavaliar os 10 eventos
+   ausentes exigiria protocolo separado, sem mudar a solução. Código já em `main`.
+3. Trazer para cópia local verificada os resultados Model_03 do Drive, se necessário.
+4. Esclarecer o problema 1D do Model_04 e do Model_03 e as famílias geradoras. Uma eventual
+   avaliação adicional precisa registrar exatamente a mudança e o escopo aceito.
+5. Corrigir e testar a integração de armazenamento em sua branch; a cópia local
+   já existente permite trabalho sem aguardar a autorização remota. Não repetir
+   treino finalizado como forma de testar armazenamento.
+6. Consolidar tabelas/figuras e manuscrito com limitações e custos. O plano de
+   trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
+   seis meses é uma proposta, não um prazo de edital ou garantia de publicação.
+7. ST-GNN + correção residual XGBoost continua hipótese, sem benefício híbrido
+   demonstrado. Se prosseguir, definir protocolo separado, resíduos fora da amostra
+   por famílias dentro do treino e comparadores causais. Domínios já consultados
+   não confirmam ajustes posteriores. GNN + XGBoost já existe na literatura;
+   a combinação sozinha não comprova originalidade nem aceitação em congresso.
+8. Revisar e integrar alterações de código por PR para `develop` e depois `main`,
+   com as verificações exigidas. Não promover artefatos ignorados como se fossem
+   parte do pacote ou de uma reprodução disponível num checkout limpo.
 
 ### Evidências para a próxima sessão
 
 | Assunto | Registro local |
 | --- | --- |
-| Cinco sementes e comparações | `results/runs/local_extended_cpu_20261118_5seeds/analysis_20261123/summary.md` |
-| Diagnóstico de perdas | `results/runs/validation_diagnostics_20261123/report.md` |
-| Triagem CUDA auditada | `results/runs/validation_study_cuda_20261123/final_report_20261124.md` e `audit_20261124.json` na mesma pasta |
-| Tendência e fases | `results/runs/trend_phase_validation_20261124/relatorio_final.md` |
-| Continuação incompleta | `.cache/continuation_job_20261124/status.json` e `results/runs/continuation_validation_20261124/plan.json` |
-| OneDrive e novos ZIPs | `results/runs/storage_audit_20261125/` |
-| Domínio independente | `results/runs/independent_data_audit_20261124/source_status.json` (anterior à chegada dos novos ZIPs) |
-| Literatura e hipótese residual | `results/runs/research_literature_20261124/verificacao_e_recomendacao.md` |
+| Cinco sementes | `results/runs/local_extended_cpu_20261118_5seeds/analysis_20261123/summary.md` |
+| Gradientes | `results/runs/validation_diagnostics_20261123/report.md` |
+| Triagem CUDA | `results/runs/validation_study_cuda_20261123/final_report_20261124.md` |
+| Tendência e fases na validação | `results/runs/trend_phase_validation_20261124/relatorio_final.md` |
+| Continuação concluída | `.cache/continuation_resume_job_20261126_retry/status.json` |
+| Seleção congelada | `results/runs/continuation_resume_20261126/frozen_selection.json` |
+| Auditoria Model_04 | `results/runs/model04_audit_20261126/audit.json`, `source_checksums.json` e `cache_binding.json` na mesma pasta |
+| Resultados Model_04 | `results/runs/model04_surface_transfer_20261126/report.md` e `summary.json` |
+| Model_03 protocolo e resultados | `.cache/model03-evaluation-20261202/docs/model03_audit.md`; Drive `urban-flood-stgnn/results/model03_*_20261202` |
+| Métricas e verificação | `event_metrics.json`, `paired.json`, `plan.json`, `status.json`, `verification.json` na pasta de resultados Model_04 |
+| Código e protocolo Model_04 | `.cache/model04-evaluation-20261126/docs/model04_audit.md` |
+| Inventários históricos | `results/runs/storage_audit_20261125/` |
+| Acesso externo histórico | `results/runs/independent_data_audit_20261124/source_status.json` (anterior à aquisição Model_04) |
+| Literatura verificada | `results/runs/research_literature_20261124/verificacao_e_recomendacao.md` |
+| Plano de trabalho | `output/pdf/Plano_de_trabalho_previsao_de_alagamentos.pdf` |
+
 
 ## Project Structure & Module Organization
 
@@ -227,7 +323,7 @@ Use four spaces, 100-character lines, `snake_case` functions/modules, and `Pasca
 
 Use pytest files named `test_*.py`. Test causal filling, event-family separation, train-only normalization, horizon alignment, missing targets, rollout, and metrics. Run affected tests and Ruff before submitting. No coverage percentage is mandated.
 
-Seeds must change initialization, batch order, and teacher forcing; `sensor_dropout` removes a fixed sensor set per event, never per window. Compare models with `compare`, not by overlapping per-seed intervals. Literature claims need a verified DOI and a read paper; `docs/literature.md` lists candidates only. Use only information available at forecast emission. Preserve event families across networks. Calibrate and choose thresholds on validation, then freeze for testing. Synthetic fixtures verify software. Exploratory experiments on public simulations have been completed; independent-domain and field validation remain pending. Label local baseline variants accurately and never invent research results.
+Seeds must change initialization, batch order, and teacher forcing; `sensor_dropout` removes a fixed sensor set per event, never per window. Compare models with `compare`, not by overlapping per-seed intervals. Literature claims need a verified DOI and a read paper; `docs/literature.md` lists candidates only. Use only information available at forecast emission. Preserve event families across networks. Calibrate and choose thresholds on validation, then freeze for testing. Synthetic fixtures verify software. Exploratory public-simulation experiments and Model_04 and Model_03 surface-only spatial transfer are complete. Confirmatory evaluation with verified independent families and field validation remain pending. Consulted domains cannot independently confirm later tuning. Label local baseline variants accurately and never invent research results.
 
 The locked environment remains CPU-only. CUDA studies use a separately recorded
 environment and feature branch (`codex/cuda-experiments`); verify the executable,
