@@ -14,7 +14,7 @@ Datas nos nomes das execuções identificam sua criação, não o estado atual.
 
 - Em 30/11/2026, a base canônica está em `data/processed/ufb_all`. Ela contém
   137 eventos de duas redes: treino 84, validação 28 e teste 25. O catálogo em
-  `.cache/drive-storage-20261124/configs/storage/ufb_all.json` fixa 140 arquivos
+  `configs/storage/ufb_all.json` fixa 140 arquivos
   e 2.827.503.482 bytes: manifesto, dois grafos e 137 eventos NPZ.
 - Na retomada de 26/11 os 140 arquivos passaram por comparação de tamanho e
   SHA-256 quando estavam em `data/ufb_all`. Esse caminho é histórico. A mudança
@@ -48,6 +48,15 @@ Datas nos nomes das execuções identificam sua criação, não o estado atual.
   `results/runs/model04_audit_20261126`. Os cinco hashes de artefatos listados em
   `verification.json` foram reconferidos em 30/11 e coincidiram. Isso não equivale
   a uma nova comparação com brutos ausentes nem comprova cópia no OneDrive.
+- Em 03/12/2026 os resultados Model_03 do Drive foram copiados para
+  `results/runs/model03_audit_20261202` e `model03_surface_transfer_20261202`
+  (98 arquivos, 4,5 GB). Os 87 NPZ conferem com `cache_binding.json` e
+  `plan.json`, e o resumo reproduz a tabela Model_03.
+- Backup local em andamento em 03/12/2026: `results/runs` (1.126 arquivos) e sete
+  pastas de job em `.cache`, com manifestos SHA-256 em `results/backup_20261203/`,
+  sendo enviados para `ufb_drive_rw:urban-flood-stgnn_backup_local_20261203`.
+  Não chamar de backup completo antes de o envio terminar e ser conferido contra
+  os manifestos.
 - Não há envio verificado desses resultados ao OneDrive. `.cache/` e
   `results/runs/` são ignorados pelo Git e podem não existir em outro checkout.
   Um commit de código não preserva automaticamente os experimentos. Conservar
@@ -133,6 +142,10 @@ Profundidade 1D bloqueada: 6.614.157 de 8.174.993 níveis ficaram abaixo do inve
 estático. Esclarecer datum, definição ou mapeamento antes de avaliar esse grupo.
 Não mascarar essas diferenças como ausência comum, truncá-las para melhorar
 métricas ou produzir um agregado 1D–2D. Ver B6 em `docs/backlog.md`.
+A investigação de 03/12 (`docs/drain_1d_audit.md`) descartou permutação de
+colunas e erro geral dos estáticos. Ela atribui o problema a uma condição inicial
+fixa abaixo do `InvertElev` do shapefile, mas a causa ainda não está confirmada.
+O bloqueio continua até haver resposta dos autores ou acesso à geometria HEC-RAS.
 
 O cache de auditoria/baselines ocupa aproximadamente 587 MB e preserva IDs,
 referências estáticas e áreas. A segunda passagem verificou hashes brutos e
@@ -177,17 +190,13 @@ após remontar o Drive); não há cópia local.
 
 ### Código, armazenamento e problemas operacionais
 
-| Funcionalidade | Branch e worktree local |
-| --- | --- |
-| CUDA e continuações | `codex/cuda-experiments` em `.cache/cuda-experiments-20261123` |
-| Auditoria e avaliação Model_04 | `codex/model04-evaluation` em `.cache/model04-evaluation-20261126` |
-| Integração de armazenamento | `codex/drive-storage` em `.cache/drive-storage-20261124` |
-| Auditoria e avaliação Model_03 | `codex/model03-evaluation` em `.cache/model03-evaluation-20261202` |
-
-- Em 03/12/2026 o código dessas branches está em `develop` e `main`, cada PR com CI
-  verde: #13, #14, #21 (inclui #23, Model_03), #22, #24 (dependências) e #25
-  (sincronização de `main`); #12 promoveu `develop` para `main`. Nenhum PR ficou
-  aberto. #24 consolidou os bumps do dependabot no `uv.lock` (os PRs só mudavam
+- Em 03/12/2026 todo o código está em `develop` e `main`, cada PR com CI verde:
+  #13 (estudo de validação), #14 (CUDA e continuações), #21 (Model_04, inclui #23
+  Model_03), #22 (armazenamento), #24 (dependências), #25 (sincronização de `main`)
+  e #26 (diretrizes); #12 promoveu `develop` para `main`. As worktrees em
+  `.cache/*-2026*` e as branches mergeadas, locais e remotas, foram removidas:
+  continham só venvs e caches de pytest. Os protocolos ficam em
+  `docs/model04_audit.md` e `docs/model03_audit.md`. #24 consolidou os bumps do dependabot no `uv.lock` (os PRs só mudavam
   `requirements.txt`), regenerou `requirements.txt`, ampliou `ipykernel` para `<8`
   e deixou mpmath 1.4.1 de fora (sympy exige `<1.4`). As regras de `develop`
   bloqueiam "Update branch" direto: sincronizar por PR. O CI roda Ruff também em
@@ -205,9 +214,18 @@ após remontar o Drive); não há cópia local.
   verificados. O usuário relatou autorização institucional pendente. Login no
   navegador não autentica a CLI. O usuário prefere Chrome e recusou instalar o
   conector SharePoint; não insistir nisso nem expor tokens nos logs ou no Git.
-- A branch `codex/drive-storage` aponta para a pasta `dataset` do Google Drive
-  (remote `ufb_drive`) e tem 27 testes com um rclone falso local (commit de0f106).
-  A transferência real com o remote autenticado ainda não foi verificada.
+- O módulo `drive_storage` (#22) aponta para a pasta `dataset` do Google Drive
+  (remote `ufb_drive`) e tem testes com um rclone falso local. Em 03/12/2026 a
+  transferência real foi verificada. `pull` de `processed/ufb_all` trouxe 140/140
+  arquivos (2.827.503.482 bytes) com o SHA-256 do catálogo; isso também confirma o
+  `ufb_all` do Drive. O snapshot de teste foi apagado depois. `publish` de
+  `model04_surface_transfer_20261126` por `ufb_drive_rw` gravou marcador com hashes
+  conferidos. Os arquivos `.env` do teste ficam em `.cache/storage_test_20261203`.
+- rclone 1.76.0 portátil fica em `.cache/tools/rclone-1.76.0`. `ufb_drive` é só
+  leitura (`drive.readonly`). `ufb_drive_rw` (escopo `drive.file`, criado em
+  03/12/2026) só enxerga o que o próprio rclone criou. Os dois usam o client_id
+  compartilhado do rclone, que o aviso diz que será desativado em 2026; criar um
+  client_id próprio se parar de funcionar. Tokens ficam em `%APPDATA%\rclone`.
 - OneDrive armazena arquivos; o processamento precisa de uma cópia de trabalho
   local ou no Camber. Fazer por rede/evento quando possível. Não usar operações
   destrutivas de sincronização nem remover fontes sem cópia persistente verificada.
@@ -234,16 +252,16 @@ após remontar o Drive); não há cópia local.
 
 ### Próximos passos
 
-1. Preservar resultados locais e preparar uma cópia persistente verificável quando
-   houver destino acessível. Não anunciar upload ou backup completo sem evidência.
+1. Concluir o envio do backup local para o Drive e conferi-lo contra
+   `results/backup_20261203/*.sha256`. Não anunciar backup completo sem evidência.
 2. Model_03 avaliado (ver seção acima). Uma cópia íntegra de
    `DynamicFiles61-70.zip` só viria da fonte oficial; reavaliar os 10 eventos
    ausentes exigiria protocolo separado, sem mudar a solução. Código já em `main`.
-3. Trazer para cópia local verificada os resultados Model_03 do Drive, se necessário.
-4. Esclarecer o problema 1D do Model_04 e do Model_03 e as famílias geradoras. Uma eventual
-   avaliação adicional precisa registrar exatamente a mudança e o escopo aceito.
-5. Corrigir e testar a integração de armazenamento em sua branch; a cópia local
-   já existente permite trabalho sem aguardar a autorização remota. Não repetir
+3. Resultados Model_03 já têm cópia local verificada (03/12).
+4. Problema 1D e famílias: investigação documental feita em `docs/drain_1d_audit.md`.
+   Falta enviar as perguntas aos autores ou obter a geometria HEC-RAS. Uma
+   eventual avaliação 1D precisa de protocolo próprio antes dos escores.
+5. Integração de armazenamento testada com remote real (03/12). Não repetir
    treino finalizado como forma de testar armazenamento.
 6. Consolidar tabelas/figuras e manuscrito com limitações e custos. O plano de
    trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
@@ -269,9 +287,11 @@ após remontar o Drive); não há cópia local.
 | Seleção congelada | `results/runs/continuation_resume_20261126/frozen_selection.json` |
 | Auditoria Model_04 | `results/runs/model04_audit_20261126/audit.json`, `source_checksums.json` e `cache_binding.json` na mesma pasta |
 | Resultados Model_04 | `results/runs/model04_surface_transfer_20261126/report.md` e `summary.json` |
-| Model_03 protocolo e resultados | `.cache/model03-evaluation-20261202/docs/model03_audit.md`; Drive `urban-flood-stgnn/results/model03_*_20261202` |
+| Model_03 protocolo e resultados | `docs/model03_audit.md`; `results/runs/model03_*_20261202` (cópia do Drive `urban-flood-stgnn/results`) |
+| Problema 1D e famílias | `docs/drain_1d_audit.md`, `scripts/audit_drain_1d.py`, B6 em `docs/backlog.md` |
+| Backup local | `results/backup_20261203/` (manifestos e logs) |
 | Métricas e verificação | `event_metrics.json`, `paired.json`, `plan.json`, `status.json`, `verification.json` na pasta de resultados Model_04 |
-| Código e protocolo Model_04 | `.cache/model04-evaluation-20261126/docs/model04_audit.md` |
+| Código e protocolo Model_04 | `docs/model04_audit.md` |
 | Inventários históricos | `results/runs/storage_audit_20261125/` |
 | Acesso externo histórico | `results/runs/independent_data_audit_20261124/source_status.json` (anterior à aquisição Model_04) |
 | Literatura verificada | `results/runs/research_literature_20261124/verificacao_e_recomendacao.md` |
