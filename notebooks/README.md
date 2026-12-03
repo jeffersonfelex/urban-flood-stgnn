@@ -1,5 +1,9 @@
 # Exploração e figuras
 
+Para gerar as tabelas pareadas e o relatório de uma execução concluída, seguir
+[Análise dos resultados do Camber](../docs/results_analysis.md). O comando funciona
+sem abrir notebooks ou carregar checkpoints.
+
 Use notebooks para inspecionar geometria, eventos e resultados exportados. Não
 crie splits ou normalizadores paralelos ao pipeline. Mova transformações reutilizáveis
 para `src/urban_flood_stgnn/`. Mantenha dados volumosos e checkpoints fora do Git.
