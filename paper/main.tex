@@ -10,17 +10,24 @@
 % Title revised 04/12/2026 to match the results (graph model did not beat persistence).
 \title{Causal Flood-Depth Nowcasting on Coupled Drainage--Surface Graphs:\\
 Frozen Selection, Simple Baselines and Cross-Network Transfer}
-% Authors: J. F. Faria (first author); K. D. P. Mariano and F. L. N. Almada
-% (co-authors). PENDING: full names, affiliations and e-mails; confirm whether
-% IJCNN 2027 review is single- or double-blind before submission.
-\author{\IEEEauthorblockN{J. F. Faria}
-\IEEEauthorblockA{Affiliation pending}
-\and
-\IEEEauthorblockN{K. D. P. Mariano}
-\IEEEauthorblockA{Affiliation pending}
-\and
-\IEEEauthorblockN{F. L. N. Almada}
-\IEEEauthorblockA{Affiliation pending}}
+% IJCNN 2027 review is double-blind: author names must not appear in the submitted
+% PDF. Use \blindtrue for the submission and \blindfalse for the camera-ready.
+\newif\ifblind
+\blindfalse
+% Author order: J. F. Faria (first author), then co-authors. PENDING: e-mails.
+\ifblind
+\author{\IEEEauthorblockN{Anonymous Authors}
+\IEEEauthorblockA{Affiliations withheld for double-blind review}}
+\else
+\author{\IEEEauthorblockN{J. F. Faria\IEEEauthorrefmark{1},
+K. D. P. Mariano\IEEEauthorrefmark{2},
+F. L. N. Almada\IEEEauthorrefmark{2},
+J. V. S. Peixoto\IEEEauthorrefmark{1},
+H. S. Paixão\IEEEauthorrefmark{1} and
+A. C. Marques\IEEEauthorrefmark{1}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Pontifical Catholic University of Goiás, Brazil}
+\IEEEauthorblockA{\IEEEauthorrefmark{2}Federal University of Goiás, Brazil}}
+\fi
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -241,17 +248,19 @@ surrogates should be reported against persistence and trend baselines under
 causal inputs and frozen selection before gains are claimed.
 \textbf{PENDING: final wording after co-author review.}
 
-\section*{Use of Generative AI}
-In line with IEEE policy on AI-generated content, we disclose that the large
-language models Claude Sonnet 5.5 and Claude Opus 5.5 (Anthropic), used through the
-Claude Code coding assistant, helped write and test the software (data
-adapters, model, training and evaluation code, integrity checks), audit the
-datasets, and draft, edit and format this manuscript in \LaTeX, including the
-Introduction, Method and Discussion text. The Consensus search engine was used
-only to discover candidate literature; every cited work was read and checked by
-the authors. No result, figure or table was produced by an AI model: all numbers
-come from executed code on recorded data and were verified by the authors, who
-take full responsibility for the content.
+\section*{Acknowledgment}
+\emph{Use of generative AI.} As required by IEEE policy on AI-generated content,
+we disclose that the large language models Claude Sonnet 5.5 and Claude Opus 5.5
+(Anthropic), used through the Claude Code coding assistant~\cite{anthropic2026claude},
+helped write and test the software (data adapters, model, training and evaluation
+code, integrity checks) and audit the datasets. They also generated draft text for
+every section of this paper (Abstract, Introduction, Problem Formulation, Model and
+Baselines, Data and Experimental Protocol, Results, Discussion, Limitations and
+Conclusion) and its \LaTeX\ formatting; the authors reviewed and edited that text.
+The Consensus search engine was used only to discover candidate literature; every
+cited work was read and checked by the authors. No result, figure or table was
+produced by an AI model: all numbers come from executed code on recorded data and
+were verified by the authors, who take full responsibility for the content.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
