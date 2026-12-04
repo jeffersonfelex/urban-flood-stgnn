@@ -1,87 +1,153 @@
+% IJCNN 2027 submission draft. Call for papers: at most 6 pages, IEEE two-column
+% conference format; regular papers due 31 January 2027 (see paper/README.md).
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{url}
 % Title revised 04/12/2026 to match the results (graph model did not beat persistence).
-% Previous: Coupled Drainage--Surface Graph Learning for Urban Flood Risk Nowcasting
 \title{Causal Flood-Depth Nowcasting on Coupled Drainage--Surface Graphs:\\
 Frozen Selection, Simple Baselines and Cross-Network Transfer}
-\author{\IEEEauthorblockN{Author information pending venue instructions}}
+% PENDING: author names and affiliations; confirm whether IJCNN 2027 review is
+% single- or double-blind before filling this block.
+\author{\IEEEauthorblockN{Author information pending}
+\IEEEauthorblockA{Affiliation pending}}
 \begin{document}
 \maketitle
 \begin{abstract}
-We study short-horizon (15--60 min) nowcasting of flood depth on coupled
-drainage--surface graphs built from public UrbanFloodBench hydraulic simulations,
-under a protocol that fixes splits, thresholds and model selection on validation
-before any test or external domain is opened. A heterogeneous spatio-temporal graph
-network did not beat persistence on validation, so the frozen solution is a causal
-linear trend with persistence as comparator. Evaluated once, on surface cells only,
-in two unseen networks, the trend lowered macro RMSE at all three horizons in one
-network (87 events) and only at 15 min in the other (85 events). Storm-generation
-families are unverified, so we report paired point differences without intervals.
-Results are spatial transfer in simulations, not field or operational validation.
+Graph neural networks are increasingly proposed as fast surrogates of urban flood
+models, but most are evaluated as emulators that receive the forcing over the
+predicted period and are tested on the network they were developed on. We study
+the harder nowcasting setting: predict flood depth 15--60~min ahead on a coupled
+drainage--surface graph using only information available at emission, with
+splits, thresholds and model selection frozen on validation before any test or
+external network is opened. On public UrbanFloodBench hydraulic simulations, a
+heterogeneous spatio-temporal graph network with gated relation-specific messages
+did not beat persistence on validation in any of six variants, so the frozen
+solution is a causal linear trend with persistence as comparator. Evaluated once,
+on surface cells only, in two unseen networks, the trend lowered macro RMSE at all
+three horizons in one network (87 events) and only at 15~min in the other
+(85 events). Storm-generation families are unverified, so we report paired point
+differences without intervals. These are spatial-transfer results in simulations,
+not field or operational validation.
 \end{abstract}
 \begin{IEEEkeywords}
-urban flooding, graph neural networks, nowcasting, stormwater drainage, transfer
+graph neural networks, spatio-temporal forecasting, urban flooding, nowcasting,
+evaluation protocol, transfer
 \end{IEEEkeywords}
 
-\section{Introduction and Related Work}
-Pluvial flash floods leave lead times of at most a few hours, too short for
-running coupled hydrodynamic models in real time; data-driven surrogates trained on
-such simulations are therefore attractive for early warning~\cite{burrichter2023}.
+\section{Introduction}
+Pluvial flash floods leave lead times of at most a few hours, too short to run
+coupled hydrodynamic models in real time; data-driven surrogates trained on such
+simulations are therefore attractive for early warning~\cite{burrichter2023}.
+Graph neural networks (GNNs) fit the problem naturally: sewer pipes and surface
+cells form an irregular, directed, two-layer network in which water moves along
+physical links.
+
 Most published surrogates, however, answer an emulation question: they are given
-the forcing over the predicted period. Burrichter et al.\ forecast 60~min of
-2D flood maps from a coupled 1D/2D model and found graph convolutions best in RMSE
+the forcing over the predicted period. Burrichter et al.\ forecast 60~min of 2D
+flood maps from a coupled 1D/2D model and found graph convolutions best in RMSE
 and CSI, but supplied the measured rainfall of the horizon as its ``forecast'' and
 an event-specific sewer-overflow forecast, and note that the trained model cannot
 be transferred to other catchments~\cite{burrichter2023}. SWE-GNN rolls a
 hydraulics-inspired GNN forward from an initial state and generalizes to unseen
 synthetic topographies, but for 2D dike-breach flooding with a fixed
-inflow~\cite{bentivoglio2023}. FloodGNN-GRU predicts 2D depths and velocities from
-past states for a single Houston simulation~\cite{kazadi2024}. DUALFloodGNN adds
-local and global mass conservation for operational river-flood modelling, again
-with boundary conditions over future steps~\cite{acosta2026dualfloodgnn}.
-
+inflow~\cite{bentivoglio2023}. FloodGNN-GRU predicts 2D depths and velocities
+from past states for a single Houston simulation~\cite{kazadi2024}. DUALFloodGNN
+adds local and global mass conservation for operational river-flood modelling,
+again with boundary conditions over future steps~\cite{acosta2026dualfloodgnn}.
 UrbanFloodBench released coupled 1D--2D simulations of four urban networks and a
 competition in which future rainfall and warm-up states are given; its best
-entries were a node-wise LSTM and graph networks, sometimes combined with gradient
-boosting, and no method won every sub-task~\cite{lim2026urbanfloodbench}. We use
-the same simulations for a stricter question: depth nowcasting with rainfall known
-only up to emission, with selection frozen on validation and a single evaluation
-on networks never used for development. The contribution is this protocol and a
-negative-to-mixed result: a coupled graph network did not beat persistence, and a
-causal linear trend transferred with domain-dependent benefit.
+entries were a node-wise LSTM and graph networks, sometimes combined with
+gradient boosting, and no method won every sub-task~\cite{lim2026urbanfloodbench}.
 \textbf{PENDING: drainage-network transfer studies (Garz\'on et al., Water
-Research 2024 and 2026) are cited only after their full text is read; their
-publisher pages require a human check.}
+Research 2024 and 2026) are cited only after their full text is read.}
 
-\section{Method}
-Represent drainage and surface nodes with within-domain and exchange relations.
-For relation $r$, state-dependent messages have the form
+We use the same simulations for a stricter question and report what a
+pre-registered protocol found. Our contributions are:
+\begin{itemize}
+\item a causal nowcasting protocol for coupled drainage--surface graphs, in which
+rainfall is known only up to emission and every selection decision is frozen,
+with file hashes, before test or external data are scored;
+\item a heterogeneous spatio-temporal GNN with state-dependent gated messages for
+five drainage, surface and exchange relations, screened in six variants;
+\item a negative-to-mixed result: no graph variant beat persistence on
+validation, and the frozen causal linear trend transferred to two unseen networks
+with domain-dependent benefit.
+\end{itemize}
+
+\section{Problem Formulation}
+A network is a directed graph $G=(V,E)$ whose nodes are drainage junctions
+($V_d$) and surface cells ($V_s$). Each edge carries one of five relations
+$r\in\{$drain, surface, drain$\to$surface, surface$\to$drain, drain-reverse$\}$
+and attributes $e_{ij}$ (length, slope and capacity, normalized, each with an
+availability flag); each node carries static features (elevation, slope,
+impervious fraction, capacity and area, likewise flagged) and a type embedding.
+States are sampled every $\Delta t=5$~min. At emission time $t$ the model sees,
+for the last $H=12$ steps (60~min), normalized depth and rainfall together with
+their observation masks, $x_{t-H+1:t}\in\mathbb{R}^{H\times|V|\times4}$, and
+must predict depth $\hat d_{t+k}$ for leads $k\Delta t\in\{15,30,60\}$~min.
+Future rainfall is unknown: it is neither an input nor imputed. Depth is the
+target throughout; 2D depth is \texttt{water\_level} minus the cell minimum
+elevation (maximum depth in the cell).
+
+\section{Model and Baselines}
+\emph{Encoder.} At each history step, node inputs are concatenated with static
+features and the type embedding and mapped by a type-specific linear layer and
+$\tanh$ to a hidden state of size $h$.
+
+\emph{Gated relational messages.} Each message-passing layer has one module per
+relation. For relation $r$ and edge $j\to i$,
 \begin{equation}
- m_{ij,t}^{r}=\sigma\!\left(g_r(h_{i,t},h_{j,t},e_{ij})\right)
- \phi_r(h_{i,t},h_{j,t},e_{ij}).
+ m_{ij}^{r}=\sigma\!\left(g_r([z_i,z_j,e_{ij}])\right)\,
+ \phi_r([z_i,z_j,e_{ij}]),
 \end{equation}
-Aggregate messages, update recurrent states, and predict depth increments,
-inundation scores, and signed edge flows. Explain train-only normalization,
-causal filling, masks, teacher forcing, calibration, and autoregressive rollout.
-Do not describe fixed connectivity as a learned changing topology.
+where $\phi_r$ is a linear layer with SiLU and $g_r$ a linear gate. The gate
+depends on both node states, so the effective strength of a link changes with the
+hydraulic state; connectivity itself is fixed and not learned. Messages are
+summed over relations and neighbours and added to $z_i$ residually, followed by
+$\tanh$.
 
-Baselines: persistence repeats the last observed depth; the linear trend
-extrapolates the slope of the observed history only (12 samples of 5 min). Neither
-uses future rainfall or target-domain fitting.
+\emph{Temporal model and rollout.} A GRU cell shared across nodes consumes the
+encoded sequence. Decoding is autoregressive: a linear head predicts a depth
+increment that is added to the last depth (in physical units, clipped at zero),
+and the predicted depth is fed back with rainfall set to zero \emph{and} its
+availability mask set to zero, so the model is told that future rainfall is
+missing rather than absent. Further heads predict a flooding logit per node and
+a signed flow per edge.
+
+\emph{Training.} The loss is the masked squared depth error plus a flow error
+(weight 1 in the reference) and a binary cross-entropy for flooding. Inputs and
+targets are normalized with statistics of the training events only, missing
+history is filled causally, and scheduled teacher forcing decays linearly from 1
+to 0 over the first half of training. We use Adam (learning rate $10^{-3}$,
+batch 2, gradient-norm clipping 5), $h=16$, one message layer, up to 20 epochs
+with early stopping on validation (patience 5), and windows every 24 steps.
+
+\emph{Variants.} Besides the reference, we screened: no flow loss, no
+classification loss (regression only), no drain--surface coupling (exchange
+relations removed), static gates ($g_r$ sees only $e_{ij}$), and a depth-balanced
+loss.
+
+\emph{Baselines.} Persistence repeats the last observed depth. The linear trend
+fits an ordinary least-squares slope to the 12 observed depths of each node and
+extrapolates it, clipping at zero. Neither uses future rainfall or any fitting on
+the target network.
 
 \section{Data and Experimental Protocol}
 \emph{Development data.} Two UrbanFloodBench networks (Models 1 and 2, US units
 converted to metres once), 137 events split 84/28/25 into training, validation and
-test. 2D depth is \texttt{water\_level} minus the cell minimum elevation.
+test.
 
-\emph{Selection.} Six graph variants were screened on the 28 validation events with
-seeds 7, 19 and 43 (18 trainings). A candidate was eligible only if its overall and
-surface RMSE did not exceed persistence on validation. None was eligible
-(Section~\ref{sec:results}); a bounded continuation (at most six continuations of
-three epochs) also failed the surface criterion. The frozen selection is the linear
-trend, recorded with file hashes before any external data were scored.
+\emph{Selection.} The six graph variants were screened on the 28 validation events
+with seeds 7, 19 and 43 (18 trainings on a single GPU). A candidate was eligible
+only if its overall and surface RMSE did not exceed persistence on validation.
+None was eligible (Section~\ref{sec:results}); a bounded continuation (at most six
+continuations of three epochs) also failed the surface criterion. The frozen
+selection is the linear trend, recorded with file hashes before any external data
+were scored.
 
 \emph{External domains.} Model 04 (Coogee, SI, 85 events, 8{,}801 surface cells after
 excluding 104 zero-area elements) and Model 03 (New Orleans, US units, 87 readable
@@ -94,15 +160,16 @@ generating families (return period, duration, temporal pattern) are not publishe
 per event, so independence is not established and no intervals are computed.
 
 \section{Results}\label{sec:results}
-\emph{Validation (development networks, CUDA, three seeds).} Macro RMSE over events,
+\emph{Validation (development networks, GPU, three seeds).} Macro RMSE over events,
 horizons and seeds was 2.979~cm for persistence, 3.303~cm for the reference graph
 network and 3.195~cm for its best variant (no flow loss). The linear trend scored
 2.961~cm overall and 2.141~cm on the surface against 2.225~cm for persistence.
 
 \emph{Exploratory test (already consulted, CPU, five seeds).} The graph network had
 higher RMSE than persistence at 15, 30 and 60 min (paired differences +1.8, +2.4 and
-+4.0~mm, storm-family bootstrap). XGBoost reduced RMSE only at 60~min. This partition
-was examined earlier and cannot confirm later choices.
++4.0~mm, storm-family bootstrap). A gradient-boosting baseline (XGBoost) reduced
+RMSE only at 60~min. This partition was examined earlier and cannot confirm later
+choices.
 
 \emph{External surface-only transfer.} Table~\ref{tab:external} and
 Figs.~\ref{fig:rmse}--\ref{fig:delta}. In Model 03 the trend had lower macro RMSE at
@@ -130,6 +197,18 @@ storm-generation families are unverified.}
 \label{fig:delta}
 \end{figure}
 
+\section{Discussion}
+Short-horizon depth on these simulations is dominated by the current state:
+persistence is a strong baseline, and a learned increment must beat it on cells
+that are mostly dry or slowly varying. Without future rainfall, the graph model
+has no information about the forcing that drives the next hour beyond what the
+recent history already encodes, which plausibly explains why relational message
+passing did not pay off here. The trend's mixed transfer shows the opposite risk:
+linear extrapolation helps on rising limbs but overshoots at long leads when a
+hydrograph turns, which matches the long tail of losses at 60~min in Model 04.
+We treat these as hypotheses; phases such as rise and recession were labelled
+retrospectively and are not used as predictors or selectors.
+
 \section{Limitations and Costs}
 \emph{Scope.} All states are public hydraulic simulations; there are no field
 observations and no operational test. Only 2D surface depth was evaluated
@@ -141,17 +220,19 @@ rather than corrected. Ten Model 03 events are missing. Without per-event storm
 metadata we cannot cluster events into generating families, so external differences
 are point estimates without confidence intervals or significance.
 
-\emph{Costs.} Recorded wall-clock time: 24.4~h for the 18-run CUDA validation screen,
+\emph{Costs.} Recorded wall-clock time: 24.4~h for the 18-run GPU validation screen,
 5.9~h for the five-seed CPU experiment and 0.9~h for the bounded continuation. The
 baselines need no training. Their inference time on the external domains was not
 instrumented and is not reported.
 
 \section{Conclusion}
-Under a protocol that froze selection before external scoring, the coupled graph
-network did not outperform persistence, and a causal linear trend transferred to
-unseen simulated networks with domain-dependent benefit. \textbf{PENDING: final
-wording after co-author review; no claim of improved accuracy for the graph model or
-of operational readiness.}
+Under a protocol that froze selection before external scoring, a coupled
+drainage--surface graph network did not outperform persistence for causal
+15--60~min depth nowcasting, and a causal linear trend transferred to unseen
+simulated networks with domain-dependent benefit. We argue that GNN flood
+surrogates should be reported against persistence and trend baselines under
+causal inputs and frozen selection before gains are claimed.
+\textbf{PENDING: final wording after co-author review.}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

@@ -30,3 +30,6 @@ notebooks/output/
 # Local tool caches and scratch (understand-anything plugin, PDF drafts)
 .ua/
 tmp/
+
+# Overleaf upload bundles
+output/overleaf/
