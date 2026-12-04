@@ -14,20 +14,42 @@ Frozen Selection, Simple Baselines and Cross-Network Transfer}
 % PDF. Use \blindtrue for the submission and \blindfalse for the camera-ready.
 \newif\ifblind
 \blindfalse
-% Author order: Jefferson Felex de Faria (first author), then co-authors.
-% PENDING: e-mails for the submission system.
+% Author order (IEEE conference template: one block per author, left to right):
+% Faria (first author), Mariano, Almada, Peixoto, Paixao, Marques.
+% PENDING: city of the Federal University of Goias affiliation.
 \ifblind
 \author{\IEEEauthorblockN{Anonymous Authors}
 \IEEEauthorblockA{Affiliations withheld for double-blind review}}
 \else
-\author{\IEEEauthorblockN{Jefferson Felex de Faria\IEEEauthorrefmark{1},
-Kauan Divino Pouso Mariano\IEEEauthorrefmark{2},
-Fabrycio Leite Nakano Almada\IEEEauthorrefmark{2},\\
-Jennifer Vitória da Silva Peixoto\IEEEauthorrefmark{1},
-Henrique de Souza Paixão\IEEEauthorrefmark{1} and
-Arthur Cardoso Marques\IEEEauthorrefmark{1}}
-\IEEEauthorblockA{\IEEEauthorrefmark{1}Pontifical Catholic University of Goiás, Brazil}
-\IEEEauthorblockA{\IEEEauthorrefmark{2}Federal University of Goiás, Brazil}}
+\author{\IEEEauthorblockN{Jefferson Felex de Faria}
+\IEEEauthorblockA{\textit{Pontifical Catholic University of Goiás}\\
+Goiânia, Brazil\\
+felexmc22@gmail.com}
+\and
+\IEEEauthorblockN{Kauan Divino Pouso Mariano}
+\IEEEauthorblockA{\textit{Federal University of Goiás}\\
+Brazil\\
+kauan@discente.ufg.br}
+\and
+\IEEEauthorblockN{Fabrycio Leite Nakano Almada}
+\IEEEauthorblockA{\textit{Federal University of Goiás}\\
+Brazil\\
+fabrycio@discente.ufg.br}
+\and
+\IEEEauthorblockN{Jennifer Vitória da Silva Peixoto}
+\IEEEauthorblockA{\textit{Pontifical Catholic University of Goiás}\\
+Goiânia, Brazil\\
+jenniferpeixoto04@gmail.com}
+\and
+\IEEEauthorblockN{Henrique de Souza Paixão}
+\IEEEauthorblockA{\textit{Pontifical Catholic University of Goiás}\\
+Goiânia, Brazil\\
+henriquecorp253@gmail.com}
+\and
+\IEEEauthorblockN{Arthur Cardoso Marques}
+\IEEEauthorblockA{\textit{Pontifical Catholic University of Goiás}\\
+Goiânia, Brazil\\
+arthurcardoso11@gmail.com}}
 \fi
 \begin{document}
 \maketitle
@@ -250,18 +272,18 @@ causal inputs and frozen selection before gains are claimed.
 \textbf{PENDING: final wording after co-author review.}
 
 \section*{Acknowledgment}
-\emph{Use of generative AI.} As required by IEEE policy on AI-generated content,
-we disclose that the large language models Claude Sonnet 5.5 and Claude Opus 5.5
-(Anthropic), used through the Claude Code coding assistant~\cite{anthropic2026claude},
-helped write and test the software (data adapters, model, training and evaluation
-code, integrity checks) and audit the datasets. They also generated draft text for
-every section of this paper (Abstract, Introduction, Problem Formulation, Model and
-Baselines, Data and Experimental Protocol, Results, Discussion, Limitations and
-Conclusion) and its \LaTeX\ formatting; the authors reviewed and edited that text.
-The Consensus search engine was used only to discover candidate literature; every
-cited work was read and checked by the authors. No result, figure or table was
-produced by an AI model: all numbers come from executed code on recorded data and
-were verified by the authors, who take full responsibility for the content.
+\emph{Use of generative AI.} As required by the IEEE policy on AI-generated content,
+we state that the large language models Claude Sonnet 5.5 and Claude Opus 5.5
+(Anthropic), accessed via the programming assistant Claude Code~\cite{anthropic2026claude},
+assisted in the writing and testing of the software (data adapters, model, training and evaluation code,
+sanity checks) and in the auditing of the datasets. They also supported the structuring of the text drafts for
+all sections of this paper (Abstract, Introduction, Problem Formulation, Model and Baselines,
+Data and Experimental Protocol, Results, Discussion, Limitations, and Conclusion), as well as their formatting;
+the authors reviewed and edited this content.
+The search engine Consensus, along with Perplexity, was used solely to identify relevant literature;
+all cited works were read and verified by the authors. No results, figures, or tables
+were produced by an AI model: all numerical values originate from code executed on recorded
+data and have been verified by the authors, who assume full responsibility for the content.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
