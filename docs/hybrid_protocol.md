@@ -36,6 +36,57 @@ Aprovação e preparação (04/12/2026, antes de qualquer treino do estudo):
 - **Dados:** `processed/ufb_all` baixado do Drive e conferido contra
   `configs/storage/ufb_all.json` (140 arquivos, 2.827.503.482 bytes).
 
+Emenda 2 (04/12/2026, antes de qualquer treino do estudo): detalhes de implementação
+que o rascunho não fixava, gravados em `src/urban_flood_stgnn/hybrid.py`:
+
+- **Estágios separados:** `stage1` e `stage2` abrem só arrays do treino. Antes de
+  qualquer estágio, o CLI confere o hash do `folds.json` aprovado e os 140 arquivos
+  do `ufb_all` contra o catálogo. Um estágio se recusa a rodar se `hybrid.py` mudou
+  desde o início da execução.
+- `evaluate` confere se os 12 modelos e os 6 XGBoost existem e grava seus hashes em
+  `started.json` antes de abrir a validação. Depois disso, a pasta fica travada.
+  Avaliar os mesmos artefatos de novo, em qualquer pasta, é desvio de protocolo. O
+  teste nunca é aberto.
+- **Estágio 1:** pesos finais após 12 + 3 épocas, sem escolher a melhor época. O
+  teacher forcing da fase 1 cai 0,1 por época e chega a 0 na época 11, como nas
+  execuções de referência de 20 épocas. A fase 2 recomeça em 1 e cai em 3 épocas,
+  como na continuação. Cada dobra tem seu próprio normalizador. Na validação, a
+  previsão é a média, em metros, dos 4 modelos de cada semente, truncada em 0. Nos
+  resultados, esse comparador se chama `stgnn_fold_mean`: não é o checkpoint
+  `depth_only` selecionado.
+- **Diferença entre treino e aplicação do estágio 2:** o XGBoost aprende resíduos
+  de modelos individuais fora da dobra, mas na validação recebe a média dos 4,
+  que é mais suave. Não há vazamento, e o efeito tende a prejudicar o híbrido. O
+  relatório deve declarar isso.
+- **Atributos do estágio 2**, por nó, janela e horizonte: previsão do estágio 1 (só
+  no híbrido), última profundidade observada (preenchimento causal), inclinação
+  OLS do histórico de 60 min, sem truncar (a mesma reta da tendência linear), última chuva e chuva
+  média do histórico, os 5 atributos estáticos do nó, tipo do nó e horizonte em
+  minutos. Um único modelo cobre os três horizontes.
+- **Alvos:** no híbrido, profundidade observada menos a previsão do estágio 1. No
+  XGBoost isolado, profundidade observada menos a última profundidade observada.
+  As duas previsões são truncadas em zero.
+- **Linhas de treino do estágio 2:** 10 % dos nós de cada janela, sorteados com
+  semente fixa por semente e janela. Os ~4.100 nós por janela dariam ~10 milhões de
+  linhas, e a grade com validação interna ficaria acima do teto de custo.
+- **Grade:** 8 combinações (profundidade 4/6, taxa 0,05/0,1, 300/600 árvores,
+  subamostragem 0,8), escolhidas pelo menor RMSE médio nas 4 dobras internas,
+  separadamente por semente e por modelo (híbrido e isolado).
+- **Métricas:** por evento, horizonte e grupo de nós (todos, drenagem e superfície):
+  RMSE, MAE, viés e CSI no limiar `flood_threshold` de cada nó. A média das sementes
+  é feita dentro de cada evento, seguida da média macro por evento.
+- **RMSE geral e de superfície** da regra de elegibilidade: média sobre os três
+  horizontes da média macro por evento, nos grupos "todos" e "superfície".
+- **Intervalos:** diferença pareada por evento, candidato menos comparador, no grupo
+  "todos", com bootstrap por família (`metrics.cluster_bootstrap`, semente 7, 1.000
+  repetições). "Abaixo de zero" significa limite superior do IC 95 % menor que zero.
+- **Descritivo, fora da regra:** a diferença pareada entre o híbrido e o
+  `stgnn_fold_mean`, que mostra o que o estágio 2 acrescenta.
+- **Revisão:** o subagente de integridade revisou o código antes de qualquer
+  execução. Não achou vazamento de validação, teste ou futuro. Os ajustes que ele
+  pediu estão nesta emenda: cronograma do teacher forcing, inclinação sem truncar,
+  trava da avaliação, conferência das entradas e testes da regra de decisão.
+
 ## Pergunta e hipótese
 
 A correção residual por XGBoost reduz o erro de profundidade do ST-GNN a ponto de
