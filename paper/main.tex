@@ -98,8 +98,14 @@ UrbanFloodBench released coupled 1D--2D simulations of four urban networks and a
 competition in which future rainfall and warm-up states are given; its best
 entries were a node-wise LSTM and graph networks, sometimes combined with
 gradient boosting, and no method won every sub-task~\cite{lim2026urbanfloodbench}.
-\textbf{PENDING: drainage-network transfer studies (Garz\'on et al., Water
-Research 2024 and 2026) are cited only after their full text is read.}
+For sewer networks, an auto-regressive GNN metamodel of SWMM predicts nodal
+hydraulic heads with fewer training examples than fully connected networks and
+transfers to unseen parts of the same network~\cite{garzon2024}; a follow-up
+study of layer type, processor depth and prediction window on two Dutch combined
+sewer networks found that transfer across networks required appropriate
+normalization and fine-tuning~\cite{garzon2026}. Both emulate the 1D drainage
+system, whereas we forecast 2D surface depth and score transfer to new networks
+without any fine-tuning on the target.
 
 We use the same simulations for a stricter question and report what a
 pre-registered protocol found. Our contributions are:

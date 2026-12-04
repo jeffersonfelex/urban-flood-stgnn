@@ -27,7 +27,6 @@ só lê os resultados congelados e falha se não reproduzir `summary.json` e
 Antes da submissão:
 
 - preencher autores e afiliações conforme a regra de revisão do IJCNN;
-- ler Garzón et al. (2024, 2026) e só então citá-los (marcação PENDING);
 - revisar o texto marcado como PENDING e manter o limite de seis páginas;
 - se o protocolo híbrido terminar antes do prazo, acrescentar o resultado tal como
   registrado em `decision.json`, inclusive se for negativo.

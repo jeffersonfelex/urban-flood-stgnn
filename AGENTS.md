@@ -271,9 +271,8 @@ após remontar o Drive); não há cópia local.
    treino finalizado como forma de testar armazenamento.
 6. Tabelas, figuras e rascunho do manuscrito consolidados em 04/12/2026
    (`scripts/consolidate_external_results.py`, `paper/`). Título revisto e
-   introdução com 5 referências lidas (estado em `docs/literature.md`). Faltam ler
-   Garzón 2024/2026 (ScienceDirect pede CAPTCHA), compilar o LaTeX e escolher a
-   conferência. O plano de
+   introdução com 5 referências lidas (estado em `docs/literature.md`). Garzón 2024/2026
+   lidos pelo usuário e citados (04/12); manuscrito no Overleaf para o IJCNN 2027. O plano de
    trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
    seis meses é uma proposta, não um prazo de edital ou garantia de publicação.
 7. ST-GNN + correção residual XGBoost continua hipótese, sem benefício híbrido
