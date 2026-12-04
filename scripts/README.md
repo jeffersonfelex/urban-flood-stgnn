@@ -23,6 +23,9 @@ A [investigação 1D](../docs/drain_1d_audit.md) usa
 `python scripts/audit_drain_1d.py SHAPEFILES STATIC [CSV_1D]` apenas para
 descrever os arquivos, sem escore nem referência vertical.
 
+As tabelas e figuras do [manuscrito](../paper/README.md) vêm de
+`python scripts/consolidate_external_results.py --out results/runs/NOVA_PASTA`.
+
 As entradas de [Camber e CARTO](../docs/platforms.md) usam `camber_job.py` e
 `export_carto.py`. O exportador geográfico requer o extra `geo`.
 
