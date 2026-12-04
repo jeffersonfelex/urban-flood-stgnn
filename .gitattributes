@@ -11,3 +11,5 @@ src/urban_flood_stgnn/experiment.py text eol=crlf
 src/urban_flood_stgnn/models.py text eol=crlf
 src/urban_flood_stgnn/data.py text eol=crlf
 src/urban_flood_stgnn/metrics.py text eol=crlf
+configs/hybrid/folds.json text eol=lf
+configs/hybrid/timing_fold0_20261204.json text eol=lf
