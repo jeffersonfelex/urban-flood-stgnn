@@ -1,0 +1,183 @@
+{
+  "protocol": "docs/hybrid_protocol.md (amendment 1)",
+  "partition": "train",
+  "family_rule": "same event number in both networks = same storm (unverified)",
+  "seed": 7,
+  "folds": [
+    {
+      "fold": 0,
+      "families": [
+        "storm_1",
+        "storm_12",
+        "storm_21",
+        "storm_24",
+        "storm_27",
+        "storm_39",
+        "storm_68",
+        "storm_74",
+        "storm_86",
+        "storm_95",
+        "storm_98"
+      ],
+      "events": [
+        "urbanfloodbench_model_1/Model_1_event_1",
+        "urbanfloodbench_model_1/Model_1_event_12",
+        "urbanfloodbench_model_1/Model_1_event_21",
+        "urbanfloodbench_model_1/Model_1_event_24",
+        "urbanfloodbench_model_1/Model_1_event_27",
+        "urbanfloodbench_model_1/Model_1_event_39",
+        "urbanfloodbench_model_1/Model_1_event_68",
+        "urbanfloodbench_model_1/Model_1_event_74",
+        "urbanfloodbench_model_1/Model_1_event_86",
+        "urbanfloodbench_model_1/Model_1_event_95",
+        "urbanfloodbench_model_2/Model_2_event_1",
+        "urbanfloodbench_model_2/Model_2_event_12",
+        "urbanfloodbench_model_2/Model_2_event_21",
+        "urbanfloodbench_model_2/Model_2_event_24",
+        "urbanfloodbench_model_2/Model_2_event_27",
+        "urbanfloodbench_model_2/Model_2_event_39",
+        "urbanfloodbench_model_2/Model_2_event_68",
+        "urbanfloodbench_model_2/Model_2_event_74",
+        "urbanfloodbench_model_2/Model_2_event_86",
+        "urbanfloodbench_model_2/Model_2_event_95",
+        "urbanfloodbench_model_2/Model_2_event_98"
+      ]
+    },
+    {
+      "fold": 1,
+      "families": [
+        "storm_10",
+        "storm_2",
+        "storm_26",
+        "storm_34",
+        "storm_4",
+        "storm_47",
+        "storm_50",
+        "storm_72",
+        "storm_79",
+        "storm_87",
+        "storm_96",
+        "storm_97"
+      ],
+      "events": [
+        "urbanfloodbench_model_1/Model_1_event_10",
+        "urbanfloodbench_model_1/Model_1_event_2",
+        "urbanfloodbench_model_1/Model_1_event_34",
+        "urbanfloodbench_model_1/Model_1_event_4",
+        "urbanfloodbench_model_1/Model_1_event_47",
+        "urbanfloodbench_model_1/Model_1_event_50",
+        "urbanfloodbench_model_1/Model_1_event_72",
+        "urbanfloodbench_model_1/Model_1_event_79",
+        "urbanfloodbench_model_1/Model_1_event_87",
+        "urbanfloodbench_model_1/Model_1_event_96",
+        "urbanfloodbench_model_2/Model_2_event_10",
+        "urbanfloodbench_model_2/Model_2_event_2",
+        "urbanfloodbench_model_2/Model_2_event_26",
+        "urbanfloodbench_model_2/Model_2_event_34",
+        "urbanfloodbench_model_2/Model_2_event_47",
+        "urbanfloodbench_model_2/Model_2_event_50",
+        "urbanfloodbench_model_2/Model_2_event_72",
+        "urbanfloodbench_model_2/Model_2_event_79",
+        "urbanfloodbench_model_2/Model_2_event_87",
+        "urbanfloodbench_model_2/Model_2_event_96",
+        "urbanfloodbench_model_2/Model_2_event_97"
+      ]
+    },
+    {
+      "fold": 2,
+      "families": [
+        "storm_15",
+        "storm_3",
+        "storm_30",
+        "storm_40",
+        "storm_45",
+        "storm_54",
+        "storm_55",
+        "storm_70",
+        "storm_75",
+        "storm_78",
+        "storm_82",
+        "storm_9"
+      ],
+      "events": [
+        "urbanfloodbench_model_1/Model_1_event_15",
+        "urbanfloodbench_model_1/Model_1_event_3",
+        "urbanfloodbench_model_1/Model_1_event_30",
+        "urbanfloodbench_model_1/Model_1_event_40",
+        "urbanfloodbench_model_1/Model_1_event_45",
+        "urbanfloodbench_model_1/Model_1_event_54",
+        "urbanfloodbench_model_1/Model_1_event_55",
+        "urbanfloodbench_model_1/Model_1_event_70",
+        "urbanfloodbench_model_1/Model_1_event_78",
+        "urbanfloodbench_model_1/Model_1_event_82",
+        "urbanfloodbench_model_1/Model_1_event_9",
+        "urbanfloodbench_model_2/Model_2_event_15",
+        "urbanfloodbench_model_2/Model_2_event_3",
+        "urbanfloodbench_model_2/Model_2_event_30",
+        "urbanfloodbench_model_2/Model_2_event_40",
+        "urbanfloodbench_model_2/Model_2_event_45",
+        "urbanfloodbench_model_2/Model_2_event_55",
+        "urbanfloodbench_model_2/Model_2_event_70",
+        "urbanfloodbench_model_2/Model_2_event_75",
+        "urbanfloodbench_model_2/Model_2_event_78",
+        "urbanfloodbench_model_2/Model_2_event_9"
+      ]
+    },
+    {
+      "fold": 3,
+      "families": [
+        "storm_13",
+        "storm_16",
+        "storm_17",
+        "storm_28",
+        "storm_32",
+        "storm_36",
+        "storm_57",
+        "storm_61",
+        "storm_63",
+        "storm_76",
+        "storm_93",
+        "storm_94"
+      ],
+      "events": [
+        "urbanfloodbench_model_1/Model_1_event_13",
+        "urbanfloodbench_model_1/Model_1_event_16",
+        "urbanfloodbench_model_1/Model_1_event_17",
+        "urbanfloodbench_model_1/Model_1_event_28",
+        "urbanfloodbench_model_1/Model_1_event_32",
+        "urbanfloodbench_model_1/Model_1_event_36",
+        "urbanfloodbench_model_1/Model_1_event_57",
+        "urbanfloodbench_model_1/Model_1_event_61",
+        "urbanfloodbench_model_1/Model_1_event_63",
+        "urbanfloodbench_model_1/Model_1_event_76",
+        "urbanfloodbench_model_1/Model_1_event_93",
+        "urbanfloodbench_model_1/Model_1_event_94",
+        "urbanfloodbench_model_2/Model_2_event_13",
+        "urbanfloodbench_model_2/Model_2_event_16",
+        "urbanfloodbench_model_2/Model_2_event_28",
+        "urbanfloodbench_model_2/Model_2_event_32",
+        "urbanfloodbench_model_2/Model_2_event_36",
+        "urbanfloodbench_model_2/Model_2_event_57",
+        "urbanfloodbench_model_2/Model_2_event_63",
+        "urbanfloodbench_model_2/Model_2_event_93",
+        "urbanfloodbench_model_2/Model_2_event_94"
+      ]
+    }
+  ],
+  "counts": {
+    "families": 47,
+    "events": 84,
+    "per_fold_families": [
+      11,
+      12,
+      12,
+      12
+    ],
+    "per_fold_events": [
+      21,
+      21,
+      21,
+      21
+    ]
+  }
+}

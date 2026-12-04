@@ -26,6 +26,10 @@ descrever os arquivos, sem escore nem referência vertical.
 As tabelas e figuras do [manuscrito](../paper/README.md) vêm de
 `python scripts/consolidate_external_results.py --out results/runs/NOVA_PASTA`.
 
+O [protocolo híbrido](../docs/hybrid_protocol.md) usa
+`python scripts/hybrid_prepare.py folds|time-epoch` para gravar as dobras por família
+e medir uma época, abrindo só eventos do treino.
+
 As entradas de [Camber e CARTO](../docs/platforms.md) usam `camber_job.py` e
 `export_carto.py`. O exportador geográfico requer o extra `geo`.
 
