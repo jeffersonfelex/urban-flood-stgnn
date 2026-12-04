@@ -52,15 +52,17 @@ Datas nos nomes das execuções identificam sua criação, não o estado atual.
   `results/runs/model03_audit_20261202` e `model03_surface_transfer_20261202`
   (98 arquivos, 4,5 GB). Os 87 NPZ conferem com `cache_binding.json` e
   `plan.json`, e o resumo reproduz a tabela Model_03.
-- Backup local em andamento em 03/12/2026: `results/runs` (1.126 arquivos) e sete
-  pastas de job em `.cache`, com manifestos SHA-256 em `results/backup_20261203/`,
-  sendo enviados para `ufb_drive_rw:urban-flood-stgnn_backup_local_20261203`.
-  Não chamar de backup completo antes de o envio terminar e ser conferido contra
-  os manifestos. Em 04/12 o log detalhado mostrou `RATE_LIMIT_EXCEEDED` na cota
-  por minuto do client_id compartilhado do rclone; com a cota livre o envio chega a
-  12 MiB/s. Um client_id próprio enxerga só o que ele mesmo criou (`drive.file`),
-  então o backup recomeça numa pasta nova. `runs_model03.sha256` cobre os 98
-  arquivos Model_03 adicionados depois do manifesto original.
+- Backup local concluído e verificado em 04/12/2026 em
+  `ufb_drive_rw2:urban-flood-stgnn_backup_local_20261204`: 1.224 arquivos de
+  `results/runs` (`runs.sha256` + `runs_model03.sha256`), 58 das sete pastas de job
+  em `.cache` (`jobs.sha256`) e os manifestos. O SHA-256 remoto (`rclone hashsum`)
+  coincidiu com os manifestos de `results/backup_20261203/` em 1.282/1.282 arquivos.
+  Cobre o estado de 03/12; arquivos criados depois (por exemplo
+  `hybrid_protocol_20261204`) não estão nele. A pasta antiga
+  `urban-flood-stgnn_backup_local_20261203` (client_id compartilhado, ~36 %) ficou
+  incompleta e não deve ser usada. `ufb_drive_rw2` usa um client_id próprio
+  (projeto Google Cloud `ufb-rclone`, app em modo de teste): o token expira em
+  7 dias; renovar com `rclone config reconnect ufb_drive_rw2:`.
 - Não há envio verificado desses resultados ao OneDrive. `.cache/` e
   `results/runs/` são ignorados pelo Git e podem não existir em outro checkout.
   Um commit de código não preserva automaticamente os experimentos. Conservar
@@ -256,8 +258,8 @@ após remontar o Drive); não há cópia local.
 
 ### Próximos passos
 
-1. Concluir o envio do backup local para o Drive e conferi-lo contra
-   `results/backup_20261203/*.sha256`. Não anunciar backup completo sem evidência.
+1. Backup local de 03/12 enviado e conferido (04/12). Resultados novos, como os do
+   protocolo híbrido, precisam de manifesto e envio próprios quando terminarem.
 2. Model_03 avaliado (ver seção acima). Uma cópia íntegra de
    `DynamicFiles61-70.zip` só viria da fonte oficial; reavaliar os 10 eventos
    ausentes exigiria protocolo separado, sem mudar a solução. Código já em `main`.
