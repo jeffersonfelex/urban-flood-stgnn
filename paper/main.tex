@@ -7,20 +7,29 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Working manuscript outline. This study will evaluate heterogeneous spatio-temporal
-graph learning using historical rainfall and hydraulic states. Public-data
-experiments, quantitative results, and conclusions are pending. This draft makes
-no claim of improved accuracy or operational readiness.
+We study short-horizon (15--60 min) nowcasting of flood depth on coupled
+drainage--surface graphs built from public UrbanFloodBench hydraulic simulations,
+under a protocol that fixes splits, thresholds and model selection on validation
+before any test or external domain is opened. A heterogeneous spatio-temporal graph
+network did not beat persistence on validation, so the frozen solution is a causal
+linear trend with persistence as comparator. Evaluated once, on surface cells only,
+in two unseen networks, the trend lowered macro RMSE at all three horizons in one
+network (87 events) and only at 15 min in the other (85 events). Storm-generation
+families are unverified, so we report paired point differences without intervals.
+Results are spatial transfer in simulations, not field or operational validation.
 \end{abstract}
 \begin{IEEEkeywords}
-urban flooding, graph neural networks, nowcasting, stormwater drainage
+urban flooding, graph neural networks, nowcasting, stormwater drainage, transfer
 \end{IEEEkeywords}
 
 \section{Introduction and Related Work}
 Describe infrastructure resilience and the forecasting question. Distinguish
-forecasts from hydraulic emulation conditioned on future forcing. Position against
-drainage transfer studies~\cite{garzon2026} and surface flood prediction~\cite{kazadi2024}.
-\textbf{PENDING: complete literature matrix.}
+forecasts that use only information available at emission from hydraulic emulation
+conditioned on future forcing. Position against drainage transfer
+studies~\cite{garzon2026} and surface flood prediction~\cite{kazadi2024}. State the
+contribution as a leakage-controlled protocol and a negative-to-mixed result: simple
+causal baselines remained hard to beat. \textbf{PENDING: complete literature matrix
+with verified DOIs and read papers.}
 
 \section{Method}
 Represent drainage and surface nodes with within-domain and exchange relations.
@@ -34,22 +43,91 @@ inundation scores, and signed edge flows. Explain train-only normalization,
 causal filling, masks, teacher forcing, calibration, and autoregressive rollout.
 Do not describe fixed connectivity as a learned changing topology.
 
+Baselines: persistence repeats the last observed depth; the linear trend
+extrapolates the slope of the observed history only (12 samples of 5 min). Neither
+uses future rainfall or target-domain fitting.
+
 \section{Data and Experimental Protocol}
-\textbf{PENDING: releases, licenses, event counts, networks, units, sampling interval,
-thresholds, and split audit.} Evaluate 15, 30, 60, and 120 minute horizons. Compare
-persistence, GRU, XGBoost, surface CNN, non-recurrent GNN, and explicitly identified
-local graph baseline variants. Separate zero-shot transfer from target fine-tuning.
+\emph{Development data.} Two UrbanFloodBench networks (Models 1 and 2, US units
+converted to metres once), 137 events split 84/28/25 into training, validation and
+test. 2D depth is \texttt{water\_level} minus the cell minimum elevation.
 
-\section{Results and Ablations}
-\textbf{PENDING: public-data experiments. No synthetic smoke results belong here.}
-Report physical-unit regression, flood discrimination/calibration, alerts,
-extremes, ranking, inference cost, and event-level uncertainty. Isolate exchange
-relations, dynamic gates, and the classification objective.
+\emph{Selection.} Six graph variants were screened on the 28 validation events with
+seeds 7, 19 and 43 (18 trainings). A candidate was eligible only if its overall and
+surface RMSE did not exceed persistence on validation. None was eligible
+(Section~\ref{sec:results}); a bounded continuation (at most six continuations of
+three epochs) also failed the surface criterion. The frozen selection is the linear
+trend, recorded with file hashes before any external data were scored.
 
-\section{Limitations and Conclusion}
-Discuss simulated states, observation availability, future rainfall uncertainty,
-dataset scope, baseline modifications, and absence of conservation guarantees.
-\textbf{PENDING: conclusions supported by completed experiments.}
+\emph{External domains.} Model 04 (Coogee, SI, 85 events, 8{,}801 surface cells after
+excluding 104 zero-area elements) and Model 03 (New Orleans, US units, 87 readable
+events, 19{,}711 cells after excluding 13). Ten Model 03 events sit in a truncated
+archive and were declared unavailable before scoring. Each domain was audited
+(units, datum conflicts, rainfall uniformity, raw-file SHA-256), converted twice to
+confirm reproducibility and scored once at 15, 30 and 60 min, giving each event
+equal weight. Rainfall shapes did not match the development events, but the
+generating families (return period, duration, temporal pattern) are not published
+per event, so independence is not established and no intervals are computed.
+
+\section{Results}\label{sec:results}
+\emph{Validation (development networks, CUDA, three seeds).} Macro RMSE over events,
+horizons and seeds was 2.979~cm for persistence, 3.303~cm for the reference graph
+network and 3.195~cm for its best variant (no flow loss). The linear trend scored
+2.961~cm overall and 2.141~cm on the surface against 2.225~cm for persistence.
+
+\emph{Exploratory test (already consulted, CPU, five seeds).} The graph network had
+higher RMSE than persistence at 15, 30 and 60 min (paired differences +1.8, +2.4 and
++4.0~mm, storm-family bootstrap). XGBoost reduced RMSE only at 60~min. This partition
+was examined earlier and cannot confirm later choices.
+
+\emph{External surface-only transfer.} Table~\ref{tab:external} and
+Figs.~\ref{fig:rmse}--\ref{fig:delta}. In Model 03 the trend had lower macro RMSE at
+every horizon and in 71--79 of 87 events. In Model 04 it was better only at 15~min;
+at 60~min it was worse on average (+12.8~mm) and in 60 of 85 events, with a long
+tail of large per-event losses. The frozen solution therefore does not dominate
+persistence uniformly across domains or horizons.
+
+\input{tables/external_transfer}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/external_rmse_by_horizon.pdf}
+\caption{Macro surface RMSE by horizon in the two external domains (each event
+weighted equally). Single evaluation of the frozen solution; no intervals because
+storm-generation families are unverified.}
+\label{fig:rmse}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/external_event_delta.pdf}
+\caption{Per-event difference in surface RMSE, linear trend minus persistence
+(negative favours the trend). Bars mark the median; horizontal jitter only.}
+\label{fig:delta}
+\end{figure}
+
+\section{Limitations and Costs}
+\emph{Scope.} All states are public hydraulic simulations; there are no field
+observations and no operational test. Only 2D surface depth was evaluated
+externally: in both external networks many 1D water levels lie below the static
+node invert from the first time step (up to 8.9~m in Model 04), consistent with a
+datum or geometry mismatch between the published shapefile and the hydraulic model.
+We do not infer a vertical reference from the targets, so drainage depth is excluded
+rather than corrected. Ten Model 03 events are missing. Without per-event storm
+metadata we cannot cluster events into generating families, so external differences
+are point estimates without confidence intervals or significance.
+
+\emph{Costs.} Recorded wall-clock time: 24.4~h for the 18-run CUDA validation screen,
+5.9~h for the five-seed CPU experiment and 0.9~h for the bounded continuation. The
+baselines need no training. Their inference time on the external domains was not
+instrumented and is not reported.
+
+\section{Conclusion}
+Under a protocol that froze selection before external scoring, the coupled graph
+network did not outperform persistence, and a causal linear trend transferred to
+unseen simulated networks with domain-dependent benefit. \textbf{PENDING: final
+wording after co-author review; no claim of improved accuracy for the graph model or
+of operational readiness.}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

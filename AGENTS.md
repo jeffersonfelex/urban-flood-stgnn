@@ -263,7 +263,9 @@ após remontar o Drive); não há cópia local.
    eventual avaliação 1D precisa de protocolo próprio antes dos escores.
 5. Integração de armazenamento testada com remote real (03/12). Não repetir
    treino finalizado como forma de testar armazenamento.
-6. Consolidar tabelas/figuras e manuscrito com limitações e custos. O plano de
+6. Tabelas, figuras e rascunho do manuscrito consolidados em 04/12/2026
+   (`scripts/consolidate_external_results.py`, `paper/`). Faltam literatura
+   verificada, compilação LaTeX e revisão do texto PENDING. O plano de
    trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
    seis meses é uma proposta, não um prazo de edital ou garantia de publicação.
 7. ST-GNN + correção residual XGBoost continua hipótese, sem benefício híbrido
