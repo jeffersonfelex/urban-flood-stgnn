@@ -28,7 +28,9 @@ As tabelas e figuras do [manuscrito](../paper/README.md) vêm de
 
 O [protocolo híbrido](../docs/hybrid_protocol.md) usa
 `python scripts/hybrid_prepare.py folds|time-epoch` para gravar as dobras por família
-e medir uma época, abrindo só eventos do treino.
+e medir uma época, abrindo só eventos do treino. A execução usa
+`python -m urban_flood_stgnn.hybrid stage1|stage2|evaluate DADOS --folds configs/hybrid/folds.json --output PASTA`;
+`evaluate` abre a validação uma única vez.
 
 As entradas de [Camber e CARTO](../docs/platforms.md) usam `camber_job.py` e
 `export_carto.py`. O exportador geográfico requer o extra `geo`.
