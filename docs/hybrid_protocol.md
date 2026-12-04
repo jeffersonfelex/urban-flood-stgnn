@@ -11,6 +11,31 @@ reuso da validação, famílias não verificadas, comparação obrigatória com 
 XGBoost isolado, origem dos resíduos e teto de custo. Também corrige a contagem
 de famílias.
 
+Aprovação e preparação (04/12/2026, antes de qualquer treino do estudo):
+
+- O usuário aprovou o protocolo com a emenda 1.
+- **Ambiente:** CPU com o lock do projeto (Python 3.12.13, PyTorch 2.14.1+cpu,
+  6 threads). A seleção do `depth_only` foi feita em CUDA; os 12 treinos do
+  estudo rodam todos em CPU, e o artigo deve declarar essa diferença.
+- **Épocas fixas, sem parada antecipada:** fase 1 sem perda de vazão
+  (`ablation=none`, `flow_weight=0`) por 12 épocas, seguida de 3 épocas
+  `regression_only`, nas mesmas condições da continuação (`hidden_dim=16`,
+  `message_layers=1`, `batch_size=2`, `stride=24`, taxa 0,001, histórico de 60 min).
+  12 é a mediana das melhores épocas da referência (11, 12 e 13). A dobra deixada
+  de fora nunca escolhe época, para que os resíduos continuem fora da amostra.
+- **Dobras:** `configs/hybrid/folds.json` (SHA-256
+  `a0106e15afd7df73c89094e3438942431162d180af68262543434dbf3f16d729`), gerado
+  por `scripts/hybrid_prepare.py folds` só com o manifesto: 47 famílias em dobras
+  de 11, 12, 12 e 12 famílias, com 21 eventos cada.
+- **Custo medido:** uma época na dobra 0 (63 eventos de treino, 624 janelas) levou
+  117 s, avaliando os 21 eventos deixados de fora
+  (`configs/hybrid/timing_fold0_20261204.json`, SHA-256
+  `4a6b30798c287c576b65283335229c43e4d107542d4844def3a9454940f0c5b6`). Projeção:
+  15 épocas × 12 treinos ≈ 5,8 h, abaixo do teto de 24 h. Nenhum array de
+  validação ou teste foi aberto, e o escore da dobra não foi gravado.
+- **Dados:** `processed/ufb_all` baixado do Drive e conferido contra
+  `configs/storage/ufb_all.json` (140 arquivos, 2.827.503.482 bytes).
+
 ## Pergunta e hipótese
 
 A correção residual por XGBoost reduz o erro de profundidade do ST-GNN a ponto de

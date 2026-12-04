@@ -278,8 +278,8 @@ após remontar o Drive); não há cópia local.
    demonstrado. Protocolo proposto em `docs/hybrid_protocol.md` (04/12/2026, sem
    treino iniciado). A emenda 1 (04/12) acrescentou o reuso declarado da validação,
    as famílias não verificadas (47/16/16), a média das dobras, a exigência de vencer
-   o XGBoost isolado e um teto de 24 h. Falta aprovar e gravar `folds.json` antes do
-   treino. Ele exige resíduos fora da amostra
+   o XGBoost isolado e um teto de 24 h. Aprovado em 04/12; `configs/hybrid/folds.json` gravado e uma
+   época medida (117 s em CPU; projeção de 5,8 h). Treino ainda não iniciado. Ele exige resíduos fora da amostra
    por famílias dentro do treino e comparadores causais. Domínios já consultados
    não confirmam ajustes posteriores. GNN + XGBoost já existe na literatura;
    a combinação sozinha não comprova originalidade nem aceitação em congresso.
