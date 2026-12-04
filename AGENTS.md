@@ -276,7 +276,10 @@ após remontar o Drive); não há cópia local.
    seis meses é uma proposta, não um prazo de edital ou garantia de publicação.
 7. ST-GNN + correção residual XGBoost continua hipótese, sem benefício híbrido
    demonstrado. Protocolo proposto em `docs/hybrid_protocol.md` (04/12/2026, sem
-   treino iniciado; precisa de aprovação antes). Ele exige resíduos fora da amostra
+   treino iniciado). A emenda 1 (04/12) acrescentou o reuso declarado da validação,
+   as famílias não verificadas (47/16/16), a média das dobras, a exigência de vencer
+   o XGBoost isolado e um teto de 24 h. Falta aprovar e gravar `folds.json` antes do
+   treino. Ele exige resíduos fora da amostra
    por famílias dentro do treino e comparadores causais. Domínios já consultados
    não confirmam ajustes posteriores. GNN + XGBoost já existe na literatura;
    a combinação sozinha não comprova originalidade nem aceitação em congresso.

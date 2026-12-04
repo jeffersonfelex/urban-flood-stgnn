@@ -6,6 +6,11 @@ solução congelada (`linear_trend`) nem os resultados já registrados. Precisa 
 aprovado e commitado antes do primeiro treino; qualquer mudança posterior
 precisa ser registrada como emenda, com data e motivo, antes de ver os novos erros.
 
+Emenda 1 (04/12/2026, antes de qualquer treino): cinco ajustes após revisão:
+reuso da validação, famílias não verificadas, comparação obrigatória com o
+XGBoost isolado, origem dos resíduos e teto de custo. Também corrige a contagem
+de famílias.
+
 ## Pergunta e hipótese
 
 A correção residual por XGBoost reduz o erro de profundidade do ST-GNN a ponto de
@@ -25,13 +30,38 @@ contribuição nova. Um resultado negativo é publicável e deve ser registrado.
 | Partição | Uso | Pode confirmar? |
 |---|---|---|
 | Treino antigo (84 eventos, Models 1/2) | estágio 1, resíduos fora da amostra, estágio 2 | não |
-| Validação antiga (28 eventos) | elegibilidade e seleção, uma única vez | não, só seleciona |
+| Validação antiga (28 eventos) | elegibilidade e seleção, uma única vez | não, só seleciona; já usada para escolher `depth_only` |
 | Teste antigo (25 eventos) | exploratório, já consultado | não |
 | Model_04 e Model_03 | já consultados com a solução congelada | não confirmam ajuste posterior |
 | Domínio novo com famílias verificadas | avaliação confirmatória | sim, se auditado antes do escore |
 
 Sem um domínio novo, o estudo é **exploratório de desenvolvimento**, e o artigo
 deve dizer isso.
+
+### Reuso da validação
+
+A variante `depth_only` foi escolhida por ter o menor RMSE geral na validação
+(2,779 cm na continuação limitada). Usar a mesma validação para a elegibilidade
+do híbrido a consulta pela segunda vez, o que favorece o candidato. Por isso a
+elegibilidade é tratada como decisão de desenvolvimento, nunca como evidência de
+ganho, e o artigo deve declarar esse reuso. Não há partição antiga limpa: o
+teste já foi consultado.
+
+### Famílias de tempestade
+
+Segundo `results/runs/local_extended_cpu_20261118_5seeds/provenance.json`, os
+eventos estão em 79 famílias: 47 no treino (84 eventos), 16 na validação (28) e
+16 no teste (25), sem família compartilhada entre partições. A família é
+definida pelo número do evento: o mesmo número nas redes 1 e 2 conta como a mesma
+tempestade. **Essa regra não foi verificada contra os metadados de geração.** As
+dobras e o bootstrap por família dependem dela. Se ela estiver errada, eventos
+dependentes podem cair em dobras diferentes e os intervalos ficam estreitos
+demais. O artigo deve declarar essa hipótese.
+
+Antes do primeiro treino, gravar `folds.json` com a atribuição de famílias às
+dobras, feita por sorteio com semente fixa (7) e balanceada pelo número de
+eventos. Gravar também o hash do arquivo. Com 47 famílias, cada dobra tem cerca
+de 11 a 12 famílias.
 
 ## Estágio 1: ST-GNN
 
@@ -40,9 +70,13 @@ deve dizer isso.
 - Sementes 7, 19 e 43; 71 e 101 só se o híbrido for elegível (mesma regra da
   triagem CUDA).
 - Resíduos para treinar o estágio 2 vêm de **validação cruzada por família dentro
-  do treino**: K = 4 dobras com famílias inteiras de tempestade; cada dobra é
-  prevista por um ST-GNN treinado nas outras três. Nunca usar resíduos dentro da
-  amostra do próprio treino.
+  do treino**: K = 4 dobras com famílias inteiras de tempestade (`folds.json`);
+  cada dobra é prevista por um ST-GNN treinado nas outras três. Nunca usar
+  resíduos dentro da amostra do próprio treino.
+- Na validação, o estágio 1 é a **média das previsões dos 4 modelos das dobras**
+  de cada semente. Não há treino final no treino completo. Assim, os resíduos
+  usados no treino e na aplicação vêm dos mesmos modelos, e os 3 treinos finais
+  deixam de ser necessários. O comparador ST-GNN isolado usa a mesma média.
 - Normalização, máscaras e limiares calculados só no treino de cada dobra.
 
 ## Estágio 2: XGBoost residual
@@ -69,10 +103,17 @@ Mesmos eventos, horizontes (15, 30 e 60 min) e janelas:
 4. ST-GNN isolado (`depth_only`);
 5. híbrido.
 
-Orçamento máximo: 12 treinos do ST-GNN (4 dobras × 3 sementes) mais 3 treinos
-finais no treino completo. Registrar o tempo de parede, o hardware e o ambiente
-(CPU com lock ou CUDA separado; não misturar). Não acrescentar sementes, dobras
-ou variantes depois de ver a validação.
+Orçamento máximo: 12 treinos do ST-GNN (4 dobras × 3 sementes), sem treinos
+finais. Registrar o tempo de parede, o hardware e o ambiente (CPU com lock ou CUDA
+separado; não misturar). Não acrescentar sementes, dobras ou variantes depois de
+ver a validação.
+
+Teto de custo: antes de iniciar, medir RAM, VRAM e disco livres e cronometrar
+uma época da primeira dobra. Se a projeção para os 12 treinos passar de **24 h de
+parede**, parar e registrar o motivo. Não reduzir épocas nem dados para caber.
+Isso exigiria uma nova emenda antes de qualquer erro de validação. Se uma
+execução iniciada passar de 30 h acumuladas, interromper e registrar o resultado
+como incompleto.
 
 ## Métricas e regra de decisão
 
@@ -80,18 +121,28 @@ ou variantes depois de ver a validação.
   limiares congelados; macro por evento.
 - Diferenças pareadas candidato menos comparador com `compare` (bootstrap por
   família de tempestade); média de sementes distinta de ensemble.
-- **Elegível** só se, na validação, o híbrido tiver RMSE geral e de superfície
-  menores que persistência e tendência linear, e o intervalo de 95 % da diferença
-  pareada contra a tendência linear ficar abaixo de zero em pelo menos dois dos
-  três horizontes.
+- **Elegível** só se, na validação, valerem as três condições:
+  1. o híbrido tem RMSE geral e de superfície menores que persistência,
+     tendência linear e **XGBoost isolado**;
+  2. o intervalo de 95 % da diferença pareada contra a tendência linear fica
+     abaixo de zero em pelo menos dois dos três horizontes;
+  3. o mesmo vale contra o XGBoost isolado.
+
+  Sem a condição 3, um ganho poderia vir só do XGBoost com a inclinação do
+  histórico, sem contribuição do ST-GNN, e não poderia ser chamado de benefício
+  do híbrido.
+- Se o XGBoost isolado cumprir as condições 1 e 2 e o híbrido não, registrar
+  isso como achado sobre o XGBoost, não sobre o híbrido. Não abrir uma nova busca
+  a partir desse resultado.
 - Se não for elegível: registrar o resultado negativo e parar. Sem nova busca.
 - Se for elegível: congelar pesos, hashes e escolha antes de qualquer avaliação
   confirmatória num domínio novo.
 
 ## Riscos conhecidos
 
-- Os 137 eventos antigos têm 16 famílias; 4 dobras deixam poucas famílias por
-  dobra e intervalos largos.
+- A validação tem só 16 famílias. Os intervalos por bootstrap de família serão
+  largos, e a regra de dois horizontes pode falhar mesmo com ganho real pequeno.
+- As famílias seguem uma regra não verificada (ver acima).
 - O 1D segue bloqueado nos domínios externos; o híbrido só poderia ser avaliado
   fora deles na superfície.
 - A GPU T400 de 4 GB limita lotes e tempo; medir antes de iniciar.
