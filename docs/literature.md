@@ -1,5 +1,18 @@
 # Matriz de literatura (candidatos)
 
+## Verificação para o manuscrito (04/12/2026)
+
+Só o que está marcado como lido pode sustentar afirmações em `paper/main.tex`.
+
+| Chave BibTeX | DOI conferido | Leitura | O que o texto confirma |
+|---|---|---|---|
+| `lim2026urbanfloodbench` | 10.1016/j.envsoft.2026.107154 | completa (24/11, PDF oficial) | 4 redes 1D–2D; competição dá chuva futura e aquecimento; vencedor LSTM por nó; nenhum método vence todas as subtarefas |
+| `acosta2026dualfloodgnn` | 10.24963/ijcai.2026/713 | métodos, resultados e ablações (24/11) | conservação local/global; condições de contorno futuras; inundação fluvial 2D |
+| `burrichter2023` | 10.3390/w15091760 | completa (Chrome, 04/12) | 1D/2D Mike+, Gelsenkirchen; 60 min a cada 5 min; chuva "prevista" = medida; previsão de extravasamento como entrada; GCN melhor em RMSE/CSI; sem transferência para outras bacias |
+| `bentivoglio2023` | 10.5194/hess-27-4227-2023 | resumo, introdução e métodos (~1/3 literal; resto por resumo automático) | rollout a partir do estado inicial; ruptura de dique 2D, DEMs sintéticos; generaliza a topografias não vistas; MAE 0,04 m |
+| `kazadi2024` | 10.1017/eds.2024.19 | resumo, introdução e legendas | LISFLOOD-FP, Harvey/Houston, 30 m, passo 1 h; prevê com estados passados e atributos estáticos; uso de chuva futura não confirmado |
+| `garzon2026`, Garzón 2024 | DOIs resolvem para registros Elsevier | **não lidos** (403 e CAPTCHA na ScienceDirect) | nada: não citar até leitura humana do texto completo |
+
 Levantamento inicial feito em 23/10/2026 por busca semântica (Consensus), com DOIs
 conferidos no Crossref. A classificação abaixo vem apenas dos resumos: ler o texto
 completo antes de citar, comparar números ou delimitar a novidade. `garzon2026` e

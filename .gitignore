@@ -26,3 +26,7 @@ results/runs/*
 # Notebook drafts from synthetic data and Jupyter state; real-data figures go to paper/figures
 notebooks/output/
 .ipynb_checkpoints/
+
+# Local tool caches and scratch (understand-anything plugin, PDF drafts)
+.ua/
+tmp/

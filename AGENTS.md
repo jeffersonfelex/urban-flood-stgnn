@@ -56,7 +56,11 @@ Datas nos nomes das execuções identificam sua criação, não o estado atual.
   pastas de job em `.cache`, com manifestos SHA-256 em `results/backup_20261203/`,
   sendo enviados para `ufb_drive_rw:urban-flood-stgnn_backup_local_20261203`.
   Não chamar de backup completo antes de o envio terminar e ser conferido contra
-  os manifestos.
+  os manifestos. Em 04/12 o log detalhado mostrou `RATE_LIMIT_EXCEEDED` na cota
+  por minuto do client_id compartilhado do rclone; com a cota livre o envio chega a
+  12 MiB/s. Um client_id próprio enxerga só o que ele mesmo criou (`drive.file`),
+  então o backup recomeça numa pasta nova. `runs_model03.sha256` cobre os 98
+  arquivos Model_03 adicionados depois do manifesto original.
 - Não há envio verificado desses resultados ao OneDrive. `.cache/` e
   `results/runs/` são ignorados pelo Git e podem não existir em outro checkout.
   Um commit de código não preserva automaticamente os experimentos. Conservar
@@ -264,12 +268,15 @@ após remontar o Drive); não há cópia local.
 5. Integração de armazenamento testada com remote real (03/12). Não repetir
    treino finalizado como forma de testar armazenamento.
 6. Tabelas, figuras e rascunho do manuscrito consolidados em 04/12/2026
-   (`scripts/consolidate_external_results.py`, `paper/`). Faltam literatura
-   verificada, compilação LaTeX e revisão do texto PENDING. O plano de
+   (`scripts/consolidate_external_results.py`, `paper/`). Título revisto e
+   introdução com 5 referências lidas (estado em `docs/literature.md`). Faltam ler
+   Garzón 2024/2026 (ScienceDirect pede CAPTCHA), compilar o LaTeX e escolher a
+   conferência. O plano de
    trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
    seis meses é uma proposta, não um prazo de edital ou garantia de publicação.
 7. ST-GNN + correção residual XGBoost continua hipótese, sem benefício híbrido
-   demonstrado. Se prosseguir, definir protocolo separado, resíduos fora da amostra
+   demonstrado. Protocolo proposto em `docs/hybrid_protocol.md` (04/12/2026, sem
+   treino iniciado; precisa de aprovação antes). Ele exige resíduos fora da amostra
    por famílias dentro do treino e comparadores causais. Domínios já consultados
    não confirmam ajustes posteriores. GNN + XGBoost já existe na literatura;
    a combinação sozinha não comprova originalidade nem aceitação em congresso.
