@@ -1,0 +1,5 @@
+[mcp_servers.kaggle]
+url = "https://www.kaggle.com/mcp"
+
+[mcp_servers.camber-mcp]
+url = "https://camber-mcp.cambercloud.com/mcp"

@@ -2,7 +2,10 @@
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\title{Coupled Drainage--Surface Graph Learning for Urban Flood Risk Nowcasting}
+% Title revised 04/12/2026 to match the results (graph model did not beat persistence).
+% Previous: Coupled Drainage--Surface Graph Learning for Urban Flood Risk Nowcasting
+\title{Causal Flood-Depth Nowcasting on Coupled Drainage--Surface Graphs:\\
+Frozen Selection, Simple Baselines and Cross-Network Transfer}
 \author{\IEEEauthorblockN{Author information pending venue instructions}}
 \begin{document}
 \maketitle
@@ -23,13 +26,34 @@ urban flooding, graph neural networks, nowcasting, stormwater drainage, transfer
 \end{IEEEkeywords}
 
 \section{Introduction and Related Work}
-Describe infrastructure resilience and the forecasting question. Distinguish
-forecasts that use only information available at emission from hydraulic emulation
-conditioned on future forcing. Position against drainage transfer
-studies~\cite{garzon2026} and surface flood prediction~\cite{kazadi2024}. State the
-contribution as a leakage-controlled protocol and a negative-to-mixed result: simple
-causal baselines remained hard to beat. \textbf{PENDING: complete literature matrix
-with verified DOIs and read papers.}
+Pluvial flash floods leave lead times of at most a few hours, too short for
+running coupled hydrodynamic models in real time; data-driven surrogates trained on
+such simulations are therefore attractive for early warning~\cite{burrichter2023}.
+Most published surrogates, however, answer an emulation question: they are given
+the forcing over the predicted period. Burrichter et al.\ forecast 60~min of
+2D flood maps from a coupled 1D/2D model and found graph convolutions best in RMSE
+and CSI, but supplied the measured rainfall of the horizon as its ``forecast'' and
+an event-specific sewer-overflow forecast, and note that the trained model cannot
+be transferred to other catchments~\cite{burrichter2023}. SWE-GNN rolls a
+hydraulics-inspired GNN forward from an initial state and generalizes to unseen
+synthetic topographies, but for 2D dike-breach flooding with a fixed
+inflow~\cite{bentivoglio2023}. FloodGNN-GRU predicts 2D depths and velocities from
+past states for a single Houston simulation~\cite{kazadi2024}. DUALFloodGNN adds
+local and global mass conservation for operational river-flood modelling, again
+with boundary conditions over future steps~\cite{acosta2026dualfloodgnn}.
+
+UrbanFloodBench released coupled 1D--2D simulations of four urban networks and a
+competition in which future rainfall and warm-up states are given; its best
+entries were a node-wise LSTM and graph networks, sometimes combined with gradient
+boosting, and no method won every sub-task~\cite{lim2026urbanfloodbench}. We use
+the same simulations for a stricter question: depth nowcasting with rainfall known
+only up to emission, with selection frozen on validation and a single evaluation
+on networks never used for development. The contribution is this protocol and a
+negative-to-mixed result: a coupled graph network did not beat persistence, and a
+causal linear trend transferred with domain-dependent benefit.
+\textbf{PENDING: drainage-network transfer studies (Garz\'on et al., Water
+Research 2024 and 2026) are cited only after their full text is read; their
+publisher pages require a human check.}
 
 \section{Method}
 Represent drainage and surface nodes with within-domain and exchange relations.
