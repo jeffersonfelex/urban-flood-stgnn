@@ -66,6 +66,7 @@ class Settings:
     phase1_schedule: int = 20
     phase2_epochs: int = 3  # depth only ("regression_only")
     threads: int = 6
+    device: str = "cpu"  # "cuda" only under amendment 3; evaluation always runs on CPU
     node_fraction: float = 0.1  # stage-2 training rows: fixed random nodes per window
     grid: list[dict] = field(default_factory=lambda: [dict(g) for g in GRID])
 
@@ -118,7 +119,10 @@ def train_fixed(model, windows, settings: Settings, seed, epochs, regression_onl
     """
     optimizer = torch.optim.AdamW(model.parameters(), lr=settings.learning_rate, weight_decay=0)
     norm = windows.norm
-    cache = {e.graph.network_id: norm.graph_tensors(e.graph, "cpu") for e in windows.events}
+    model.to(settings.device)
+    cache = {
+        e.graph.network_id: norm.graph_tensors(e.graph, settings.device) for e in windows.events
+    }
     history = []
     for epoch in range(epochs):
         started = time.perf_counter()
@@ -126,7 +130,7 @@ def train_fixed(model, windows, settings: Settings, seed, epochs, regression_onl
         losses = []
         forcing = max(0.0, 1 - epoch / max(1, schedule / 2))
         for batch in windows.batches(settings.batch_size, seed=seed + epoch):
-            batch = to_device(batch, "cpu")
+            batch = to_device(batch, settings.device)
             graph = cache[batch["graph"].network_id]
             optimizer.zero_grad()
             output = model(
@@ -146,12 +150,18 @@ def train_fixed(model, windows, settings: Settings, seed, epochs, regression_onl
             torch.nn.utils.clip_grad_norm_(model.parameters(), 5)
             optimizer.step()
             losses.append(float(loss.detach()))
+        seconds = time.perf_counter() - started
+        print(
+            f"{time.strftime('%H:%M:%S')} epoch {epoch + 1}/{epochs} "
+            f"loss={np.mean(losses):.5f} forcing={forcing:.2f} {seconds:.0f}s",
+            flush=True,
+        )
         history.append(
             dict(
                 epoch=epoch + 1,
                 loss=float(np.mean(losses)),
                 teacher_forcing=forcing,
-                seconds=time.perf_counter() - started,
+                seconds=seconds,
             )
         )
     model.eval()
@@ -161,15 +171,22 @@ def train_fixed(model, windows, settings: Settings, seed, epochs, regression_onl
 def stgnn_depths(model, windows) -> dict[str, np.ndarray]:
     """Physical depths [horizons, nodes] at the horizon steps, keyed by window."""
     norm = windows.norm
-    cache = {e.graph.network_id: norm.graph_tensors(e.graph, "cpu") for e in windows.events}
+    device = next(model.parameters()).device
+    cache = {e.graph.network_id: norm.graph_tensors(e.graph, device) for e in windows.events}
     result = {}
     with torch.inference_mode():
         for i in range(len(windows)):
             sample = windows.sample(i)
             event = sample["event"]
-            out = model(
-                torch.as_tensor(sample["x"][None]), cache[event.graph.network_id], len(sample["y"])
-            )["depth"][0].numpy()
+            out = (
+                model(
+                    torch.as_tensor(sample["x"][None], device=device),
+                    cache[event.graph.network_id],
+                    len(sample["y"]),
+                )["depth"][0]
+                .cpu()
+                .numpy()
+            )
             depth = np.maximum(0.0, out * norm.depth_std + norm.depth_mean)
             steps = np.asarray(sample["steps"]) - 1
             result[window_key(event, sample["issue"])] = depth[steps].astype(np.float32)
@@ -198,6 +215,7 @@ def stage1(data: Path, folds_file: Path, output: Path, settings: Settings) -> No
             norm = Normalizer.fit(fit)
             windows = make_windows(fit, norm, settings)
             started = time.perf_counter()
+            print(f"{time.strftime('%H:%M:%S')} start {name} on {settings.device}", flush=True)
             seed_everything(seed, settings.threads)
             model = Forecaster(norm, "stgnn", settings.hidden_dim, settings.message_layers, "none")
             seed_everything(seed, settings.threads)
@@ -221,6 +239,7 @@ def stage1(data: Path, folds_file: Path, output: Path, settings: Settings) -> No
             )
             oof = stgnn_depths(model, make_windows(out, norm, settings))
             np.savez_compressed(root / f"{name}_oof.npz", **oof)
+            model.cpu()  # device-independent weights for evaluation on any machine
             write_json(
                 root / f"{name}.json",
                 dict(
@@ -632,6 +651,7 @@ def main(argv=None) -> None:
     parser.add_argument("--folds", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--threads", type=int, default=6)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--catalog", type=Path, default=Path("configs/storage/ufb_all.json"))
     args = parser.parse_args(argv)
     if digest(args.folds) != FOLDS_SHA256:
@@ -639,7 +659,11 @@ def main(argv=None) -> None:
     from urban_flood_stgnn.drive_storage import read_catalog, verify
 
     verify(args.data, read_catalog(args.catalog))  # pinned ufb_all bytes, before any stage
-    settings = Settings(threads=args.threads)
+    if args.device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA requested but unavailable; no silent CPU fallback")
+    # Pass the same --device to every stage (plan.json pins settings); only stage-1 training
+    # uses it, inference in evaluate stays on CPU.
+    settings = Settings(threads=args.threads, device=args.device)
     write_plan(args.data, args.folds, args.output, settings, args.stage)
     if args.stage == "stage1":
         stage1(args.data, args.folds, args.output, settings)

@@ -87,6 +87,39 @@ que o rascunho não fixava, gravados em `src/urban_flood_stgnn/hybrid.py`:
   pediu estão nesta emenda: cronograma do teacher forcing, inclinação sem truncar,
   trava da avaliação, conferência das entradas e testes da regra de decisão.
 
+Emenda 3 (05/12/2026, antes de qualquer treino do estudo): troca de máquina e de
+dispositivo do estágio 1. Aprovada pelo usuário no chat em 05/12/2026 ("Pode rodar"),
+antes do primeiro treino. O estágio 1 também passa a imprimir uma linha por época, só
+para acompanhamento.
+
+- **Motivo:** a máquina da emenda 1 (20 núcleos, T400) está desligada. Nesta máquina
+  (i5-10400F com 6 núcleos, 16 GB de RAM, Windows 10 19045), uma época da dobra 0 em
+  CPU levou 607 s (`configs/hybrid/timing_fold0_20261205_gtx1050host_cpu.json`):
+  15 épocas × 12 treinos ≈ 30,4 h, acima do teto de 24 h. Pela regra do teto, a
+  execução em CPU aqui foi interrompida antes de começar, sem reduzir épocas nem dados.
+- **Mudança:** os 12 treinos do estágio 1 rodam em CUDA, numa NVIDIA GeForce GTX 1050
+  (2 GB, sm_61), com PyTorch 2.6.0+cu118 e Python 3.12.14 num ambiente separado do
+  lock (`C:/Users/matur/.venvs/urban-flood-cu118`), `CUBLAS_WORKSPACE_CONFIG=:4096:8`
+  e 6 threads. Uma época da dobra 0 levou 382 s, com pico de 639 MiB de VRAM
+  (`configs/hybrid/timing_fold0_20261205_gtx1050host_cuda.json`): projeção de ≈ 19,1 h
+  para o estágio 1.
+- **O que não muda:** dados (mesmo catálogo SHA-256), dobras, sementes, épocas,
+  cronograma do teacher forcing, grade, atributos, métricas e regra de decisão. O
+  estágio 2 (XGBoost) e a inferência da avaliação continuam em CPU.
+- **Consistência:** os 12 treinos usam o mesmo dispositivo e o mesmo ambiente. Não
+  misturar com treinos em CPU nem tratá-los como réplicas do lock CPU. Algoritmos
+  determinísticos em modo de aviso não garantem identidade numérica entre backends.
+  A seleção do `depth_only` também foi feita em CUDA com PyTorch 2.6.0+cu118, mas em
+  outra GPU (T400). O artigo deve declarar máquina, GPU e ambiente.
+- **Custo:** o estágio 2 e a avaliação não foram cronometrados. A regra das 30 h
+  acumuladas vale para a execução inteira: passou disso, interromper e registrar
+  como incompleta.
+- **Código:** `hybrid.py` ganha `--device cpu|cuda` (padrão `cpu`, que mantém as
+  emendas 1 e 2). O mesmo `--device` deve ser passado a todos os estágios, pois o
+  `plan.json` trava as configurações. Só o treino do estágio 1 usa o dispositivo, e
+  os pesos são salvos em CPU. Sem CUDA disponível, o comando falha em vez de cair
+  para CPU. Um teste novo treina o estágio 1 em CUDA e confere os pesos salvos.
+
 ## Pergunta e hipótese
 
 A correção residual por XGBoost reduz o erro de profundidade do ST-GNN a ponto de
