@@ -274,15 +274,12 @@ após remontar o Drive); não há cópia local.
    conferência. O plano de
    trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
    seis meses é uma proposta, não um prazo de edital ou garantia de publicação.
-7. ST-GNN + correção residual XGBoost continua hipótese, sem benefício híbrido
-   demonstrado. Protocolo proposto em `docs/hybrid_protocol.md` (04/12/2026, sem
-   treino iniciado). A emenda 1 (04/12) acrescentou o reuso declarado da validação,
-   as famílias não verificadas (47/16/16), a média das dobras, a exigência de vencer
-   o XGBoost isolado e um teto de 24 h. Aprovado em 04/12; `configs/hybrid/folds.json` gravado e uma
-   época medida (117 s em CPU; projeção de 5,8 h). Treino ainda não iniciado. Ele exige resíduos fora da amostra
-   por famílias dentro do treino e comparadores causais. Domínios já consultados
-   não confirmam ajustes posteriores. GNN + XGBoost já existe na literatura;
-   a combinação sozinha não comprova originalidade nem aceitação em congresso.
+7. Estudo híbrido concluído em 07/12/2026: ST-GNN + correção residual XGBoost **não
+   elegível**. Na validação, RMSE geral de 2,428 cm contra 2,410 cm do XGBoost isolado
+   (2,961 cm da tendência linear). O ganho do XGBoost isolado é um achado sobre o
+   XGBoost, numa validação já usada; não abrir nova busca. A solução congelada continua
+   `linear_trend`. Detalhes e hashes em `docs/hybrid_protocol.md`; artefatos em
+   `results/runs/hybrid_cuda_20261205`, sem backup verificado.
 8. Revisar e integrar alterações de código por PR para `develop` e depois `main`,
    com as verificações exigidas. Não promover artefatos ignorados como se fossem
    parte do pacote ou de uma reprodução disponível num checkout limpo.

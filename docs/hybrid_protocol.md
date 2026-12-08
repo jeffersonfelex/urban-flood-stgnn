@@ -255,3 +255,36 @@ como incompleto.
 - O 1D segue bloqueado nos domínios externos; o híbrido só poderia ser avaliado
   fora deles na superfície.
 - A GPU T400 de 4 GB limita lotes e tempo; medir antes de iniciar.
+
+## Resultado (07/12/2026): híbrido não elegível
+
+Execução única em `results/runs/hybrid_cuda_20261205` (ignorada pelo Git). Estágio 1 em
+CUDA (12 treinos, 15,5 h somadas), estágio 2 em CPU (1 h 31 min) e avaliação em CPU
+(cerca de 17 min). Com os trechos perdidos, o acumulado ficou em cerca de 19 h, abaixo
+das 30 h.
+
+Interrupções no estágio 1, sem mudar código, plano ou configurações: o processo
+suspenso pelo operador foi encerrado durante a pausa (05/12, `seed7_fold1`) e o PC
+desligou inesperadamente (06/12, `seed19_fold2`). Os dois modelos incompletos
+recomeçaram do zero e os concluídos foram mantidos. Parte do estágio 1 rodou com
+prioridade de processo alta.
+
+RMSE macro por evento, horizontes e sementes, em cm (28 eventos, 16 famílias):
+
+| Modelo | Geral | Superfície |
+| --- | ---: | ---: |
+| XGBoost isolado | 2,410 | 1,880 |
+| Híbrido | 2,428 | 1,930 |
+| ST-GNN (média das dobras) | 2,809 | 2,292 |
+| Tendência linear | 2,961 | 2,141 |
+| Persistência | 2,979 | 2,225 |
+
+- O híbrido falhou nas condições 1 e 3: erro maior que o XGBoost isolado, e o intervalo
+  de 95 % da diferença pareada entre os dois inclui zero nos três horizontes.
+- O XGBoost isolado cumpriu as condições 1 e 2 (abaixo da tendência linear em 30 e 60
+  min, não em 15 min). Pela regra, é um achado sobre o XGBoost, não sobre o híbrido.
+- Nenhuma nova busca. A solução congelada continua `linear_trend`. A validação já tinha
+  sido usada e as famílias seguem regra não verificada: não é evidência de ganho.
+
+SHA-256: `decision.json` `15bc6415728ede9c2e7e6dfd4137bf9c644d8ee38595b934b5d8bf2499bff36b`; `event_metrics.json`
+`2b5312c05fe711f3e437b4a026d1dc50c7ac578ab2083aed04686161bfe5e905`; `started.json` `e35b04fb74113bc48966a436359ce7f8b421532ef1ca20ec8e364f37303e49e9`.
