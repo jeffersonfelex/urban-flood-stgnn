@@ -227,6 +227,16 @@ alone beat the linear trend with intervals below zero at 30 and 60~min, not at
 storm families follow an unverified rule, so this is a development decision, not
 evidence of a gain; neither model was scored on the external networks.
 
+The other metrics (Table~\ref{tab:hybrid}) temper the RMSE reduction. Persistence
+had the highest CSI at 15 and 30~min, so the lower depth error of XGBoost did not
+translate into better flood alerts; at 60~min XGBoost led persistence only by
+0.003. At 15~min the linear trend had the lowest MAE (0.60~cm, against 0.71~cm for
+persistence and 0.72~cm for XGBoost). Horizon-averaged bias stayed below 3~mm in
+magnitude for all models. CSI is reported without intervals, and the many nodes
+already wet in one development network limit what it says about flood onset.
+
+\input{tables/hybrid_validation}
+
 \emph{External surface-only transfer.} Table~\ref{tab:external} and
 Figs.~\ref{fig:rmse}--\ref{fig:delta}. In Model 03 the trend had lower macro RMSE at
 every horizon and in 71--79 of 87 events. In Model 04 it was better only at 15~min;
