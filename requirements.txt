@@ -37,7 +37,7 @@ contourpy==1.3.3 ; python_full_version < '3.12'
     # via matplotlib
 contourpy==1.4.0 ; python_full_version >= '3.12'
     # via matplotlib
-coverage==7.17.3
+coverage==7.18.0
     # via urban-flood-stgnn
 cycler==0.12.1
     # via matplotlib
