@@ -16,7 +16,7 @@ attrs==26.1.0
     #   aiohttp
     #   jsonschema
     #   referencing
-certifi==2026.10.19
+certifi==2026.11.20
     # via
     #   pyproj
     #   requests
