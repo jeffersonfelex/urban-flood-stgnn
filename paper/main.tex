@@ -213,6 +213,20 @@ higher RMSE than persistence at 15, 30 and 60 min (paired differences +1.8, +2.4
 RMSE only at 60~min. This partition was examined earlier and cannot confirm later
 choices.
 
+\emph{Residual hybrid (development networks, validation).} Under a separate
+protocol fixed before training, an XGBoost model corrected the out-of-fold depth
+of the graph network (12 epochs without flow loss and 3 depth-only epochs; mean of
+four storm-family folds; three seeds) and was compared with an XGBoost without the
+graph input. Macro RMSE overall/surface was 2.410/1.880~cm for XGBoost alone,
+2.428/1.930~cm for the hybrid and 2.809/2.292~cm for the graph network, which was
+below persistence overall but not on the surface. The hybrid failed the
+eligibility rule: it did not improve on XGBoost alone, and the 95\% family-bootstrap
+intervals of their paired difference included zero at all three horizons. XGBoost
+alone beat the linear trend with intervals below zero at 30 and 60~min, not at
+15~min. This validation set had already been used for model selection and the
+storm families follow an unverified rule, so this is a development decision, not
+evidence of a gain; neither model was scored on the external networks.
+
 \emph{External surface-only transfer.} Table~\ref{tab:external} and
 Figs.~\ref{fig:rmse}--\ref{fig:delta}. In Model 03 the trend had lower macro RMSE at
 every horizon and in 71--79 of 87 events. In Model 04 it was better only at 15~min;
@@ -264,6 +278,8 @@ are point estimates without confidence intervals or significance.
 
 \emph{Costs.} Recorded wall-clock time: 24.4~h for the 18-run GPU validation screen,
 5.9~h for the five-seed CPU experiment and 0.9~h for the bounded continuation. The
+hybrid study took 15.5~h for its 12 graph trainings (GeForce GTX~1050) and 1.5~h for
+the XGBoost stage (CPU), excluding two interrupted trainings that were restarted. The
 baselines need no training. Their inference time on the external domains was not
 instrumented and is not reported.
 
@@ -271,7 +287,8 @@ instrumented and is not reported.
 Under a protocol that froze selection before external scoring, a coupled
 drainage--surface graph network did not outperform persistence for causal
 15--60~min depth nowcasting, and a causal linear trend transferred to unseen
-simulated networks with domain-dependent benefit. We argue that GNN flood
+simulated networks with domain-dependent benefit. A later residual hybrid did not
+improve on gradient boosting alone. We argue that GNN flood
 surrogates should be reported against persistence and trend baselines under
 causal inputs and frozen selection before gains are claimed.
 \textbf{PENDING: final wording after co-author review.}
