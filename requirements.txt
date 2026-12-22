@@ -106,7 +106,7 @@ multidict==7.2.1
     # via
     #   aiohttp
     #   yarl
-narwhals==2.28.0
+narwhals==2.30.0
     # via scikit-learn
 nbformat==5.11.1
     # via urban-flood-stgnn
