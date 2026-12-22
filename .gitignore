@@ -27,6 +27,9 @@ results/runs/*
 notebooks/output/
 .ipynb_checkpoints/
 
+# Isolated copies used by Claude Code agents
+.claude/worktrees/
+
 # Local tool caches and scratch (understand-anything plugin, PDF drafts)
 .ua/
 tmp/
