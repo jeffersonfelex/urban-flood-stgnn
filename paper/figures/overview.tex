@@ -1,0 +1,31 @@
+% Schematic of the model (checked against src/urban_flood_stgnn/models.py) and of the
+% evaluation protocol. Needs \usepackage{tikz} and \usetikzlibrary{positioning}.
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=1pt, align=center, minimum height=9mm, inner sep=2pt},
+  open/.style={box, fill=black!8},
+  flow/.style={->, thick},
+  node distance=4mm]
+% (a) model
+\node[anchor=west] (la) at (0,1.0) {\textbf{(a) Graph model}};
+\node[box, text width=23mm] (in) at (1.3,0) {12 past steps:\\depth, rain, masks};
+\node[box, text width=23mm, right=of in] (enc) {Type-specific\\encoder + static\\features};
+\node[box, text width=25mm, right=of enc] (msg) {Gated messages,\\5 relations};
+\node[box, text width=18mm, right=of msg] (gru) {Shared GRU};
+\node[box, text width=28mm, right=of gru] (dec) {Autoregressive depth\\increments: 15, 30,\\60 min};
+\draw[flow] (in) -- (enc);
+\draw[flow] (enc) -- (msg);
+\draw[flow] (msg) -- (gru);
+\draw[flow] (gru) -- (dec);
+\draw[flow, dashed] (dec.south) -- ++(0,-3mm) -| node[pos=0.25, below]
+  {predicted depth fed back; future rain marked missing} (enc.south);
+% (b) protocol
+\node[anchor=west] (lb) at (0,-1.55) {\textbf{(b) Protocol}};
+\node[box, text width=27mm] (tr) at (1.5,-2.55) {Train, Models 1--2\\84 events};
+\node[box, text width=33mm, right=of tr] (va) {Validation, 28 events\\selection, then frozen\\(linear trend)};
+\node[open, text width=48mm, right=of va] (ex) {Scored once, surface only:\\Models 3 (87) and 4 (85 events)\\\textbf{linear trend and persistence only}};
+\node[open, text width=30mm, below=3mm of va] (hy) {Later hybrid study\\same validation set};
+\draw[flow] (tr) -- (va);
+\draw[flow] (va) -- (ex);
+\draw[flow, dashed] (va) -- (hy);
+\end{tikzpicture}

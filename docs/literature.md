@@ -11,7 +11,7 @@ Só o que está marcado como lido pode sustentar afirmações em `paper/main.tex
 | `burrichter2023` | 10.3390/w15091760 | completa (Chrome, 04/12) | 1D/2D Mike+, Gelsenkirchen; 60 min a cada 5 min; chuva "prevista" = medida; previsão de extravasamento como entrada; GCN melhor em RMSE/CSI; sem transferência para outras bacias |
 | `bentivoglio2023` | 10.5194/hess-27-4227-2023 | resumo, introdução e métodos (~1/3 literal; resto por resumo automático) | rollout a partir do estado inicial; ruptura de dique 2D, DEMs sintéticos; generaliza a topografias não vistas; MAE 0,04 m |
 | `kazadi2024` | 10.1017/eds.2024.19 | resumo, introdução e legendas | LISFLOOD-FP, Harvey/Houston, 30 m, passo 1 h; prevê com estados passados e atributos estáticos; uso de chuva futura não confirmado |
-| `garzon2026`, Garzón 2024 | DOIs resolvem para registros Elsevier | **não lidos** (403 e CAPTCHA na ScienceDirect) | nada: não citar até leitura humana do texto completo |
+| `garzon2024`, `garzon2026` | 10.1016/j.watres.2024.122396; 10.1016/j.watres.2025.125079 | texto completo lido pelo usuário em 04/12/2026; resumos conferidos no OpenAlex | metamodelo GNN autorregressivo do SWMM (cargas nodais) com transferência a partes não vistas da rede; transferência entre duas redes holandesas exige normalização e ajuste fino |
 
 Levantamento inicial feito em 23/10/2026 por busca semântica (Consensus), com DOIs
 conferidos no Crossref. A classificação abaixo vem apenas dos resumos: ler o texto

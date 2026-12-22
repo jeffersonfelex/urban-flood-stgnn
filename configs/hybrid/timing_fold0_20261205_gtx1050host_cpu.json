@@ -1,0 +1,17 @@
+{
+  "fold": 0,
+  "train_events": 63,
+  "heldout_events": 21,
+  "train_windows": 624,
+  "heldout_windows": 193,
+  "epoch_seconds": 607.102454100037,
+  "wall_seconds_including_load": 607.2763924000319,
+  "device": "cpu",
+  "threads": 6,
+  "torch": "2.14.1+cpu",
+  "python": "3.12.14",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "validation_or_test_arrays_opened": false,
+  "heldout_score_recorded": false
+}
+

@@ -87,6 +87,39 @@ que o rascunho não fixava, gravados em `src/urban_flood_stgnn/hybrid.py`:
   pediu estão nesta emenda: cronograma do teacher forcing, inclinação sem truncar,
   trava da avaliação, conferência das entradas e testes da regra de decisão.
 
+Emenda 3 (05/12/2026, antes de qualquer treino do estudo): troca de máquina e de
+dispositivo do estágio 1. Aprovada pelo usuário no chat em 05/12/2026 ("Pode rodar"),
+antes do primeiro treino. O estágio 1 também passa a imprimir uma linha por época, só
+para acompanhamento.
+
+- **Motivo:** a máquina da emenda 1 (20 núcleos, T400) está desligada. Nesta máquina
+  (i5-10400F com 6 núcleos, 16 GB de RAM, Windows 10 19045), uma época da dobra 0 em
+  CPU levou 607 s (`configs/hybrid/timing_fold0_20261205_gtx1050host_cpu.json`):
+  15 épocas × 12 treinos ≈ 30,4 h, acima do teto de 24 h. Pela regra do teto, a
+  execução em CPU aqui foi interrompida antes de começar, sem reduzir épocas nem dados.
+- **Mudança:** os 12 treinos do estágio 1 rodam em CUDA, numa NVIDIA GeForce GTX 1050
+  (2 GB, sm_61), com PyTorch 2.6.0+cu118 e Python 3.12.14 num ambiente separado do
+  lock (`C:/Users/matur/.venvs/urban-flood-cu118`), `CUBLAS_WORKSPACE_CONFIG=:4096:8`
+  e 6 threads. Uma época da dobra 0 levou 382 s, com pico de 639 MiB de VRAM
+  (`configs/hybrid/timing_fold0_20261205_gtx1050host_cuda.json`): projeção de ≈ 19,1 h
+  para o estágio 1.
+- **O que não muda:** dados (mesmo catálogo SHA-256), dobras, sementes, épocas,
+  cronograma do teacher forcing, grade, atributos, métricas e regra de decisão. O
+  estágio 2 (XGBoost) e a inferência da avaliação continuam em CPU.
+- **Consistência:** os 12 treinos usam o mesmo dispositivo e o mesmo ambiente. Não
+  misturar com treinos em CPU nem tratá-los como réplicas do lock CPU. Algoritmos
+  determinísticos em modo de aviso não garantem identidade numérica entre backends.
+  A seleção do `depth_only` também foi feita em CUDA com PyTorch 2.6.0+cu118, mas em
+  outra GPU (T400). O artigo deve declarar máquina, GPU e ambiente.
+- **Custo:** o estágio 2 e a avaliação não foram cronometrados. A regra das 30 h
+  acumuladas vale para a execução inteira: passou disso, interromper e registrar
+  como incompleta.
+- **Código:** `hybrid.py` ganha `--device cpu|cuda` (padrão `cpu`, que mantém as
+  emendas 1 e 2). O mesmo `--device` deve ser passado a todos os estágios, pois o
+  `plan.json` trava as configurações. Só o treino do estágio 1 usa o dispositivo, e
+  os pesos são salvos em CPU. Sem CUDA disponível, o comando falha em vez de cair
+  para CPU. Um teste novo treina o estágio 1 em CUDA e confere os pesos salvos.
+
 ## Pergunta e hipótese
 
 A correção residual por XGBoost reduz o erro de profundidade do ST-GNN a ponto de
@@ -222,3 +255,36 @@ como incompleto.
 - O 1D segue bloqueado nos domínios externos; o híbrido só poderia ser avaliado
   fora deles na superfície.
 - A GPU T400 de 4 GB limita lotes e tempo; medir antes de iniciar.
+
+## Resultado (07/12/2026): híbrido não elegível
+
+Execução única em `results/runs/hybrid_cuda_20261205` (ignorada pelo Git). Estágio 1 em
+CUDA (12 treinos, 15,5 h somadas), estágio 2 em CPU (1 h 31 min) e avaliação em CPU
+(cerca de 17 min). Com os trechos perdidos, o acumulado ficou em cerca de 19 h, abaixo
+das 30 h.
+
+Interrupções no estágio 1, sem mudar código, plano ou configurações: o processo
+suspenso pelo operador foi encerrado durante a pausa (05/12, `seed7_fold1`) e o PC
+desligou inesperadamente (06/12, `seed19_fold2`). Os dois modelos incompletos
+recomeçaram do zero e os concluídos foram mantidos. Parte do estágio 1 rodou com
+prioridade de processo alta.
+
+RMSE macro por evento, horizontes e sementes, em cm (28 eventos, 16 famílias):
+
+| Modelo | Geral | Superfície |
+| --- | ---: | ---: |
+| XGBoost isolado | 2,410 | 1,880 |
+| Híbrido | 2,428 | 1,930 |
+| ST-GNN (média das dobras) | 2,809 | 2,292 |
+| Tendência linear | 2,961 | 2,141 |
+| Persistência | 2,979 | 2,225 |
+
+- O híbrido falhou nas condições 1 e 3: erro maior que o XGBoost isolado, e o intervalo
+  de 95 % da diferença pareada entre os dois inclui zero nos três horizontes.
+- O XGBoost isolado cumpriu as condições 1 e 2 (abaixo da tendência linear em 30 e 60
+  min, não em 15 min). Pela regra, é um achado sobre o XGBoost, não sobre o híbrido.
+- Nenhuma nova busca. A solução congelada continua `linear_trend`. A validação já tinha
+  sido usada e as famílias seguem regra não verificada: não é evidência de ganho.
+
+SHA-256: `decision.json` `15bc6415728ede9c2e7e6dfd4137bf9c644d8ee38595b934b5d8bf2499bff36b`; `event_metrics.json`
+`2b5312c05fe711f3e437b4a026d1dc50c7ac578ab2083aed04686161bfe5e905`; `started.json` `e35b04fb74113bc48966a436359ce7f8b421532ef1ca20ec8e364f37303e49e9`.

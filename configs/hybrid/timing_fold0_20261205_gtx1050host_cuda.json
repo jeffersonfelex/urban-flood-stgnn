@@ -1,0 +1,19 @@
+{
+  "fold": 0,
+  "train_events": 63,
+  "heldout_events": 21,
+  "train_windows": 624,
+  "heldout_windows": 193,
+  "epoch_seconds": 382.11297560017556,
+  "wall_seconds_including_load": 382.36632369994186,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce GTX 1050",
+  "peak_vram_mib": 639.3271484375,
+  "threads": 6,
+  "torch": "2.6.0+cu118",
+  "python": "3.12.14",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "validation_or_test_arrays_opened": false,
+  "heldout_score_recorded": false
+}
+
