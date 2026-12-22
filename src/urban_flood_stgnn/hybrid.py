@@ -109,12 +109,15 @@ def read_folds(path: Path, data: Path) -> list[set[str]]:
     return sets
 
 
-def train_fixed(model, windows, settings: Settings, seed, epochs, regression_only, schedule):
+def train_fixed(
+    model, windows, settings: Settings, seed, epochs, regression_only, schedule, teacher_nodes=None
+):
     """Fixed epochs, no early stopping and no held-out selection (final weights are kept).
 
     Mirrors experiment.fit_model's training loop: AdamW (weight decay 0), batch order from
     seed + epoch, teacher forcing 1 - epoch / (schedule / 2) floored at 0, gradient clip 5.
     `schedule` is the epoch budget of the reference run whose decay is reproduced.
+    `teacher_nodes` ({network: bool[nodes]}) limits teacher forcing to those nodes.
     """
     optimizer = torch.optim.AdamW(model.parameters(), lr=settings.learning_rate, weight_decay=0)
     norm = windows.norm
@@ -129,12 +132,16 @@ def train_fixed(model, windows, settings: Settings, seed, epochs, regression_onl
             batch = to_device(batch, "cpu")
             graph = cache[batch["graph"].network_id]
             optimizer.zero_grad()
+            teacher_mask = batch["mask"]
+            if teacher_nodes is not None:
+                network = batch["rows"][0]["event"].graph.network_id
+                teacher_mask = teacher_mask & torch.as_tensor(teacher_nodes[network])
             output = model(
                 batch["x"],
                 graph,
                 batch["y"].shape[1],
                 teacher=batch["y"],
-                teacher_mask=batch["mask"],
+                teacher_mask=teacher_mask,
                 teacher_forcing=forcing,
             )
             loss = objective(
