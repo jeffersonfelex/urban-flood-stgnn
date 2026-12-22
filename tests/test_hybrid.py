@@ -1,7 +1,9 @@
+import dataclasses
 import json
 
 import numpy as np
 import pytest
+import torch
 
 from urban_flood_stgnn import hybrid
 from urban_flood_stgnn.data import Normalizer, synthetic_dataset
@@ -224,3 +226,14 @@ def test_baselines_match_the_frozen_trend_definition(dataset):
         assert np.allclose(trend[rows], expected[h])
         assert np.allclose(last[rows], filled[issue])
         assert (meta[rows, 0] == h).all()
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA unavailable")
+def test_stage1_trains_on_cuda_and_saves_cpu_weights(dataset, tmp_path):
+    data, folds = dataset
+    out = tmp_path / "run"
+    hybrid.stage1(data, folds, out, dataclasses.replace(small(), device="cuda"))
+    saved = torch.load(out / "stage1" / "seed7_fold0.pt", weights_only=True)
+    assert all(v.device.type == "cpu" for v in saved["state_dict"].values())
+    with np.load(out / "stage1" / "seed7_fold0_oof.npz") as arrays:
+        assert all(np.isfinite(arrays[k]).all() for k in arrays.files)
