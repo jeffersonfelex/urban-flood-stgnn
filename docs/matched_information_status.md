@@ -1,0 +1,74 @@
+# Informação pareada: estado em 22/12/2026
+
+A Etapa 1 de [prompts/matched_information.md](prompts/matched_information.md) está
+**incompleta**. Os achados foram conferidos. Faltam a literatura, o protocolo e a
+revisão pelo `research-integrity-reviewer`. **Nenhum escore pode ser calculado antes
+da aprovação do protocolo.** Não execute `sparse_sensing_run.md`: ele roda o desenho
+anterior.
+
+## Treinos e escores
+
+Nesta máquina não há treino nem escore do estudo de sensores esparsos. Só existe
+`results/runs/sparse_timing_20261222/timing.json` (uma época por modelo, sem escore).
+A máquina de casa ainda precisa ser conferida: procurar pastas `coverage_*` em
+`results/runs`.
+
+## Conferência dos achados
+
+| # | Resultado | Observação |
+|---|---|---|
+| 1 | confirmado | o `gru` vê climatologia e chuva nos nós ocultos, nunca sensores; a emenda 1 do protocolo já declarava isso |
+| 2 | confirmado | `neighbors()` usa Dijkstra no grafo para IDW e XGBoost |
+| 3 | confirmado | todos os métodos veem só 60 min de chuva; não há reconstrutor global |
+| 4 | confirmado no documento | não refeito: os brutos não estão nesta máquina |
+| 5 | confirmado, com ressalva | ver abaixo |
+| 6 | confirmado | no rollout, cada passo acrescenta `message_layers` saltos, mas só pela profundidade prevista |
+| 7 | confirmado | na drenagem, 1% são 1 sensor no Model_1 e 2 no Model_2 |
+| 8 | confirmado, com ressalva | ver abaixo |
+
+**Achado 5.** Nos 12 treinos locais, a perda da fase 2 vai de 0,0004–0,0005 (teacher
+forcing 1) para 0,012–0,017 (teacher forcing 0). As duas medem tarefas diferentes, um
+passo à frente contra rollout, então a subida sozinha não prova piora do modelo. O
+problema é o pouco treino em rollout: 3 de 15 épocas. No `sparse.py` o teacher forcing
+só age nos nós com sensor, o que reduz o efeito nos nós ocultos.
+
+**Achado 8.** Média dos três horizontes, em cm, na execução em CPU salva localmente:
+
+| Rede e grupo | Híbrido | XGBoost |
+|---|---:|---:|
+| Model_2, drenagem | 10,58 | 10,98 |
+| Model_2, superfície | 2,16 | 2,11 |
+| Model_1, drenagem | 7,16 | 7,00 |
+| Model_1, superfície | 1,71 | 1,68 |
+
+O 10,62 do artigo vem da execução em GPU. O ganho **não se repete na drenagem do
+Model_1**.
+
+## Pontos para decidir no protocolo
+
+1. **Margem de 5% no desfecho (b).** O ganho exploratório foi de 3 a 4%, com 100% dos
+   nós medidos. A regra pode falhar mesmo que o efeito se repita.
+2. **Poder.** As dobras 1–3 têm 30 eventos do Model_2 (11, 10 e 9), um por família.
+3. **Base 1D.** `dry_bases_1d` usa o menor nível simulado em **todos** os eventos
+   rotulados, inclusive validação e teste. É um deslocamento constante por nó, mas
+   entra no alvo do desfecho (b). Declarar ou recalcular só com o treino.
+4. **Resíduos fora da amostra.** Dentro de cada dobra externa, a base precisa de dobras
+   internas por família; reaproveitar previsões que viram a dobra avaliada vaza.
+5. **Dobra 0.** Ela escolhe o modelo base e depois entra no treino das dobras 1–3.
+   Declarar.
+
+## Coordenadas
+
+Existem na superfície: `2d_nodes_static.csv` tem `position_x` e `position_y`, usados
+por `scripts/export_carto.py`. Para a drenagem, falta conferir `1d_nodes_static.csv`
+ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários os brutos.
+
+## O que levar para casa
+
+- `data/processed` e `data/raw` estão **vazios nesta máquina**. Baixar `ufb_all` como
+  na seção 2 de [sparse_sensing_run.md](sparse_sensing_run.md).
+- Dos brutos, bastam os arquivos estáticos e os shapefiles dos Models 1 e 2.
+- `results/runs` não vai para o Git. Os manifestos estão em `results/backup_20261203/`;
+  o log de 04/12 mostra o envio ao Drive em 100%, mas a conferência dos hashes no
+  destino não foi registrada.
+- `hybrid.py` em `develop` aceita CUDA; `sparse.py` só foi escrito e medido em CPU.
