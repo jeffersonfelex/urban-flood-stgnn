@@ -188,16 +188,17 @@ def latex_table(domains: list[dict]) -> str:
         "event weighted equally. $\\Delta$ = linear trend minus persistence (mm); negative favours "
         "the trend. Storm-generation families are unverified, so no intervals are reported.}",
         "\\label{tab:external}",
-        "\\begin{tabular}{llrrrr}",
+        # Domain names go in their own row so the table fits one IEEE column.
+        "\\begin{tabular}{lrrrr}",
         "\\toprule",
-        "Domain & Horizon & Persist. & Trend & $\\Delta$ (mm) & Trend better \\\\",
+        "Horizon & Persist. & Trend & $\\Delta$ (mm) & Trend better \\\\",
         "\\midrule",
     ]
     for i, d in enumerate(domains):
-        for j, (h, r) in enumerate(sorted(d["horizons"].items())):
-            name = f"{d['short']} ({d['events']} ev.)" if j == 0 else ""
-            cells = [name, f"{h} min", *_values(r)]
-            lines.append(" & ".join(cells[:5] + [cells[6]]) + " \\\\")
+        lines.append(f"\\multicolumn{{5}}{{l}}{{{d['short']} ({d['events']} events)}} \\\\")
+        for h, r in sorted(d["horizons"].items()):
+            cells = [f"{h} min", *_values(r)]
+            lines.append(" & ".join(cells[:4] + [cells[5]]) + " \\\\")
         if i < len(domains) - 1:
             lines.append("\\midrule")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
