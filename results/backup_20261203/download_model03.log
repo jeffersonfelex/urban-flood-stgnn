@@ -1,0 +1,199 @@
+2026/12/03 15:08:59 NOTICE: ufb_drive: This remote uses rclone's shared Google Drive client_id, which is being retired and will stop working during 2026. Create your own client_id to avoid interruption: https://rclone.org/drive/#making-your-own-client-id
+2026/12/03 15:09:37 INFO  : audit.json: Copied (new)
+2026/12/03 15:09:37 INFO  : cache_binding.json: Copied (new)
+2026/12/03 15:09:37 INFO  : audit_progress.json: Copied (new)
+2026/12/03 15:09:43 INFO  : event_001.npz: Copied (new)
+2026/12/03 15:09:43 INFO  : event_004.npz: Copied (new)
+2026/12/03 15:09:44 INFO  : event_002.npz: Copied (new)
+2026/12/03 15:09:45 INFO  : event_003.npz: Copied (new)
+2026/12/03 15:09:48 INFO  : event_006.npz: Copied (new)
+2026/12/03 15:09:49 INFO  : event_005.npz: Copied (new)
+2026/12/03 15:09:52 INFO  : event_007.npz: Copied (new)
+2026/12/03 15:09:52 INFO  : event_009.npz: Copied (new)
+2026/12/03 15:09:54 INFO  : event_010.npz: Copied (new)
+2026/12/03 15:09:55 INFO  : event_013.npz: Copied (new)
+2026/12/03 15:09:59 INFO  : event_015.npz: Copied (new)
+2026/12/03 15:10:01 INFO  : event_014.npz: Copied (new)
+2026/12/03 15:10:11 INFO  : event_018.npz: Copied (new)
+2026/12/03 15:10:28 INFO  : event_020.npz: Copied (new)
+2026/12/03 15:10:35 INFO  : event_021.npz: Copied (new)
+2026/12/03 15:10:36 INFO  : 
+Transferred:   	  814.098 MiB / 4.383 GiB, 18%, 9.653 MiB/s, ETA 6m20s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           18 / 91, 20%
+Elapsed time:        59.9s
+Transferring:
+ *                                 event_016.npz: 59% / 58.387 MiB, 22.996 MiB/s, 1s
+ *                                 event_017.npz: 61% / 45.554 MiB, 20.996 MiB/s, 0s
+ *                                 event_019.npz:  3% / 58.301 MiB, 0 B/s, -
+ *                                 event_022.npz: transferring
+
+2026/12/03 15:10:36 INFO  : event_017.npz: Copied (new)
+2026/12/03 15:10:37 INFO  : event_016.npz: Copied (new)
+2026/12/03 15:10:41 INFO  : event_022.npz: Copied (new)
+2026/12/03 15:10:42 INFO  : event_023.npz: Copied (new)
+2026/12/03 15:10:42 INFO  : event_019.npz: Copied (new)
+2026/12/03 15:10:43 INFO  : event_024.npz: Copied (new)
+2026/12/03 15:10:49 INFO  : event_026.npz: Copied (new)
+2026/12/03 15:10:49 INFO  : event_025.npz: Copied (new)
+2026/12/03 15:10:51 INFO  : event_027.npz: Copied (new)
+2026/12/03 15:10:51 INFO  : event_028.npz: Copied (new)
+2026/12/03 15:10:56 INFO  : event_029.npz: Copied (new)
+2026/12/03 15:10:58 INFO  : event_030.npz: Copied (new)
+2026/12/03 15:11:31 INFO  : event_033.npz: Copied (new)
+2026/12/03 15:11:36 INFO  : 
+Transferred:   	    1.423 GiB / 4.287 GiB, 33%, 4.294 MiB/s, ETA 11m23s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           31 / 91, 34%
+Elapsed time:      1m59.9s
+Transferring:
+ *                                 event_031.npz: transferring
+ *                                 event_032.npz: transferring
+ *                                 event_034.npz: transferring
+ *                                 event_035.npz: 20% / 53.000 MiB, 0 B/s, -
+
+2026/12/03 15:11:39 INFO  : event_035.npz: Copied (new)
+2026/12/03 15:11:46 INFO  : event_036.npz: Copied (new)
+2026/12/03 15:11:47 INFO  : event_032.npz: Copied (new)
+2026/12/03 15:11:48 INFO  : event_031.npz: Copied (new)
+2026/12/03 15:11:48 INFO  : event_034.npz: Copied (new)
+2026/12/03 15:11:52 INFO  : event_037.npz: Copied (new)
+2026/12/03 15:11:55 INFO  : event_038.npz: Copied (new)
+2026/12/03 15:11:57 INFO  : event_040.npz: Copied (new)
+2026/12/03 15:12:00 INFO  : event_041.npz: Copied (new)
+2026/12/03 15:12:33 INFO  : event_043.npz: Copied (new)
+2026/12/03 15:12:36 INFO  : 
+Transferred:   	    1.925 GiB / 4.235 GiB, 45%, 4.321 MiB/s, ETA 9m7s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           41 / 91, 45%
+Elapsed time:      2m59.9s
+Transferring:
+ *                                 event_039.npz: transferring
+ *                                 event_042.npz: transferring
+ *                                 event_044.npz: transferring
+ *                                 event_045.npz: transferring
+
+2026/12/03 15:12:39 INFO  : event_045.npz: Copied (new)
+2026/12/03 15:12:47 INFO  : event_046.npz: Copied (new)
+2026/12/03 15:12:51 INFO  : event_039.npz: Copied (new)
+2026/12/03 15:12:51 INFO  : event_042.npz: Copied (new)
+2026/12/03 15:12:53 INFO  : event_044.npz: Copied (new)
+2026/12/03 15:12:54 INFO  : event_048.npz: Copied (new)
+2026/12/03 15:12:58 INFO  : event_049.npz: Copied (new)
+2026/12/03 15:12:58 INFO  : event_050.npz: Copied (new)
+2026/12/03 15:13:04 INFO  : event_053.npz: Copied (new)
+2026/12/03 15:13:36 INFO  : 
+Transferred:   	    2.364 GiB / 4.287 GiB, 55%, 1.941 MiB/s, ETA 16m54s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           50 / 91, 55%
+Elapsed time:      3m59.9s
+Transferring:
+ *                                 event_051.npz: transferring
+ *                                 event_054.npz: 15% / 58.294 MiB, 0 B/s, -
+ *                                 event_056.npz: transferring
+ *                                 event_057.npz: transferring
+
+2026/12/03 15:13:40 INFO  : event_054.npz: Copied (new)
+2026/12/03 15:13:55 INFO  : event_056.npz: Copied (new)
+2026/12/03 15:13:56 INFO  : event_051.npz: Copied (new)
+2026/12/03 15:14:00 INFO  : event_057.npz: Copied (new)
+2026/12/03 15:14:30 INFO  : event_061.npz: Copied (new)
+2026/12/03 15:14:36 INFO  : 
+Transferred:   	    2.632 GiB / 4.274 GiB, 62%, 4.017 MiB/s, ETA 6m58s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           55 / 91, 60%
+Elapsed time:      4m59.9s
+Transferring:
+ *                                 event_059.npz: transferring
+ *                                 event_062.npz: transferring
+ *                                 event_063.npz: transferring
+ *                                 event_065.npz: 49% / 58.289 MiB, 12.498 MiB/s, 2s
+
+2026/12/03 15:14:38 INFO  : event_065.npz: Copied (new)
+2026/12/03 15:14:44 INFO  : event_066.npz: Copied (new)
+2026/12/03 15:14:47 INFO  : event_062.npz: Copied (new)
+2026/12/03 15:14:47 INFO  : event_059.npz: Copied (new)
+2026/12/03 15:14:48 INFO  : event_063.npz: Copied (new)
+2026/12/03 15:14:51 INFO  : event_067.npz: Copied (new)
+2026/12/03 15:14:52 INFO  : event_068.npz: Copied (new)
+2026/12/03 15:14:54 INFO  : event_069.npz: Copied (new)
+2026/12/03 15:14:55 INFO  : event_070.npz: Copied (new)
+2026/12/03 15:14:57 INFO  : event_071.npz: Copied (new)
+2026/12/03 15:14:58 INFO  : event_072.npz: Copied (new)
+2026/12/03 15:15:32 INFO  : event_074.npz: Copied (new)
+2026/12/03 15:15:36 INFO  : 
+Transferred:   	    3.254 GiB / 4.238 GiB, 77%, 4.783 MiB/s, ETA 3m30s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           67 / 91, 74%
+Elapsed time:      5m59.9s
+Transferring:
+ *                                 event_073.npz: transferring
+ *                                 event_075.npz: transferring
+ *                                 event_076.npz: transferring
+ *                                 event_077.npz: transferring
+
+2026/12/03 15:15:39 INFO  : event_077.npz: Copied (new)
+2026/12/03 15:15:46 INFO  : event_078.npz: Copied (new)
+2026/12/03 15:15:46 INFO  : event_075.npz: Copied (new)
+2026/12/03 15:15:46 INFO  : event_076.npz: Copied (new)
+2026/12/03 15:15:47 INFO  : event_073.npz: Copied (new)
+2026/12/03 15:15:52 INFO  : event_080.npz: Copied (new)
+2026/12/03 15:15:53 INFO  : event_079.npz: Copied (new)
+2026/12/03 15:15:55 INFO  : event_081.npz: Copied (new)
+2026/12/03 15:15:56 INFO  : event_082.npz: Copied (new)
+2026/12/03 15:16:30 INFO  : event_085.npz: Copied (new)
+2026/12/03 15:16:36 INFO  : 
+Transferred:   	    3.802 GiB / 4.269 GiB, 89%, 5.944 MiB/s, ETA 1m20s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           77 / 91, 85%
+Elapsed time:      6m59.9s
+Transferring:
+ *                                 event_083.npz: transferring
+ *                                 event_084.npz: transferring
+ *                                 event_086.npz: transferring
+ *                                 event_087.npz:100% / 58.302 MiB, 26.998 MiB/s, 0s
+
+2026/12/03 15:16:36 INFO  : event_087.npz: Copied (new)
+2026/12/03 15:16:44 INFO  : event_088.npz: Copied (new)
+2026/12/03 15:16:47 INFO  : event_086.npz: Copied (new)
+2026/12/03 15:16:48 INFO  : event_084.npz: Copied (new)
+2026/12/03 15:16:49 INFO  : event_083.npz: Copied (new)
+2026/12/03 15:16:50 INFO  : event_089.npz: Copied (new)
+2026/12/03 15:16:55 INFO  : event_092.npz: Copied (new)
+2026/12/03 15:16:55 INFO  : event_091.npz: Copied (new)
+2026/12/03 15:16:55 INFO  : event_093.npz: Copied (new)
+2026/12/03 15:16:55 INFO  : event_094.npz: Copied (new)
+2026/12/03 15:17:23 INFO  : source_checksums.json: Copied (new)
+2026/12/03 15:17:36 INFO  : 
+Transferred:   	    4.270 GiB / 4.270 GiB, 100%, 1.772 MiB/s, ETA 0s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           88 / 91, 97%
+Elapsed time:      7m59.9s
+Transferring:
+ *                                 event_095.npz: transferring
+ *                                 event_096.npz: transferring
+ *                                 event_097.npz: transferring
+
+2026/12/03 15:17:45 INFO  : event_096.npz: Copied (new)
+2026/12/03 15:17:45 INFO  : event_095.npz: Copied (new)
+2026/12/03 15:17:46 INFO  : event_097.npz: Copied (new)
+2026/12/03 15:17:46 INFO  : 
+Transferred:   	    4.435 GiB / 4.435 GiB, 100%, 9.436 MiB/s, ETA 0s
+Checks:                 0 / 0, -, Listed 91
+Transferred:           91 / 91, 100%
+Elapsed time:      8m10.3s
+
+2026/12/03 15:17:46 NOTICE: ufb_drive: This remote uses rclone's shared Google Drive client_id, which is being retired and will stop working during 2026. Create your own client_id to avoid interruption: https://rclone.org/drive/#making-your-own-client-id
+2026/12/03 15:17:49 INFO  : paired.json: Copied (new)
+2026/12/03 15:17:49 INFO  : run.log: Copied (new)
+2026/12/03 15:17:49 INFO  : plan.json: Copied (new)
+2026/12/03 15:17:49 INFO  : event_metrics.json: Copied (new)
+2026/12/03 15:17:50 INFO  : run.sh: Copied (new)
+2026/12/03 15:17:50 INFO  : summary.json: Copied (new)
+2026/12/03 15:17:50 INFO  : status.json: Copied (new)
+2026/12/03 15:17:50 INFO  : 
+Transferred:   	  157.312 KiB / 157.312 KiB, 100%, 23.264 KiB/s, ETA 0s
+Checks:                 0 / 0, -, Listed 7
+Transferred:            7 / 7, 100%
+Elapsed time:         2.2s
+
