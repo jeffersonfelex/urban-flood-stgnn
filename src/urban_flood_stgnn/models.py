@@ -153,7 +153,9 @@ class Forecaster(nn.Module):
 
     KINDS = ("stgnn", "gru", "gnn", "cnn", "graph_wavenet", "dcrnn")
 
-    def __init__(self, norm: Normalizer, kind="stgnn", hidden=64, layers=3, ablation="none"):
+    def __init__(
+        self, norm: Normalizer, kind="stgnn", hidden=64, layers=3, ablation="none", extra_static=0
+    ):
         super().__init__()
         if kind not in self.KINDS or hidden < 1 or layers < 1:
             raise ValueError("invalid model kind, hidden dimension, or layer count")
@@ -163,7 +165,7 @@ class Forecaster(nn.Module):
         self.register_buffer("depth_mean", torch.tensor(norm.depth_mean))
         self.register_buffer("depth_std", torch.tensor(norm.depth_std))
         self.type_embedding = nn.Embedding(2, 4)
-        self.encoders = nn.ModuleList([nn.Linear(18, hidden) for _ in range(2)])
+        self.encoders = nn.ModuleList([nn.Linear(18 + extra_static, hidden) for _ in range(2)])
         self.messages = (
             nn.ModuleList(
                 [
