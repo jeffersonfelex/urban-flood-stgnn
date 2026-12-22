@@ -72,3 +72,23 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
   o log de 04/12 mostra o envio ao Drive em 100%, mas a conferência dos hashes no
   destino não foi registrada.
 - `hybrid.py` em `develop` aceita CUDA; `sparse.py` só foi escrito e medido em CPU.
+
+## Atualização de 22/12/2026, na segunda máquina
+
+- Rascunho em [matched_information_protocol.md](matched_information_protocol.md), à espera de
+  aprovação. Nenhum treino ou escore foi executado.
+- Nesta máquina, que guarda `hybrid_cuda_20261205`, não há pasta `coverage_*` nem `sparse_*`.
+  `data/processed` e `data/raw` estão vazios.
+- Achado 8 conferido em `event_metrics.json` da execução em GPU: drenagem do Model_2, 10,62
+  (híbrido) contra 10,98 cm; drenagem do Model_1, 7,30 contra 7,00 cm.
+- Coordenadas 1D e 2D existem nos CSVs estáticos das duas redes, na mesma projeção por rede.
+- Base 1D: B3 em [backlog.md](backlog.md) já registra que usar só o treino dá as mesmas bases.
+- Hashes do backup de 04/12: `AGENTS.md` registra a conferência no destino (1.282/1.282). A
+  frase acima, que diz o contrário, está desatualizada.
+- **Achado novo:** os nós 1D não têm chuva em `ufb_all` (`build_urbanfloodbench.py` só a mapeia
+  nas células 2D) e `causal_fill` a troca pela média do treino. Vale para `sparse.py` e para o
+  estudo híbrido. O XGBoost previu a drenagem sem chuva; o ST-GNN podia recebê-la da
+  superfície. O ganho do achado 8 pode vir disso. Vem da leitura do código; falta confirmar nos
+  NPZ, que não estão nesta máquina.
+- Revisão pelo `research-integrity-reviewer` feita sobre o rascunho; as correções foram
+  incorporadas, e a versão corrigida não passou por segunda revisão.
