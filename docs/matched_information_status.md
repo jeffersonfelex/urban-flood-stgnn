@@ -92,3 +92,6 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
   NPZ, que não estão nesta máquina.
 - Revisão pelo `research-integrity-reviewer` feita sobre o rascunho; as correções foram
   incorporadas, e a versão corrigida não passou por segunda revisão.
+- `src/urban_flood_stgnn/matched.py` traz as partes que não dependem das decisões pendentes:
+  sensores encaixados, chuva única entregue também à drenagem, erro da chuva e religação.
+  Faltam os modelos simples, o ST-GNN residual, a regra de decisão e os comandos.
