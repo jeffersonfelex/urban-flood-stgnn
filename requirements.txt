@@ -16,7 +16,7 @@ attrs==26.1.0
     #   aiohttp
     #   jsonschema
     #   referencing
-certifi==2026.10.19
+certifi==2026.11.20
     # via
     #   pyproj
     #   requests
@@ -37,7 +37,7 @@ contourpy==1.3.3 ; python_full_version < '3.12'
     # via matplotlib
 contourpy==1.4.0 ; python_full_version >= '3.12'
     # via matplotlib
-coverage==7.17.3
+coverage==7.18.0
     # via urban-flood-stgnn
 cycler==0.12.1
     # via matplotlib
@@ -67,9 +67,9 @@ iniconfig==2.3.1
     # via pytest
 ipykernel==7.4.0
     # via urban-flood-stgnn
-ipython==9.18.1
+ipython==9.19.1
     # via ipykernel
-ipython-pygments-lexers==1.1.1
+ipython-pygments-lexers==1.2.0
     # via ipython
 jedi==0.20.1
     # via ipython
@@ -106,7 +106,7 @@ multidict==7.2.1
     # via
     #   aiohttp
     #   yarl
-narwhals==2.28.0
+narwhals==2.30.0
     # via scikit-learn
 nbformat==5.11.1
     # via urban-flood-stgnn

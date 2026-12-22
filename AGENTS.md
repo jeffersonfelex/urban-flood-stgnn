@@ -52,15 +52,17 @@ Datas nos nomes das execuções identificam sua criação, não o estado atual.
   `results/runs/model03_audit_20261202` e `model03_surface_transfer_20261202`
   (98 arquivos, 4,5 GB). Os 87 NPZ conferem com `cache_binding.json` e
   `plan.json`, e o resumo reproduz a tabela Model_03.
-- Backup local em andamento em 03/12/2026: `results/runs` (1.126 arquivos) e sete
-  pastas de job em `.cache`, com manifestos SHA-256 em `results/backup_20261203/`,
-  sendo enviados para `ufb_drive_rw:urban-flood-stgnn_backup_local_20261203`.
-  Não chamar de backup completo antes de o envio terminar e ser conferido contra
-  os manifestos. Em 04/12 o log detalhado mostrou `RATE_LIMIT_EXCEEDED` na cota
-  por minuto do client_id compartilhado do rclone; com a cota livre o envio chega a
-  12 MiB/s. Um client_id próprio enxerga só o que ele mesmo criou (`drive.file`),
-  então o backup recomeça numa pasta nova. `runs_model03.sha256` cobre os 98
-  arquivos Model_03 adicionados depois do manifesto original.
+- Backup local concluído e verificado em 04/12/2026 em
+  `ufb_drive_rw2:urban-flood-stgnn_backup_local_20261204`: 1.224 arquivos de
+  `results/runs` (`runs.sha256` + `runs_model03.sha256`), 58 das sete pastas de job
+  em `.cache` (`jobs.sha256`) e os manifestos. O SHA-256 remoto (`rclone hashsum`)
+  coincidiu com os manifestos de `results/backup_20261203/` em 1.282/1.282 arquivos.
+  Cobre o estado de 03/12; arquivos criados depois (por exemplo
+  `hybrid_protocol_20261204`) não estão nele. A pasta antiga
+  `urban-flood-stgnn_backup_local_20261203` (client_id compartilhado, ~36 %) ficou
+  incompleta e não deve ser usada. `ufb_drive_rw2` usa um client_id próprio
+  (projeto Google Cloud `ufb-rclone`, app em modo de teste): o token expira em
+  7 dias; renovar com `rclone config reconnect ufb_drive_rw2:`.
 - Não há envio verificado desses resultados ao OneDrive. `.cache/` e
   `results/runs/` são ignorados pelo Git e podem não existir em outro checkout.
   Um commit de código não preserva automaticamente os experimentos. Conservar
@@ -256,8 +258,8 @@ após remontar o Drive); não há cópia local.
 
 ### Próximos passos
 
-1. Concluir o envio do backup local para o Drive e conferi-lo contra
-   `results/backup_20261203/*.sha256`. Não anunciar backup completo sem evidência.
+1. Backup local de 03/12 enviado e conferido (04/12). Resultados novos, como os do
+   protocolo híbrido, precisam de manifesto e envio próprios quando terminarem.
 2. Model_03 avaliado (ver seção acima). Uma cópia íntegra de
    `DynamicFiles61-70.zip` só viria da fonte oficial; reavaliar os 10 eventos
    ausentes exigiria protocolo separado, sem mudar a solução. Código já em `main`.
@@ -269,20 +271,16 @@ após remontar o Drive); não há cópia local.
    treino finalizado como forma de testar armazenamento.
 6. Tabelas, figuras e rascunho do manuscrito consolidados em 04/12/2026
    (`scripts/consolidate_external_results.py`, `paper/`). Título revisto e
-   introdução com 5 referências lidas (estado em `docs/literature.md`). Faltam ler
-   Garzón 2024/2026 (ScienceDirect pede CAPTCHA), compilar o LaTeX e escolher a
-   conferência. O plano de
+   introdução com 5 referências lidas (estado em `docs/literature.md`). Garzón 2024/2026
+   lidos pelo usuário e citados (04/12); manuscrito no Overleaf para o IJCNN 2027. O plano de
    trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
    seis meses é uma proposta, não um prazo de edital ou garantia de publicação.
-7. ST-GNN + correção residual XGBoost continua hipótese, sem benefício híbrido
-   demonstrado. Protocolo proposto em `docs/hybrid_protocol.md` (04/12/2026, sem
-   treino iniciado). A emenda 1 (04/12) acrescentou o reuso declarado da validação,
-   as famílias não verificadas (47/16/16), a média das dobras, a exigência de vencer
-   o XGBoost isolado e um teto de 24 h. Aprovado em 04/12; `configs/hybrid/folds.json` gravado e uma
-   época medida (117 s em CPU; projeção de 5,8 h). Treino ainda não iniciado. Ele exige resíduos fora da amostra
-   por famílias dentro do treino e comparadores causais. Domínios já consultados
-   não confirmam ajustes posteriores. GNN + XGBoost já existe na literatura;
-   a combinação sozinha não comprova originalidade nem aceitação em congresso.
+7. Estudo híbrido concluído em 07/12/2026: ST-GNN + correção residual XGBoost **não
+   elegível**. Na validação, RMSE geral de 2,428 cm contra 2,410 cm do XGBoost isolado
+   (2,961 cm da tendência linear). O ganho do XGBoost isolado é um achado sobre o
+   XGBoost, numa validação já usada; não abrir nova busca. A solução congelada continua
+   `linear_trend`. Detalhes e hashes em `docs/hybrid_protocol.md`; artefatos em
+   `results/runs/hybrid_cuda_20261205`, sem backup verificado.
 8. Revisar e integrar alterações de código por PR para `develop` e depois `main`,
    com as verificações exigidas. Não promover artefatos ignorados como se fossem
    parte do pacote ou de uma reprodução disponível num checkout limpo.
@@ -338,9 +336,9 @@ Use the tools relevant to the task instead of invoking every installed plugin:
 
 - **Plugins** (user scope, from `claude-plugins-official`): `claude-code-setup` (automation recommender), `commit-commands` (`/commit`, `/commit-push-pr`, `/clean_gone`), and `context7` (up-to-date library docs, for example PyTorch Geometric; it needs a one-time authentication through `/mcp`).
 - **MCP server**: `kaggle` (`https://www.kaggle.com/mcp`, local scope) for competition data. Accept each competition's rules on kaggle.com first; the account holder does that.
-- **Hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`): `guard_paths.py` blocks Write/Edit on `data/raw/`, `uv.lock` and `.env` (not `.env.example`); `ruff_edit.py` formats and lints Python files in `src/` and `tests/` after each edit. Shell commands are not intercepted, so never write into `data/raw/` from Bash either.
-- **Skills** (user-invoked): `/dataset-audit <path>` audits a raw dataset before an extractor is written; `/run-experiment <config>` runs and compares an experiment with `compare`.
-- **Subagents**: `research-integrity-reviewer` (leakage, splits, frozen thresholds, honest labeling) and `etl-schema-auditor` (units, datum, signs, missing values). Run the first after changes to `data.py`, `experiment.py`, `models.py` or `metrics.py`, and the second after any new extractor.
+- **Hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`): `guard_paths.py` blocks Write/Edit on `data/raw/`, `uv.lock` and `.env` (not `.env.example`) and on files that already exist in `results/runs/`; `ruff_edit.py` formats and lints Python files in `src/` and `tests/` after each edit. Shell commands are not intercepted, so never write into `data/raw/` from Bash either.
+- **Skills** (user-invoked): `/dataset-audit <path>` audits a raw dataset before an extractor is written; `/run-experiment <config>` runs and compares an experiment with `compare`; `/orquestrar <tarefa>` coordinates the subagents below.
+- **Subagents**: `research-integrity-reviewer` (leakage, splits, frozen thresholds, honest labeling) and `etl-schema-auditor` (units, datum, signs, missing values). Run the first after changes to `data.py`, `experiment.py`, `models.py` or `metrics.py`, and the second after any new extractor. `research-innovation-scout` proposes directions for the whole research project; `pipeline-implementer` writes one scoped change in an isolated worktree; `manuscript-evidence-checker` traces the manuscript to its evidence; `project-state-auditor` compares documents with branches and results. Roles, limits and Codex copies: `docs/agents.md`.
 - **Codex plugins requested by the user**: Ponytail, understand-anything,
   claude-code-setup, Plugin Management and watermarks-remover. Apply them when
   relevant and report what was actually used. Consensus was used for literature
