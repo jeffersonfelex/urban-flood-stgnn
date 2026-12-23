@@ -168,3 +168,14 @@ inválido. RMSE em 30 min na célula primária (1% de sensores, `CV` 0,25), dobr
   de drenagem entre os 4, contra 41% a 100% com 5 sensores. As contribuições medidas com o XGBoost
   valem para essa forma de usar sensores, não para sensores em geral. O método não foi mudado.
 - É uma dobra e só escolhe a base. Não é resultado do estudo.
+
+## Tempo medido e decisões congeladas, 23/12/2026
+
+- Uma época na GPU: 204 s (`graph_real`), 207 s (`graph_rewired`) e 36 s (`no_messages`).
+- Projeção do projeto inteiro: 35,9 h, das quais 5,7 h já gastas no piloto. Cabe no teto de 40 h, e a
+  condição 4 está cumprida. O estudo continua com a autorização registrada acima.
+- As 5 épocas extras somariam 5,6 h e **não cabem** no teto. Pela regra do protocolo, se alguma rede
+  não convergir em 15 épocas, todas as leituras levam o aviso. Mudar isso exige emenda antes de abrir
+  os escores das redes.
+- `configs/matched/frozen.json` fixa base, entradas, tempos e hashes. A execução continua em
+  `C:\Users\matur\urban-flood-work\runs\matched_20261223_gpu`, fora do OneDrive.
