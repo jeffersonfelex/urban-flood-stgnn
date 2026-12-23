@@ -154,3 +154,27 @@ integral com os CSVs brutos. Não alterar os arquivos de origem.
 Sem licença verificável, acesso integral ou conectividade 1D–2D utilizável, registrar
 a limitação. Se nenhum candidato sustentar o acoplamento, reduzir a alegação do
 artigo para drenagem 1D; não fabricar conexões e apresentá-las como observações.
+
+## Dados medidos em campo: candidatos, 23/12/2026
+
+Busca pedida pelo usuário para um caso real, de preferência na Itália (IAHR 2027, em Bari). Foram
+lidos só registros, catálogos e metadados; **nenhum dado foi baixado nem treinado**. Usar qualquer um
+exige protocolo próprio antes do primeiro escore.
+
+| Fonte | O que mede | Período e passo | Licença e tamanho | Serve para |
+|---|---|---|---|---|
+| [Blue Heart](https://doi.org/10.5281/zenodo.20699634), Eastbourne, Reino Unido | 398 níveis no esgoto, 58 em cursos d'água, 15 bocas de lobo com limiar de alagamento, 15 pluviômetros; nós e ligações da rede | 09/11/2021 a 30/04/2026; esgoto e chuva a cada 15 min; ao menos 400 medidores por 26 meses | CC BY 4.0; 0,68 GB | repetir o estudo inteiro: esconder sensores, tirar a chuva, religar a rede |
+| [UWO](https://doi.org/10.25678/000C5K), Fehraltorf, Suíça | 124 sensores de chuva, nível, vazão e temperatura; modelo SWMM | 2019 a 2021; 1 a 5 min | CC0; 119 GB em SQLite | segunda rede, com extração por partes |
+| [Bellinge](https://doi.org/10.11583/DTU.c.5029124), Dinamarca | 13 níveis, 1 vazão, 3 pluviômetros, 2 radares; modelos SWMM e MIKE | 2010 a 2021 | CC BY 4.0; chuva só para uso não comercial; sensores 0,4 GB | série longa, poucos pontos |
+| [FloodNet](https://data.cityofnewyork.us/d/aq7i-eu5q), Nova York | lâmina d'água na rua: 3.829 eventos em 325 sensores | 11/2020 a 11/2026; 1 min | licença não informada nos metadados | superfície; só publica os eventos acima de 10 mm, sem rede nem chuva |
+| [ARPA Lombardia](https://www.dati.lombardia.it/d/3e8b-w7ay), Milão, **Itália** | nível de rios urbanos; 7 sensores nas províncias de Milão e Monza, entre eles o de Milano Niguarda (3118) | 3118: 10/2013 a 12/2024, sem falhas marcadas; 10 min | CC0; por API | caso italiano de previsão no tempo; poucos pontos para testar o grafo |
+| [Passagens inferiores alagadas](https://doi.org/10.5281/zenodo.14330681), **Itália** | 1.439 ocorrências, sem série de nível | 1942 a 2023 | CC BY 4.0 | contexto e introdução, não treino |
+| [Protezione Civile Puglia](https://protezionecivile.regione.puglia.it/richiesta-dati-meteo-idrometrici), **Bari** | chuva e níveis da rede regional | sob pedido | grátis para universidades e centros de pesquisa; pago para particulares | caso local, se houver vínculo institucional |
+
+- **Não foi encontrada** rede de esgoto italiana com níveis medidos e abertos. Os estudos de Bolonha
+  (Fossolo), Palermo e Catânia usam medições próprias, sem depósito público localizado.
+- Blue Heart: o artigo dos dados ainda está em revisão ([essd-2026-569](https://doi.org/10.5194/essd-2026-569)).
+  Os pluviômetros começam entre 02 e 07/2024, e as bocas de lobo, em 30/06/2025. Mediana de 6,9% de
+  falhas por medidor. Níveis de esgoto em mm, sem referência vertical conferida.
+- Diferenças em relação ao UrbanFloodBench: contínuo em vez de eventos, 15 min em vez de 5, um só
+  lugar, nível em vez de profundidade na superfície. Eventos e famílias teriam de ser definidos.
