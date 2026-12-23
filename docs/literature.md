@@ -12,6 +12,7 @@ Só o que está marcado como lido pode sustentar afirmações em `paper/main.tex
 | `bentivoglio2023` | 10.5194/hess-27-4227-2023 | resumo, introdução e métodos (~1/3 literal; resto por resumo automático) | rollout a partir do estado inicial; ruptura de dique 2D, DEMs sintéticos; generaliza a topografias não vistas; MAE 0,04 m |
 | `kazadi2024` | 10.1017/eds.2024.19 | resumo, introdução e legendas | LISFLOOD-FP, Harvey/Houston, 30 m, passo 1 h; prevê com estados passados e atributos estáticos; uso de chuva futura não confirmado |
 | `garzon2024`, `garzon2026` | 10.1016/j.watres.2024.122396; 10.1016/j.watres.2025.125079 | texto completo lido pelo usuário em 04/12/2026; resumos conferidos no OpenAlex | metamodelo GNN autorregressivo do SWMM (cargas nodais) com transferência a partes não vistas da rede; transferência entre duas redes holandesas exige normalização e ajuste fino |
+| sem chave ainda (Chu et al., 2026) | 10.1016/j.wroa.2026.100636 (aberto, PMC13895009) | trechos do corpo do texto por extração automática, por Claude, em 23/12/2026: dados, comparação de grafos, limitações; suplemento não lido | KIGWN: SWMM, 392 nós, Pequim; entradas são chuva (30 min) e atributos fixos, sem sensores; um passo à frente; grafo da rede (R² 0,944) supera proximidade (0,885) e grafo aprendido (0,912), os três juntos 0,975; nenhum controle com a rede religada nos trechos lidos |
 
 Levantamento inicial feito em 23/10/2026 por busca semântica (Consensus), com DOIs
 conferidos no Crossref. A classificação abaixo vem apenas dos resumos: ler o texto
