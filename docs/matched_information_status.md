@@ -179,3 +179,58 @@ inválido. RMSE em 30 min na célula primária (1% de sensores, `CV` 0,25), dobr
   os escores das redes.
 - `configs/matched/frozen.json` fixa base, entradas, tempos e hashes. A execução continua em
   `C:\Users\matur\urban-flood-work\runs\matched_20261223_gpu`, fora do OneDrive.
+
+## Resultado principal, 23/12/2026
+
+Terminou às 11:43 em `contrasts.json`: 99 ajustes nas dobras 1–3, uma tentativa, nenhum valor
+inválido, 63 eventos e 36 famílias em (a), 30 e 30 em (b). Célula primária: 1% de sensores, `CV`
+0,25, 30 min. Aumento relativo do RMSE do XGBoost completo quando uma fonte é retirada, com
+intervalo de 99,6%:
+
+| Fonte retirada | (a) todos os nós | (b) drenagem do Model_2 |
+|---|---|---|
+| Sensores | +96,4% [78,5; 116,3], acrescenta | +137,7% [104,4; 178,0], acrescenta |
+| Chuva | +10,8% [2,5; 19,4], acrescenta | −7,7% [−17,4; 1,8], sem conclusão |
+| Rede (atributos) | +0,6% [−0,2; 1,5], sem conclusão | +1,2% [−0,2; 2,5], sem conclusão |
+
+Pela regra, os **sensores são a fonte que mais acrescenta** nos dois desfechos.
+
+RMSE médio em cm:
+
+| Método | (a) | (b) |
+|---|---:|---:|
+| `global_ridge` | 2,99 | 13,22 |
+| `global_ridge_norain` | 3,13 | 13,82 |
+| `global_pod` | 3,14 | 14,47 |
+| `xgb_graph` (completo) | 4,14 | 16,67 |
+| `xgb_near` | 4,16 | 16,87 |
+| `xgb_near_norain_net` | 4,59 | 15,39 |
+| `xgb_near_norain` | 4,61 | 15,49 |
+| `rain_only_net` | 8,13 | 39,62 |
+| `rain_only` | 8,20 | 39,69 |
+| `idw` | 10,82 | 52,72 |
+| `climatology` | 13,72 | 62,70 |
+
+**Conferência.** As seis contribuições foram refeitas a partir dos arquivos de escore, com outro
+código e outro sorteio de reamostras: estimativas iguais e limites com diferença de até 0,5 ponto.
+Todos os métodos têm os mesmos eventos, e nenhuma família cruza dobras.
+
+**Limites que precisam ir para o artigo:**
+
+- **A contribuição da chuva em (a) vem de uma semente.** Por semente (7, 19 e 43): −3,4%, +33,0% e
+  −1,1%. Quase tudo está na superfície do Model_1 com a semente 19, em que o erro sem chuva sobe de
+  3,94 para 6,87 cm; nas outras duas a mudança ali é de 2% a 3%. O `global_ridge` repete o padrão
+  (+0,6%, +11,5% e +0,9%). O intervalo só cobre a variação entre famílias, como o protocolo já
+  declara, e não a do sorteio de sensores. A leitura "acrescenta" segue a regra, mas não sustenta uma
+  afirmação geral. Que a chuva compense um sorteio ruim de sensores é hipótese, com um só caso.
+- Os sensores acrescentam nas três dobras (87% a 102% em (a)), nas três sementes (65% a 129%) e em
+  todos os 63 eventos.
+- O XGBoost não é o melhor método: erra 39% mais que o `global_ridge` em (a) e 26% mais em (b). As
+  contribuições valem para ele, que só usa os 4 sensores mais próximos.
+- "Rede" aqui são atributos dados ao XGBoost. O resultado não responde se as mensagens do ST-GNN
+  ajudam.
+- Os recortes por semente, dobra e rede são descritivos, feitos depois de ver o resultado.
+
+Barra da segunda pergunta: a condição 1 exige que `graph_real` erre ao menos 5% menos que o melhor
+método sem grafo, hoje o `global_ridge`: até 2,84 cm em (a) e 12,56 cm em (b), com intervalo acima
+de zero. O treino das 27 redes começou às 11:43.
