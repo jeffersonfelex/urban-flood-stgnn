@@ -125,3 +125,20 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
 
 - O piloto em CPU (`results/runs/matched_20261222`) foi parado a pedido do usuário, sem leitura de
   escore. O novo roda em `results/runs/matched_20261223_gpu`, do zero (Emenda 2 do protocolo).
+
+## Autorização para seguir sem parada, 23/12/2026
+
+O usuário autorizou, antes de existir a tabela do piloto: se o resultado for como esperado, passar
+tudo para a GPU e continuar o treino. Isso substitui as paradas depois do piloto e antes do treino.
+"Como esperado" foi definido aqui, com o piloto em andamento e sem leitura de nenhum escore. As
+quatro condições precisam valer:
+
+1. o piloto termina com os 183 ajustes e nenhum RMSE ausente ou infinito no mapa;
+2. na célula primária, nos desfechos (a) e (b), o melhor método sem grafo erra menos que a
+   `climatology`: há sinal para prever;
+3. nos dois desfechos, o melhor erro cai de `k` = 1% para 10%: a informação espacial ainda reduz
+   erro, e sobra espaço para o grafo;
+4. a projeção do projeto inteiro, com as redes medidas na GPU, fica em até 40 h.
+
+Se uma falhar, nada depois do piloto roda e a decisão volta ao usuário. Cumprir as condições não é
+evidência de que o grafo ajuda. Base, célula, margem e regras continuam as do protocolo.
