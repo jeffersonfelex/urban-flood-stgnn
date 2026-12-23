@@ -642,6 +642,17 @@ def test_scoring_requires_committed_code(monkeypatch):
         run.committed()
 
 
+def test_xgboost_never_changes_device_silently(monkeypatch):
+    x = np.random.default_rng(0).random((50, 3))
+    params = dict(n_estimators=2, max_depth=2)
+    stuck = xgb(params, 7, 1)
+    monkeypatch.setattr(simple, "xgb", lambda *a: stuck)
+    assert simple.boosted(params, 7, simple.Settings(threads=1), x, x[:, 0]) is stuck
+    monkeypatch.setattr(stuck, "set_params", lambda **k: stuck)
+    with pytest.raises(RuntimeError, match="not on cuda"):
+        simple.boosted(params, 7, simple.Settings(threads=1, device="cuda"), x, x[:, 0])
+
+
 def test_scoring_waits_for_the_approval_of_amendments(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "ROOT", tmp_path)
     monkeypatch.setattr(run, "PROTOCOL", "protocol.md")

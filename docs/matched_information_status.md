@@ -120,3 +120,8 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
   o próprio evento). Corrigido antes de qualquer treino, com teste.
 - O XGBoost é o custo dominante. A projeção pode passar do teto de 40 h; se passar, `freeze` recusa
   e a decisão volta ao usuário.
+
+## Piloto migrado para a GPU, 23/12/2026
+
+- O piloto em CPU (`results/runs/matched_20261222`) foi parado a pedido do usuário, sem leitura de
+  escore. O novo roda em `results/runs/matched_20261223_gpu`, do zero (Emenda 2 do protocolo).

@@ -407,6 +407,26 @@ profundidade (`surface_3706`, `surface_3708` e `surface_3710`), só na semente 7
 semente. Nada mais é sorteado de novo. A célula primária (1%), o nível de 5 e os nós avaliados não
 mudam, e os conjuntos continuam encaixados.
 
+## Emenda 2 (troca para a GPU pedida pelo usuário em 23/12/2026)
+
+**Motivo.** Tempo. Nesta máquina, com dados sintéticos do tamanho real (585 mil linhas, 43
+colunas), uma árvore leva 0,142 s na CPU e 0,034 s na GTX 1050 com profundidade 4, e 0,178 s contra
+0,083 s com profundidade 6. O erro nesses dados foi equivalente (0,1202 contra 0,1185 e 0,1047
+contra 0,1048).
+
+**Mudança.** Todos os ajustes do XGBoost, em todas as etapas, rodam em CUDA com a versão 3.2.0. A
+3.4.1 do ambiente travado não funciona nessa placa (*compute capability* 6.1). O ambiente é
+separado e tem as mesmas versões do `uv.lock` nas demais bibliotecas. O programa recusa XGBoost
+treinado em outro dispositivo e grava dispositivo e versão no plano de cada pasta.
+
+**O que não muda.** Dados, dobras, sementes, grade, atributos, linhas, métricas e regras. Os outros
+métodos simples continuam em CPU. O dispositivo das redes será escolhido na medição de tempo, antes
+do primeiro treino, e valerá para todas.
+
+**Piloto interrompido.** O piloto em CPU foi parado depois de 31 ajustes (climatologia, IDW, ridge,
+POD e `rain_only`, só na semente 7). Nenhum escore dele foi lido. O piloto recomeça do zero em
+outra pasta e nada do primeiro é reaproveitado.
+
 ## Notas de implementação
 
 Escritas em 22/12/2026, com o código e antes de qualquer escore. Fixam pontos que o texto

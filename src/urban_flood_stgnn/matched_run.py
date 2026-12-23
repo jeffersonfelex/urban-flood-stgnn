@@ -17,6 +17,7 @@ import subprocess
 import time
 from collections import defaultdict
 from dataclasses import asdict
+from importlib.metadata import version
 from pathlib import Path
 from statistics import fmean
 
@@ -218,6 +219,7 @@ def guard(folder: Path, run: Path, code, settings, **extra) -> None:
         inputs_sha256=digest(run / "inputs" / "inputs.json"),
         code_sha256=code_hashes(code),
         settings=json.loads(json.dumps(asdict(settings))),
+        xgboost=version("xgboost"),
         **extra,
     )
     path = folder / "plan.json"
@@ -761,10 +763,11 @@ def main(argv=None) -> None:
     parser.add_argument("--folds", type=Path, default=Path("configs/hybrid/folds.json"))
     parser.add_argument("--catalog", type=Path, default=Path("configs/storage/ufb_all.json"))
     parser.add_argument("--threads", type=int, default=6)
+    parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda", help="XGBoost only")
     args = parser.parse_args(argv)
     if digest(args.folds) != FOLDS_SHA256:
         raise ValueError("folds file differs from the approved folds.json")
-    run, settings = args.output, Settings(threads=args.threads)
+    run, settings = args.output, Settings(threads=args.threads, device=args.device)
     if args.stage == "freeze":
         print(json.dumps(freeze(run), indent=2))
         return

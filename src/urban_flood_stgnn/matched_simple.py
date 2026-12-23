@@ -89,6 +89,7 @@ class Settings:
     stride: int = 24
     node_fraction: float = 0.1  # share of the hidden surface nodes used per window
     threads: int = 6
+    device: str = "cpu"  # of the XGBoost fits; the study itself runs on "cuda" (amendment 2)
     depths: tuple = (4, 6)
     rates: tuple = (0.05, 0.1)
     trees: tuple = (300, 600)
@@ -475,6 +476,16 @@ def fit_level(method: str, level: str) -> str:
     return PRIMARY[0] if level == "0" and method in VERSIONS else level
 
 
+def boosted(params, seed, settings, x, y):
+    """Fitted XGBoost; without a usable GPU the library would silently train on the CPU."""
+    model = xgb(params, seed, settings.threads).set_params(device=settings.device).fit(x, y)
+    config = json.loads(model.get_booster().save_config())
+    used = config["learner"]["generic_param"]["device"]
+    if used.split(":")[0] != settings.device:
+        raise RuntimeError(f"XGBoost trained on {used}, not on {settings.device}")
+    return model
+
+
 class Trees:
     """One XGBoost for drainage and one for surface nodes, on horizon-scaled anomalies."""
 
@@ -484,8 +495,7 @@ class Trees:
         for group in TYPES:
             x, y, h = training_rows(study, folds, folds, level, cv, seed, group, self.blocks)
             scale = horizon_scale(y, h)
-            model = xgb(params[group], seed, study.settings.threads)
-            model.fit(x, y / scale[h])
+            model = boosted(params[group], seed, study.settings, x, y / scale[h])
             self.models[group] = (model, scale)
 
     def predict(self, view):
@@ -521,8 +531,7 @@ def tree_errors(study, method, folds, held, seed) -> dict:
         for params in study.grid(method):
             if params["n_estimators"] != max(s.trees):
                 continue
-            model = xgb(params, seed, s.threads)
-            model.fit(x, y / scale[h])
+            model = boosted(params, seed, s, x, y / scale[h])
             for f, (tx, ty) in tests.items():
                 for n in s.trees:
                     error = model.predict(tx, iteration_range=(0, n)) * scale[primary] - ty
