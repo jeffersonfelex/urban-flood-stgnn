@@ -104,3 +104,19 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
 - **Alvo trocado para o IAHR 2027** por escolha do usuário em 22/12. Vale sobre as menções ao
   IJCNN no prompt original e no `AGENTS.md`. As regras do IJCNN (4 a 6 páginas, `\blindtrue`)
   deixam de valer. Protocolo aprovado pelo usuário em 22/12.
+
+## Código pronto, 22/12/2026
+
+- Etapa 2 concluída: `matched_simple.py` (métodos sem rede neural), `matched_graph.py` (ST-GNN
+  residual), `matched_run.py` (etapas e regras de decisão) e testes em `test_matched_study.py`.
+  Comandos em [matched_information_run.md](matched_information_run.md). **Nenhum escore calculado.**
+- `ufb_all` está nesta máquina em `C:\Users\matur\urban-flood-work\datasets` e conferiu com o
+  catálogo (140/140). O trecho acima que diz que os dados faltam olhava só `data/processed`.
+- Conferido nos 84 eventos de treino, sem escore: 624 janelas nas dobras 1–3; chuva ausente em
+  todos os nós de drenagem (confirma o achado novo); chuva uniforme nas células com profundidade;
+  religação do Model_2 move de 97,5% a 100% das ligações de cada tipo.
+- Três sensores caíram em células sem profundidade: Emenda 1 do protocolo, à espera de aprovação.
+- A revisão do código achou um vazamento nas entradas de treino das redes (climatologia que incluía
+  o próprio evento). Corrigido antes de qualquer treino, com teste.
+- O XGBoost é o custo dominante. A projeção pode passar do teto de 40 h; se passar, `freeze` recusa
+  e a decisão volta ao usuário.

@@ -1,8 +1,8 @@
 """Matched-information inputs and controls (docs/matched_information_protocol.md).
 
-Only the parts that do not depend on pending protocol decisions: nested sensor sets, the
-rainfall series every method shares, its perturbation, and the rewired-graph control.
-Nothing here trains or scores.
+Nested sensor sets, the rainfall series every method shares, its perturbation and the
+rewired-graph control. `matched_simple` fits the simple methods, `matched_graph` the
+residual ST-GNN and `matched_run` runs the stages. Nothing here trains or scores.
 """
 
 from __future__ import annotations
@@ -43,13 +43,14 @@ def sensor_levels(node_type: np.ndarray, seed: int) -> dict[str, np.ndarray]:
 
 
 def event_rain(event: Event) -> np.ndarray:
-    """The event's single rainfall series [T], m/s, read from surface cells with data.
+    """The event's single rainfall series [T], m/s, read from the valid surface cells.
 
     Drainage nodes carry no rainfall in the converted data, and `causal_fill` would replace
-    it with the training mean. Refuses missing or spatially variable rainfall.
+    it with the training mean. The zero-area cells of Model_1, which have no depth, carry
+    zero rainfall and are left out. Refuses missing or spatially variable rainfall.
     """
-    cells = event.rain[:, event.graph.node_type == 1]
-    cells = cells[:, np.isfinite(cells).any(axis=0)]
+    valid = (event.graph.node_type == 1) & np.isfinite(event.depth).any(axis=0)
+    cells = event.rain[:, valid]
     if not cells.shape[1] or not np.isfinite(cells).all():
         raise ValueError(f"event {event.event_id}: incomplete surface rainfall")
     series = cells[:, 0].astype(float)
@@ -74,17 +75,6 @@ def perturb_rain(series: np.ndarray, event_key: str, realization: int, cv: float
         return np.exp(np.sqrt(variance) * normal - variance / 2)
 
     return series * factor(z[0], cv) * factor(z[1:], cv * STEP_NOISE_RATIO)
-
-
-def with_input_rain(event: Event, series: np.ndarray) -> Event:
-    """Copy of the event whose every node, drainage included, observes `series`.
-
-    Depth targets are the original simulated ones and are not touched.
-    """
-    if series.shape != (len(event.minutes),):
-        raise ValueError("rainfall series must have one value per timestamp")
-    rain = np.repeat(series[:, None], event.rain.shape[1], axis=1).astype(event.rain.dtype)
-    return replace(event, rain=rain)
 
 
 def rain_features(series: np.ndarray, minutes: np.ndarray, issue: int) -> np.ndarray:

@@ -397,6 +397,47 @@ O que restaria como contribuição, se as leituras confirmarem: avaliação com 
 pareada em drenagem e superfície acopladas, controle de topologia por religação e o mapa de
 sensores × erro da chuva. Grafo com poucos sensores **não é novo**.
 
+## Emenda 1 (proposta em 22/12/2026, à espera de aprovação)
+
+**Motivo.** A conferência pedida em "Mapa de condições" achou 3 sensores em células do Model_1 sem
+profundidade (`surface_3706`, `surface_3708` e `surface_3710`), só na semente 7 e só no nível de
+10%. Feita nos 84 eventos de treino, antes de qualquer escore.
+
+**Mudança.** Esses três sensores são descartados: o Model_1 fica com 371 em vez de 374 nessa
+semente. Nada mais é sorteado de novo. A célula primária (1%), o nível de 5 e os nós avaliados não
+mudam, e os conjuntos continuam encaixados.
+
+## Notas de implementação
+
+Escritas em 22/12/2026, com o código e antes de qualquer escore. Fixam pontos que o texto
+aprovado deixava abertos; não mudam pergunta, célula, margem nem regra.
+
+1. **Linhas do XGBoost.** Os 10% de nós de superfície de cada janela são divididos entre as três
+   realizações da chuva. Na drenagem, todos os nós ocultos entram com as três.
+2. **Versões só com chuva.** Não dependem de `k`: há um ajuste por `CV`, com os nós ocultos da
+   célula de 1%. Por isso, na célula primária, todas as versões treinam com os mesmos nós.
+3. **Escolha de hiperparâmetros.** Menor RMSE em 30 min nos nós ocultos da célula primária, média
+   simples das dobras internas. Separada para drenagem e superfície no XGBoost, e por rede nos
+   métodos globais. Usa as três realizações da chuva, sem corte em 0 m; no XGBoost, com os mesmos
+   10% de nós de superfície por janela.
+4. **Correção da rede.** A saída é multiplicada pelo RMSE da base no treino, por rede, tipo de nó e
+   horizonte, na célula primária. Só define a unidade da saída; é igual nas três variantes.
+5. **Lotes.** Cada lote tem janelas de uma só rede. Janelas, células e realizações sorteadas são
+   as mesmas nas três variantes.
+6. **Teto de 40 h.** A projeção soma todas as etapas: piloto, contrastes, resto do mapa, base,
+   15 épocas e avaliação. As 5 épocas extras só são autorizadas se couberem depois disso.
+7. **Travas.** Etapas que calculam escores exigem código, configuração e protocolo commitados. As
+   que vêm depois do piloto exigem também `configs/matched/frozen.json`, com base, religação,
+   tempos e hashes, inclusive o do código das regras de decisão.
+8. **Entrada da base na rede.** A previsão da base entra como anomalia em relação à climatologia
+   das mesmas dobras em que a base foi ajustada. Com a climatologia das três dobras, a entrada de
+   treino carregaria a média do próprio evento.
+9. **Otimizador.** Sem *weight decay* e com norma do gradiente limitada a 5, como nos treinos
+   anteriores do projeto.
+10. **Série de chuva.** "Células 2D válidas" são as que têm profundidade. As 12 células de área
+    zero do Model_1 trazem chuva zero e ficam fora da leitura; nas demais a chuva é uniforme nos 84
+    eventos de treino. Os nós de drenagem não têm chuva em nenhum deles.
+
 ## Decisões incluídas nesta versão
 
 Aprovadas pelo usuário em 22/12/2026:

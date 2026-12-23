@@ -76,14 +76,10 @@ def test_sensor_levels_are_nested_and_match_the_recorded_sets():
         matched.sensor_levels(np.array([0] * 3 + [1] * 10), 7)
 
 
-def test_shared_rain_reaches_drainage_and_leaves_targets_alone():
+def test_event_rain_is_one_complete_uniform_series():
     event, series = make_event()
+    event.depth[:, 60], event.rain[:, 60] = np.nan, 0  # zero-area cell: no depth, no rainfall
     np.testing.assert_allclose(matched.event_rain(event), series)
-    noisy = matched.perturb_rain(series, "grid/e", 0, 0.5)
-    seen = matched.with_input_rain(event, noisy)
-    np.testing.assert_allclose(seen.rain, np.tile(noisy[:, None], seen.rain.shape[1]))
-    assert seen.depth is event.depth
-    assert np.isnan(event.rain[:, 0]).all()  # the source event is not modified
     event.rain[3, 50] *= 2
     with pytest.raises(ValueError, match="uniform"):
         matched.event_rain(event)
