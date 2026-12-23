@@ -103,4 +103,4 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
   atribuir à topologia o ganho no Model_2.
 - **Alvo trocado para o IAHR 2027** por escolha do usuário em 22/12. Vale sobre as menções ao
   IJCNN no prompt original e no `AGENTS.md`. As regras do IJCNN (4 a 6 páginas, `\blindtrue`)
-  deixam de valer. Aprovação do protocolo ainda pendente.
+  deixam de valer. Protocolo aprovado pelo usuário em 22/12.

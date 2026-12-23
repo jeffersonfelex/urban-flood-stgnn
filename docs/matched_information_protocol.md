@@ -1,10 +1,10 @@
-# Protocolo proposto: informação pareada em pontos sem sensor
+# Protocolo: informação pareada em pontos sem sensor
 
-Rascunho de 22/12/2026. **Aguarda aprovação do usuário.** Revisado no mesmo dia após
-parecer externo (Claude Science). Nenhum escore foi calculado e não
+**Aprovado pelo usuário em 22/12/2026**, no texto do commit `564f4c8`. Revisado antes por
+parecer externo (Claude Science) e pelo `research-integrity-reviewer`. Nenhum escore foi calculado e não
 houve treino além da cronometragem de uma época por modelo, com pesos descartados. Substitui
 o desenho de [sparse_sensing_protocol.md](sparse_sensing_protocol.md), que fica como
-registro e não deve ser executado. Depois de aprovado e commitado, qualquer mudança vira
+registro e não deve ser executado. A partir daqui, qualquer mudança vira
 emenda com data e motivo, escrita antes de ver novos erros. Não altera a solução congelada
 (`linear_trend`) nem os resultados já registrados.
 
@@ -399,7 +399,7 @@ sensores × erro da chuva. Grafo com poucos sensores **não é novo**.
 
 ## Decisões incluídas nesta versão
 
-Valem só depois da aprovação do usuário:
+Aprovadas pelo usuário em 22/12/2026:
 
 1. Previsão direta, no lugar do rollout com *teacher forcing* do pedido original.
 2. Intervalo acima de zero também contra o melhor método sem grafo, além dos 5%.
