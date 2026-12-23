@@ -17,7 +17,7 @@ from urban_flood_stgnn.data import RELATIONS, Event, Graph
 from urban_flood_stgnn.sparse import sensor_mask
 
 RAIN_WINDOWS_MINUTES = (15, 30, 60, 180)
-STEP_NOISE_RATIO = 0.5  # per-step noise CV over per-event bias CV (pending decision 4)
+STEP_NOISE_RATIO = 0.5  # per-step noise CV over per-event bias CV
 
 
 def sensor_levels(node_type: np.ndarray, seed: int) -> dict[str, np.ndarray]:

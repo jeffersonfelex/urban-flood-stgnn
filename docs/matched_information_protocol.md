@@ -1,6 +1,7 @@
 # Protocolo proposto: informação pareada em pontos sem sensor
 
-Rascunho de 22/12/2026. **Aguarda aprovação do usuário.** Nenhum escore foi calculado e não
+Rascunho de 22/12/2026. **Aguarda aprovação do usuário.** Revisado no mesmo dia após
+parecer externo (Claude Science). Nenhum escore foi calculado e não
 houve treino além da cronometragem de uma época por modelo, com pesos descartados. Substitui
 o desenho de [sparse_sensing_protocol.md](sparse_sensing_protocol.md), que fica como
 registro e não deve ser executado. Depois de aprovado e commitado, qualquer mudança vira
@@ -38,8 +39,8 @@ chuva.
 - No treino, a profundidade de todos os nós é conhecida, porque vem do simulador. Um sistema
   treinado só com medições reais não teria isso.
 - **Base 1D:** a profundidade de drenagem usa o menor nível simulado em todos os eventos
-  rotulados. Recalcular só com os 84 de treino deu as mesmas bases nos 215 nós
-  ([B3](backlog.md)). A base ainda inclui eventos da dobra avaliada; declarar.
+  rotulados. Recalcular só com os 84 de treino deu as mesmas bases nos 215 nós (item B3 de
+  [backlog.md](backlog.md), pendências conhecidas da conversão). A base ainda inclui eventos da dobra avaliada; declarar.
 
 ## Mapa de condições
 
@@ -66,6 +67,10 @@ sorteio, o modelo e a perturbação da chuva.
   o ruído `e_t`, por passo de 5 min, independente.
 - Os dois são lognormais de média 1. O de `b` tem o `CV` da célula e o de `e_t` tem
   `CV/2`. Com `CV` 0 a chuva é a original. Passo seco continua seco.
+- O nome da célula é só o `CV` do viés. Por passo, o total é 28% na célula 0,25 e 57% na 0,5.
+  Na média de 60 min o ruído independente cai para 3,6% e 7,2%, então o viés domina.
+- `CV/2` é um cenário, não uma calibração. Erros de atraso e chuva não detectada **não** são
+  simulados. Declarar.
 - Cada evento tem três realizações gravadas, com hash, iguais para todos os métodos. Os
   modelos simples treinam com as três. A rede sorteia uma por janela e época (624 janelas).
   A avaliação usa uma por semente. Os sorteios normais são os mesmos nas células com `CV`
@@ -82,8 +87,9 @@ sorteio, o modelo e a perturbação da chuva.
 | Histórico de 60 min nos `k` sensores | não | sim |
 | Estado inicial ou histórico dos nós ocultos | **não** | **não** |
 
-- O acesso é igual, mas a representação difere: as redes leem as séries de 12 passos e os
-  modelos simples leem resumos (última anomalia, inclinação e médias). Declarar.
+- As redes recebem os resumos de chuva, os de sensores do `xgb_near` e as séries de 12 passos.
+  Os demais sensores chegam pela base, se ela for global, ou pelas mensagens. Vencer
+  `no_messages` pode refletir acesso a mais sensores. Declarar.
 - O tempo desde o início é contado do começo da simulação. Em operação seria preciso definir
   o início da chuva. Declarar.
 - Climatologia: profundidade média do nó nos eventos de treino da dobra. Nas dobras
@@ -116,15 +122,22 @@ sorteio, o modelo e a perturbação da chuva.
 distância pela rede aos mesmos sensores). **Não é um modelo sem grafo**: fica fora da
 escolha da base e do comparador da regra, e serve para interpretar o resultado.
 
-- Os modelos simples são ajustados para cada célula do mapa, o que os favorece. Os globais
-  são ajustados por rede. O XGBoost tem um modelo para drenagem (todos os nós ocultos) e
-  um para superfície (10% dos nós ocultos por janela).
-- Os hiperparâmetros são escolhidos nas dobras internas, dentro de cada dobra externa, na
-  célula primária, e reutilizados no resto do mapa. XGBoost: a grade de 8 do estudo
-  anterior. Ridge: penalidade em {0,1; 1; 10; 100; 1000}, com entradas padronizadas. RBF: a
-  mesma penalidade, com largura igual à mediana das distâncias. POD: 90%, 95% ou 99% da
-  variância.
-- **O ST-GNN não tem busca.** Declarar no artigo.
+**Contribuição de cada fonte** (secundária, sem regra de aprovação). O mesmo XGBoost, com a
+mesma grade e escolha separada para cada versão, recebe: só chuva (`rain_only`); só sensores (`xgb_near_norain`); chuva
+e sensores (`xgb_near`). Cada um tem uma versão com atributos de rede; com os dois, ela é o
+`xgb_graph`. Sem sensores, essa versão não recebe a distância pela rede até eles.
+
+- "Sem chuva" retira todos os resumos de chuva e o tempo desde o início. Roda em `k` = 5, 1% e
+  10% e não depende do `CV`. O `global_ridge` também tem essa versão.
+- A contribuição de uma fonte depende da ordem. Relatar as duas: chuva antes e depois dos
+  sensores, e o contrário. O ponto de partida, sem as duas fontes, é a `climatology`,
+  que não é um XGBoost: o primeiro contraste mistura fonte e tipo de modelo. Declarar.
+- As versões sem chuva têm menos informação, então não são candidatas a base nem a comparador.
+- Análise: célula primária, 30 min, desfechos (a) e (b), redução relativa do RMSE com o mesmo
+  bootstrap por família de 97,5%, lida só como descrição.
+- Esses contrastes respondem "chuva, sensores ou rede?". Se o artigo for para SimHydro ou
+  IAHR, eles viram o resultado principal. A troca é registrada por emenda antes do **piloto**,
+  que já produz escores. A regra do grafo não muda.
 
 **ST-GNN residual** e controles, com a mesma base, orçamento e sementes. As três variantes
 recebem, em cada nó, a previsão da base e as entradas de sensores do `xgb_near`. Assim
@@ -148,15 +161,32 @@ recebem, em cada nó, a previsão da base e as entradas de sensores do `xgb_near
   um sensor avança até 3 saltos por passo do histórico. No desenho anterior eram 3 saltos em
   todo o histórico (o rollout acrescentava outros, só pela profundidade prevista), e com 1%
   só 23–28% dos nós ocultos alcançavam um sensor.
+- **Previsão direta:** a rede lê os 12 passos do histórico e emite de uma vez as correções de
+  15, 30 e 60 min. Não há rollout nem *teacher forcing*. A base é ajustada para os mesmos três
+  horizontes, com o horizonte como atributo no XGBoost e como saída nos modelos globais. No
+  XGBoost, o alvo de cada horizonte é dividido pelo seu desvio-padrão no treino, para que 60 min
+  não domine o ajuste.
 - 3 camadas, dimensão 16, lote 2, AdamW com taxa 0,001 e 15 épocas, sem parada antecipada.
-  A perda é a média, com pesos iguais, do erro quadrático médio de drenagem e do de superfície
-  nos nós ocultos da célula sorteada. Sem isso a drenagem quase não pesaria.
-- Rollout de 12 passos. A base é ajustada para os 12, com o passo como atributo no XGBoost e
-  como saída nos modelos globais (ver decisão pendente 1).
-- *Teacher forcing* só nos nós com sensor: 1, 0,67 e 0,33 nas três primeiras épocas, 0 nas
-  doze seguintes, sem reinício.
+- **Perda:** só nos nós ocultos. O erro quadrático de cada grupo (rede × tipo de nó) é dividido
+  pelo erro quadrático médio da base fora da amostra no mesmo grupo, célula e horizonte,
+  calculado só no treino da dobra. O divisor é calculado por semente, nos mesmos nós da perda e nas
+  três realizações da chuva. Depois tira-se a média dos horizontes e dos grupos presentes no
+  lote. Com correção zero, a perda esperada é 1. A avaliação usa só os nós ocultos com 10%.
+- Motivo: na validação já registrada, a drenagem do Model_2 tem 4,4% dos nós e 48% do erro
+  quadrático do XGBoost em 30 min. Sem ponderação ela já pesa. Com pesos iguais por tipo e sem
+  essa divisão, ficaria com cerca de 95% da perda. A drenagem do Model_1 (17 nós) passa a pesar
+  tanto quanto os outros grupos. Declarar.
+- **Convergência, medida só na perda de treino:** um treino convergiu se a perda média das
+  épocas 13–15 diferir da média das épocas 10–12 em no máximo 2%, para mais ou para menos.
+  Se algum dos 27 não convergir, todos recebem mais 5 épocas, uma única vez, se couber no teto,
+  continuando do estado do otimizador. A conta é refeita nas épocas 18–20 contra 15–17.
+  Avaliam-se sempre os pesos da última época.
+- Se ainda falhar, ou se não couber, **todas** as leituras da regra levam o aviso, com a lista
+  das variantes não convergidas. Se for um controle, "o grafo ajuda" não é declarado: relata-se
+  "regra cumprida, controle não convergido". Tudo isso é decidido antes de abrir os escores.
 - Uma rede por variante, dobra e semente (27 treinos). Cada lote sorteia uma célula: metade
-  das vezes a primária, metade uma das outras 11.
+  das vezes a primária, metade uma das outras 11. Cada secundária recebe cerca de 4,5% do
+  treino: o mapa é descritivo, e uma célula secundária sem ganho não prova que o grafo não ajuda.
 - **Religação:** troca de destinos entre pares de ligações do mesmo tipo, preservando grau
   de entrada e de saída por tipo, sem laços nem duplicatas. Todo par recíproco é trocado
   junto: superfície, drenagem e troca drenagem–superfície. Os atributos seguem a ligação.
@@ -166,7 +196,11 @@ recebem, em cada nó, a previsão da base e as entradas de sensores do `xgb_near
 - Se menos de 80% das ligações de algum tipo no Model_2 forem trocadas, parar e emendar. No
   Model_1, só registrar.
 - Superar a rede religada indica valor da **vizinhança real**. Não separa hidráulica de
-  proximidade espacial, que a religação também destrói.
+  proximidade espacial, que a religação também destrói. Sem outro controle, nenhum ganho é
+  atribuído à hidráulica.
+- **Controle opcional**, só se a regra passar: trocar as ligações de drenagem e de troca por
+  vizinhos euclidianos, mantendo a superfície. São 9 treinos a mais; construção e custo exigem
+  emenda antes de rodar.
 
 ## Desfechos e regra de decisão
 
@@ -176,18 +210,24 @@ recebem, em cada nó, a previsão da base e as entradas de sensores do `xgb_near
 - **(a)** todos os nós avaliados das duas redes;
 - **(b)** só os nós de drenagem avaliados do Model_2.
 
+Os dois **não são independentes**: a drenagem do Model_2 também pesa muito em (a). Superfície e
+drenagem são sempre relatadas separadas, por rede.
+
 O desfecho (b) **nasceu de uma análise exploratória** na validação: com todos os nós
 medidos, o híbrido errou menos que o XGBoost na drenagem do Model_2 (10,62 contra 10,98 cm,
 execução em GPU, 13 eventos, sem intervalo). Na drenagem do Model_1 e na superfície das duas
 redes ocorreu o contrário. **Esse ganho tem uma explicação concorrente:** naquele estudo os nós
-de drenagem também recebiam chuva constante, e só o ST-GNN podia trazê-la da superfície.
+de drenagem também recebiam chuva constante, e só o ST-GNN podia trazê-la da superfície. O
+Model_1 tinha a mesma falha e lá o híbrido piorou, o que enfraquece essa explicação sem
+descartá-la. O ganho não pode ser atribuído à topologia.
 
 Métrica: RMSE por evento, média das três sementes dentro do evento, depois média com peso
 igual por evento. Para cada desfecho, o **grafo ajuda** somente se:
 
 1. o RMSE de `graph_real` for ao menos **5% menor** que o do melhor método sem grafo. Os
    candidatos são os seis da tabela "Sem grafo", e o melhor é o de menor RMSE **nas próprias
-   dobras de decisão**, o que desfavorece o grafo;
+   dobras de decisão**, o que desfavorece o grafo. O intervalo da redução também precisa ficar
+   todo acima de zero;
 2. o intervalo da diferença pareada contra `graph_rewired` ficar todo abaixo de zero;
 3. o intervalo contra `no_messages` ficar todo abaixo de zero.
 
@@ -201,11 +241,21 @@ reamostra de famílias, com o melhor fixado na amostra completa; quantis 1,25% e
 Leitura de cada desfecho, na primeira linha que se aplicar:
 
 1. **O grafo ajuda:** a regra foi cumprida.
-2. **Falta especificidade:** a condição 1 passa, mas 2 ou 3 falha. O ganho não pode ser
-   atribuído às ligações reais.
-3. **O grafo piora:** o intervalo da redução fica todo abaixo de 0.
-4. **Ganho menor que a margem:** o limite superior da redução fica abaixo de 5%.
-5. **Inconclusivo:** os demais casos.
+2. **Falta especificidade:** a condição 1 passa inteira (5% e intervalo), mas 2 ou 3 falha. O
+   ganho não pode ser atribuído às ligações reais.
+3. **Erra mais que o melhor sem grafo:** o intervalo da redução fica todo abaixo de zero. Só se
+   diz que as mensagens pioram se o intervalo contra `no_messages` ficar todo acima de zero.
+4. **Ganho pequeno:** o intervalo fica todo acima de zero, mas a redução é menor que 5%. É
+   relatado à parte, com as condições 2 e 3, e não conta como "ajuda".
+5. **Sem ganho relevante:** o intervalo inclui zero e seu limite superior fica abaixo de 5%.
+   Não exclui piora; relatar também o limite inferior.
+6. **Inconclusivo:** os demais casos.
+
+**Poder limitado em (b).** Com a variação entre os 13 eventos do estudo anterior, 30 famílias
+dariam erro-padrão de 1,0 a 1,2 ponto percentual na redução. Um ganho real de 5% passaria na
+condição 1 cerca de metade das vezes; para 80%, precisaria ser de uns 6%. Aquele estudo tinha
+todos os nós medidos; com 1 ou 2 sensores na drenagem a variação pode ser maior. O poder da regra
+completa é igual ou menor, porque ela também exige 2 e 3. O de (a) não foi estimado.
 
 Se a regra passar e `xgb_graph` tiver RMSE igual ou menor que `graph_real`, a conclusão é
 que a **topologia** ajuda, não que as mensagens sejam necessárias.
@@ -215,7 +265,7 @@ que têm só três sementes. Com 30 famílias em (b), a cobertura pode ficar aba
 artigo não fala em significância nem em confirmação.
 
 **Descritivo, sem mudar a decisão:** o resto do mapa, os outros horizontes, MAE, viés, CSI
-no limiar do nó, drenagem e superfície por rede, e eventos que começam secos ou molhados.
+no limiar do nó, contribuição de cada fonte, e eventos que começam secos ou molhados.
 Um evento começa molhado se mais de 50% das células passam de 10 cm no instante 0; esse
 rótulo usa a simulação, serve só para separar resultados e nenhum método o recebe.
 
@@ -233,13 +283,13 @@ rótulo usa a simulação, serve só para separar resultados e nenhum método o 
 ## Orçamento
 
 - Pela medição de 22/12 (314 s e 57 s por época): 18 treinos com mensagens e 9 sem, de 15
-  épocas, somam 23,6 h + 2,1 h = **25,7 h**. Não inclui a avaliação das 12 células, os
-  ajustes da base nem o custo das novas entradas.
+  épocas, somam 23,6 h + 2,1 h = **25,7 h** com rollout. A previsão direta passa de 24 para 12
+  passos e deve custar menos, mas **não foi medida**. O total não inclui a avaliação das 12
+  células, os ajustes da base, as novas entradas nem as 5 épocas extras.
 - Medir de novo antes de treinar. **Teto: 40 h** no total. Se a projeção passar,
-  parar e pedir decisão. Retirar células do mapa quase não reduz os 27 treinos; a primeira
-  opção é a previsão direta. Não cortar sementes, dobras nem controles.
-- As previsões da base ocupam cerca de 1,5 GB por dobra, semente e realização (12 células,
-  12 passos, `float32`). Gerar por dobra e semente e apagar depois do treino.
+  parar e pedir decisão. Retirar células do mapa quase não reduz os 27 treinos. Não cortar sementes, dobras nem controles.
+- As previsões da base ocupam cerca de 0,4 GB por dobra, semente e realização (12 células,
+  3 horizontes, `float32`), ou 1,1 GB nas três realizações. Gerar por dobra e semente e apagar depois do treino.
 - **10/01/2027:** sem redes prontas, avisar e propor a versão reduzida.
 
 ## Antes do primeiro escore
@@ -271,25 +321,28 @@ Nenhum trabalho abaixo pode sustentar alegação de novidade antes da leitura co
 | El Ghabi et al. 2026, HydroGNN, [código](https://github.com/ImaneELGHABI/HydroGNN_release) | reconstrução em drenagem com 1% de sensores (Bellinge, Tuindorp) | só a descrição do depósito no Zenodo | comparação pareada com modelo sem grafo |
 | Wang et al., [arXiv 2410.05536](https://arxiv.org/abs/2410.05536) | discorda de Kirschstein & Sun: atribui o resultado à compressão de informação e adensa o grafo | trecho de busca | não derruba; é a objeção mais provável a um resultado negativo |
 
-**Ler na íntegra antes de fechar o protocolo:** os dois He, Liu, Zheng,
-Kirschstein & Sun e Ding. **Antes de escrever:** Wang e HydroGNN, achados nesta busca.
+**Ler na íntegra antes de alegar qualquer novidade ou escrever o artigo:** todos os da tabela.
+Zheng vem primeiro, por tratar de sensores esparsos e chuva incerta. O protocolo pode ser
+aprovado antes, porque o desenho não depende da novidade. O risco é descobrir depois que parte
+da pergunta já foi respondida.
 
 O que restaria como contribuição, se as leituras confirmarem: avaliação com informação
 pareada em drenagem e superfície acopladas, controle de topologia por religação e o mapa de
 sensores × erro da chuva. Grafo com poucos sensores **não é novo**.
 
-## Decisões pendentes do usuário
+## Decisões incluídas nesta versão
 
-1. **Previsão direta em vez de rollout.** O texto acima segue o pedido (rollout com
-   *teacher forcing*). Recomendação: prever as três correções de uma vez a partir do
-   histórico. Elimina o *teacher forcing*, reduz os passos da rede de 24 para 12 e as
-   previsões guardadas da base de 12 para 3 passos.
-2. **Intervalo também contra o melhor método sem grafo.** A regra pedida usa só a
-   estimativa pontual de 5%. Sem intervalo, "ajuda" pode sair de uma diferença que
-   inclui zero. Recomendação: exigir também que o intervalo da redução fique acima de zero.
-3. **Margem de 5% em (b).** O ganho exploratório foi de 3,3%, em outra condição e com a chuva
-   ausente na drenagem.
-   Recomendação: manter 5%. Ajustar a margem ao efeito já visto enfraqueceria o teste.
-4. **Ruído por passo de `CV/2`.** O pedido não fixava o valor.
-5. **Metade dos lotes na célula primária.** Com sorteio uniforme ela receberia 1/12 do
-   treino, enquanto os modelos simples são ajustados para ela.
+Valem só depois da aprovação do usuário:
+
+1. Previsão direta, no lugar do rollout com *teacher forcing* do pedido original.
+2. Intervalo acima de zero também contra o melhor método sem grafo, além dos 5%.
+3. Margem de 5% mantida em (b). O ganho exploratório foi de 3,3%, em outra condição;
+   ajustar a margem ao efeito já visto enfraqueceria o teste.
+4. Ruído por passo de `CV/2`.
+5. Metade dos lotes na célula primária.
+6. Perda dividida pelo erro da base por grupo, célula e horizonte.
+7. Convergência com limite de 2%, uma extensão de 5 épocas e aviso em todas as leituras.
+8. Leitura dos artigos exigida antes de escrever, não antes de aprovar.
+
+**Em aberto:** o congresso (IJCNN, SimHydro ou IAHR). Muda o resultado principal do texto e os
+prazos, não os experimentos.

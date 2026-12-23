@@ -95,3 +95,9 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
 - `src/urban_flood_stgnn/matched.py` traz as partes que não dependem das decisões pendentes:
   sensores encaixados, chuva única entregue também à drenagem, erro da chuva e religação.
   Faltam os modelos simples, o ST-GNN residual, a regra de decisão e os comandos.
+- Parecer externo (Claude Science) e segunda revisão do `research-integrity-reviewer`
+  incorporados ao protocolo. Conferido em `event_metrics.json`: a drenagem do Model_2 tem 4,4%
+  dos nós e 48% do erro quadrático do XGBoost em 30 min. O parecer citou razão de 28 vezes
+  entre os erros quadráticos médios de drenagem e superfície; aqui deu 20.
+- **Para o artigo:** citar a chuva ausente na drenagem como explicação concorrente e não
+  atribuir à topologia o ganho no Model_2.
