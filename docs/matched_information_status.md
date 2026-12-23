@@ -252,3 +252,6 @@ Medida às 20:42, só na perda de treino, com 16 das 27 redes prontas e nenhum e
 - Na época 15 essa razão fica entre 0,931 e 0,979, ou seja, 2% a 7% menos erro quadrático que a base no
   treino, com diferença pequena entre as variantes. Um resultado sem ganho deve ser escrito como "não
   ajudou com 15 épocas".
+- **Decisão do usuário, 23/12/2026, antes de abrir qualquer escore das redes:** a regra de convergência
+  fica como está, sem emenda e sem épocas extras, e todas as leituras do grafo levam o aviso. A avaliação
+  está autorizada assim que o treino e o mapa terminarem.
