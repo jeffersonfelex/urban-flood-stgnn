@@ -129,16 +129,17 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
 ## Autorização para seguir sem parada, 23/12/2026
 
 O usuário autorizou, antes de existir a tabela do piloto: se o resultado for como esperado, passar
-tudo para a GPU e continuar o treino. Isso substitui as paradas depois do piloto e antes do treino.
+tudo para a GPU e continuar o treino. Depois completou: só se for bom e interessante continuar. Isso substitui as paradas depois do piloto e antes do treino.
 "Como esperado" foi definido aqui, com o piloto em andamento e sem leitura de nenhum escore. As
 quatro condições precisam valer:
 
 1. o piloto termina com os 183 ajustes e nenhum RMSE ausente ou infinito no mapa;
-2. na célula primária, nos desfechos (a) e (b), o melhor método sem grafo erra menos que a
-   `climatology`: há sinal para prever;
-3. nos dois desfechos, o melhor erro cai de `k` = 1% para 10%: a informação espacial ainda reduz
-   erro, e sobra espaço para o grafo;
+2. na célula primária, nos desfechos (a) e (b), o melhor método sem grafo erra ao menos 10% menos
+   que a `climatology`: há sinal para prever;
+3. nos dois desfechos, o melhor erro cai ao menos 5% de `k` = 1% para 10%, a mesma margem exigida
+   do grafo: a informação espacial ainda reduz erro, e sobra espaço para ele;
 4. a projeção do projeto inteiro, com as redes medidas na GPU, fica em até 40 h.
 
+As margens de 10% e 5% entraram depois do complemento do usuário, ainda sem leitura de escore.
 Se uma falhar, nada depois do piloto roda e a decisão volta ao usuário. Cumprir as condições não é
 evidência de que o grafo ajuda. Base, célula, margem e regras continuam as do protocolo.
