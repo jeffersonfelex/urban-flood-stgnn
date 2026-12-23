@@ -1,6 +1,7 @@
 """Checks required before the first score (docs/matched_information_protocol.md)."""
 
 import json
+import os
 import runpy
 from collections import defaultdict
 from dataclasses import replace
@@ -20,6 +21,7 @@ from urban_flood_stgnn.matched import rewire
 # Test modules cannot import each other under pytest's importlib mode.
 make_graph = runpy.run_path(str(Path(__file__).with_name("test_matched.py")))["make_graph"]
 SETTINGS = simple.Settings(
+    device=os.environ.get("MATCHED_TEST_DEVICE", "cpu"),  # "cuda" checks a GPU machine
     seeds=(7, 19),
     stride=24,
     node_fraction=0.3,
@@ -150,6 +152,7 @@ def test_no_method_sees_hidden_nodes_or_the_future(study):
 
 def test_networks_see_neither_hidden_nodes_nor_the_future(study, networks):
     bases, trained = networks
+    torch.use_deterministic_algorithms(True, warn_only=True)  # exact on CUDA too
     for level in simple.LEVELS:
         changed = make_study(tamper(level, 7))
         inputs = graph.Inputs(changed, bases.train)
@@ -234,7 +237,10 @@ def test_correction_starts_at_zero(study, networks):
     bases, trained = networks
     case = next(c for c in study.cases if c.name == HELD)
     for variant in graph.VARIANTS:
-        fresh = {**trained[variant], "model": graph.build_model(variant, 3, 7, 2)}
+        fresh = {
+            **trained[variant],
+            "model": graph.build_model(variant, 3, 7, 2).to(SETTINGS.device),
+        }
         np.testing.assert_array_equal(
             graph.forecast(study, bases, fresh, case, ISSUE, [simple.PRIMARY], 0)[0],
             bases.depth(case, ISSUE, *simple.PRIMARY, 0),
@@ -415,9 +421,11 @@ def test_interrupted_training_resumes_exactly(study, networks, tmp_path, monkeyp
     whole = graph.train(study, bases, "graph_real", rewired, 2, tmp_path / "a.pt")
     graph.train(study, bases, "graph_real", rewired, 1, tmp_path / "b.pt")
     parts = graph.train(study, bases, "graph_real", rewired, 2, tmp_path / "b.pt")
-    assert [h["loss"] for h in whole["history"]] == [h["loss"] for h in parts["history"]]
+    slack = 0 if SETTINGS.device == "cpu" else 1e-4  # CUDA sums are not repeatable
+    losses = [[h["loss"] for h in run["history"]] for run in (whole, parts)]
+    np.testing.assert_allclose(*losses, rtol=slack)
     for a, b in zip(whole["model"].parameters(), parts["model"].parameters(), strict=True):
-        assert torch.equal(a, b)
+        torch.testing.assert_close(a, b, rtol=0, atol=slack)
 
 
 def test_only_message_variants_use_the_links(study, networks):
@@ -425,12 +433,14 @@ def test_only_message_variants_use_the_links(study, networks):
     sizes = {v: sum(p.numel() for p in t["model"].parameters()) for v, t in trained.items()}
     assert len(set(sizes.values())) == 1
     # A sensor pulse several links away reaches a node only through messages.
-    dynamic, fixed = torch.zeros(1, 12, 74, 3), torch.zeros(1, 74, graph.FIXED)
+    device = SETTINGS.device
+    dynamic = torch.zeros(1, 12, 74, 3, device=device)
+    fixed = torch.zeros(1, 74, graph.FIXED, device=device)
     pulse = dynamic.clone()
     pulse[0, 0, 10] = 1  # corner cell
     far = 10 + 8 * 5  # five rows below
     for variant, moved in (("graph_real", True), ("no_messages", False)):
-        model = graph.build_model(variant, 3, 7, 2)
+        model = graph.build_model(variant, 3, 7, 2).to(device)
         torch.nn.init.ones_(model.head.weight)
         links = trained[variant]["graphs"]["grid_2"]
         change = model(pulse, fixed, links) - model(dynamic, fixed, links)

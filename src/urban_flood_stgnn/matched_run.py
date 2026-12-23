@@ -664,7 +664,7 @@ def train_networks(study: Study, rewired: dict, run: Path, base: str, extra_fits
     from urban_flood_stgnn import matched_graph as graph
 
     root = run / "networks"
-    guard(root, run, NETWORK_CODE, study.settings, base=base)
+    guard(root, run, NETWORK_CODE, study.settings, base=base, torch=version("torch"))
     done = root / "convergence.json"
     jobs = [(f, s) for f in DECISION_FOLDS for s in study.settings.seeds]
 
@@ -710,7 +710,7 @@ def evaluate(study: Study, rewired: dict, run: Path, base: str, commit: str) -> 
         raise ValueError("finish `train` first: convergence is judged before any score")
     if not (run / "contrasts.json").exists():
         raise ValueError("run `contrasts` first: it scores the methods without a graph")
-    guard(root, run, NETWORK_CODE, study.settings, base=base)
+    guard(root, run, NETWORK_CODE, study.settings, base=base, torch=version("torch"))
     guard(scores, run, FROZEN_CODE, study.settings, base=base)
     convergence = read_json(root / "convergence.json")
     for outer in DECISION_FOLDS:
@@ -763,7 +763,9 @@ def main(argv=None) -> None:
     parser.add_argument("--folds", type=Path, default=Path("configs/hybrid/folds.json"))
     parser.add_argument("--catalog", type=Path, default=Path("configs/storage/ufb_all.json"))
     parser.add_argument("--threads", type=int, default=6)
-    parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda", help="XGBoost only")
+    parser.add_argument(
+        "--device", choices=("cuda", "cpu"), default="cuda", help="XGBoost and networks"
+    )
     args = parser.parse_args(argv)
     if digest(args.folds) != FOLDS_SHA256:
         raise ValueError("folds file differs from the approved folds.json")

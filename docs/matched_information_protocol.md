@@ -427,6 +427,26 @@ do primeiro treino, e valerá para todas.
 POD e `rain_only`, só na semente 7). Nenhum escore dele foi lido. O piloto recomeça do zero em
 outra pasta e nada do primeiro é reaproveitado.
 
+## Emenda 3 (redes na GPU, autorizada pelo usuário em 23/12/2026)
+
+**Motivo.** O usuário pediu para passar tudo para a GPU e continuar o treino sem parada, se o piloto
+cumprir as quatro condições registradas em `matched_information_status.md` antes de existir a tabela.
+
+**Mudança.** As 27 redes treinam e preveem em CUDA, com PyTorch 2.6.0+cu118. Todas usam a mesma placa
+e o mesmo ambiente. A partir da medição de tempo, tudo roda num só ambiente, com esse PyTorch e o
+mesmo XGBoost 3.2.0 do piloto. O programa grava a versão do PyTorch no plano das redes e recusa
+continuar com outra.
+
+**Sem repetição exata.** Um passo do grafo real do Model_2 leva 1,22 s na GPU no modo
+determinístico, 0,41 s no modo livre e 1,42 s na CPU. Usa-se o modo livre nas três variantes, porque
+o determinístico sozinho passaria de 30 h. As somas sobre as ligações variam nas últimas casas entre
+execuções, então repetir o treino não reproduz os mesmos pesos. Cada rede é treinada uma só vez, os
+pesos ficam gravados e nenhuma é refeita depois de vista. Declarar no artigo.
+
+**O que não muda.** Arquitetura, inicialização (sorteada na CPU, com as mesmas sementes), lotes,
+perda, épocas, regra de convergência, métricas, regra de decisão e teto de 40 h. A comparação usa a
+mesma precisão (`float32`) nas três variantes.
+
 ## Notas de implementação
 
 Escritas em 22/12/2026, com o código e antes de qualquer escore. Fixam pontos que o texto

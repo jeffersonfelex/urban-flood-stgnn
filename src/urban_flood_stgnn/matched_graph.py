@@ -121,16 +121,20 @@ class Inputs:
 
     def graph(self, graph: Graph) -> dict:
         attributes = self._encode(graph.edge_attr, self.edge)
+        device = self.study.settings.device
         edges = []
         for relation in range(5):
             chosen = graph.edge_type == relation
             edges.append(
                 (
-                    torch.as_tensor(graph.edge_index[:, chosen], dtype=torch.long),
-                    torch.as_tensor(attributes[chosen], dtype=torch.float32),
+                    torch.as_tensor(graph.edge_index[:, chosen], dtype=torch.long, device=device),
+                    torch.as_tensor(attributes[chosen], dtype=torch.float32, device=device),
                 )
             )
-        nodes = [torch.as_tensor(np.flatnonzero(graph.node_type == t)) for t in TYPES.values()]
+        nodes = [
+            torch.as_tensor(np.flatnonzero(graph.node_type == t), device=device)
+            for t in TYPES.values()
+        ]
         return dict(edges=edges, nodes=nodes)
 
     def sample(self, case, issue, level, cv, realization, seed, base):
@@ -344,16 +348,21 @@ def relative_loss(residual, correction, groups, divisors):
 
 
 def train(study, bases, variant, rewired, epochs, path=None) -> dict:
-    """Train up to `epochs`, saving after each one; an interrupted run resumes exactly."""
-    seed, horizons = bases.seed, len(study.steps)
+    """Train up to `epochs`, saving after each one, so an interrupted run resumes.
+
+    Exact on the CPU. On CUDA sums over links vary in the last digits between runs: the
+    repeatable version takes 1.22 s per step on a GTX 1050, against 0.41 s.
+    """
+    seed, horizons, device = bases.seed, len(study.steps), study.settings.device
     inputs = Inputs(study, bases.train)
     errors = bases.errors()
     windows = study.windows(bases.train)
-    model = build_model(variant, horizons, seed, study.settings.threads)
+    model = build_model(variant, horizons, seed, study.settings.threads).to(device)
+    torch.use_deterministic_algorithms(device == "cpu", warn_only=True)
     optimizer = torch.optim.AdamW(model.parameters(), lr=RATE, weight_decay=0)
     history = []
     if path is not None and Path(path).exists():
-        saved = torch.load(path, weights_only=True)
+        saved = torch.load(path, weights_only=True, map_location=device)
         model.load_state_dict(saved["model"])
         optimizer.load_state_dict(saved["optimizer"])
         history = saved["history"]
@@ -362,7 +371,9 @@ def train(study, bases, variant, rewired, epochs, path=None) -> dict:
         for name in study.graphs
     }
     scales = {
-        name: torch.as_tensor(group_scale(errors, name, g.node_type, horizons), dtype=torch.float32)
+        name: torch.as_tensor(
+            group_scale(errors, name, g.node_type, horizons), dtype=torch.float32, device=device
+        )
         for name, g in study.graphs.items()
     }
     model.train()
@@ -376,11 +387,16 @@ def train(study, bases, variant, rewired, epochs, path=None) -> dict:
                 base = bases.depth(case, issue, level, cv, r)
                 rows.append(inputs.sample(case, issue, level, cv, r, seed, base))
                 residuals.append(np.nan_to_num(study.truth(case, issue) - base))
-            dynamic, fixed = (torch.as_tensor(np.stack(part)) for part in zip(*rows, strict=True))
-            residual = torch.as_tensor(np.stack(residuals), dtype=torch.float32)
+            dynamic, fixed = (
+                torch.as_tensor(np.stack(part), device=device) for part in zip(*rows, strict=True)
+            )
+            residual = torch.as_tensor(np.stack(residuals), dtype=torch.float32, device=device)
             hidden = study.hidden(network, seed, level)
             kind = study.graphs[network].node_type
-            groups = [np.flatnonzero(hidden & (kind == code)) for code in TYPES.values()]
+            groups = [
+                torch.as_tensor(np.flatnonzero(hidden & (kind == code)), device=device)
+                for code in TYPES.values()
+            ]
             divisors = [
                 residual.new_tensor(
                     [errors[f"{level}|{cv}|{network}|{name}|{h}"] for h in range(horizons)]
@@ -431,10 +447,13 @@ def forecast(study, bases, trained, case, issue, cells, realization):
         trained["inputs"].sample(case, issue, *cell, realization, bases.seed, b)
         for cell, b in zip(cells, base, strict=True)
     ]
-    dynamic, fixed = (torch.as_tensor(np.stack(part)) for part in zip(*rows, strict=True))
+    device = study.settings.device
+    dynamic, fixed = (
+        torch.as_tensor(np.stack(part), device=device) for part in zip(*rows, strict=True)
+    )
     with torch.inference_mode():
         correction = trained["model"](dynamic, fixed, trained["graphs"][case.network])
-    return base + (correction * trained["scales"][case.network]).numpy()
+    return base + (correction * trained["scales"][case.network]).cpu().numpy()
 
 
 def drift(history: list[dict], end: int) -> float:
