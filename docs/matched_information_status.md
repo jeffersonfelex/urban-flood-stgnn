@@ -143,3 +143,28 @@ quatro condições precisam valer:
 As margens de 10% e 5% entraram depois do complemento do usuário, ainda sem leitura de escore.
 Se uma falhar, nada depois do piloto roda e a decisão volta ao usuário. Cumprir as condições não é
 evidência de que o grafo ajuda. Base, célula, margem e regras continuam as do protocolo.
+
+## Resultado do piloto, 23/12/2026
+
+Terminou às 06:11 em `results/runs/matched_20261223_gpu`: 183 ajustes, uma tentativa, nenhum valor
+inválido. RMSE em 30 min na célula primária (1% de sensores, `CV` 0,25), dobra 0, em cm:
+
+| Método | (a) todos os nós | (b) drenagem do Model_2 |
+|---|---:|---:|
+| `global_ridge` | 2,56 | 11,28 |
+| `global_pod` | 2,90 | 13,40 |
+| `xgb_graph` | 3,96 | 16,13 |
+| `xgb_near` | 3,98 | 16,02 |
+| `rain_only` | 7,92 | 37,81 |
+| `idw` | 10,51 | 49,28 |
+| `climatology` | 13,10 | 56,40 |
+
+- **Base:** `global_ridge`. Com 10% de sensores ela cai para 2,10 e 8,93 cm.
+- **Condições registradas antes:** 1 cumprida; 2 cumprida (80,4% e 80,0% abaixo da climatologia,
+  mínimo 10%); 3 cumprida (quedas de 18,1% e 20,8%, mínimo 5%). A 4 depende da medição de tempo.
+- **Atenção ao ler o resultado principal:** na drenagem do Model_2 o `xgb_near` piora com mais
+  sensores (13,79, 16,02 e 18,85 cm com 5, 1% e 10%). Não é defeito: ele só vê os 4 mais próximos,
+  que com 1% ou mais são quase todos de superfície. Só 10% a 28% dos nós de drenagem têm um sensor
+  de drenagem entre os 4, contra 41% a 100% com 5 sensores. As contribuições medidas com o XGBoost
+  valem para essa forma de usar sensores, não para sensores em geral. O método não foi mudado.
+- É uma dobra e só escolhe a base. Não é resultado do estudo.
