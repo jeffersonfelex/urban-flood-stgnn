@@ -234,3 +234,21 @@ Todos os métodos têm os mesmos eventos, e nenhuma família cruza dobras.
 Barra da segunda pergunta: a condição 1 exige que `graph_real` erre ao menos 5% menos que o melhor
 método sem grafo, hoje o `global_ridge`: até 2,84 cm em (a) e 12,56 cm em (b), com intervalo acima
 de zero. O treino das 27 redes começou às 11:43.
+
+## Convergência das redes, parcial de 23/12/2026
+
+Medida às 20:42, só na perda de treino, com 16 das 27 redes prontas e nenhum escore de rede aberto.
+
+- **Pela regra do protocolo, 4 das 16 não convergiram:** as três variantes da dobra 2 com semente 19
+  (+2,2% a +2,5%) e `graph_real` da dobra 2 com semente 43 (−5,3%). Como as 5 épocas extras não cabem no
+  teto congelado, todas as leituras do grafo levarão o aviso.
+- **A causa principal é o sorteio dos lotes, não a rede.** A perda da base sem correção, nos mesmos lotes,
+  mudou +2,9% e −4,6% nesses dois casos. As três variantes sobem e descem juntas (correlação de 0,995 ou
+  mais entre as mudanças de uma época para outra). A regra compara épocas com lotes de dificuldade
+  diferente e não desconta isso. É um defeito da regra, que só apareceu no treino.
+- **Descontar a base não elimina o aviso.** Na razão perda da rede / perda da base nos mesmos lotes, 14 das
+  16 mudam no máximo 2%. As outras duas, `graph_real` e `graph_rewired` da dobra 1 com semente 43, ainda
+  caíam 2,1% e 2,2%. Esta conta é descritiva: a regra não foi trocada.
+- Na época 15 essa razão fica entre 0,931 e 0,979, ou seja, 2% a 7% menos erro quadrático que a base no
+  treino, com diferença pequena entre as variantes. Um resultado sem ganho deve ser escrito como "não
+  ajudou com 15 épocas".

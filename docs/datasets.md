@@ -187,5 +187,11 @@ em `urban-flood-stgnn` no Drive, copia direto das fontes para `dataset/medidos`:
 144 GB, dos quais 120 GB são do UWO. Inclui ainda, em `graz_austria` e `lulea_suecia`, dois conjuntos
 pequenos (CC BY 4.0) de esgoto e de chuva e vazão: [Graz](https://doi.org/10.5281/zenodo.15783832) e
 [Luleå](https://doi.org/10.5281/zenodo.3931582). Tamanho e hash são conferidos quando a fonte os publica;
-Lombardia e FloodNet não publicam hash. **Ainda não executado:** a existência dos dados no Drive só vale
-com o `proveniencia_*.csv` gravado pelo notebook. Puglia fica de fora, porque depende de pedido.
+Lombardia e FloodNet não publicam hash. A existência dos dados no Drive só vale com o
+`proveniencia_*.csv` gravado pelo notebook. Puglia fica de fora, porque depende de pedido.
+
+Situação em 23/12/2026: `proveniencia_20261223_232832.csv` registra 159 de 163 arquivos (24,6 GB), tudo
+menos o UWO. Os 57 MD5 publicados pelas fontes coincidem com os do Drive. Faltam
+`Underpasses_Dataset_2024.qmd`, `sensores.csv` do FloodNet, `chuva_8692_ate_2010.csv` e
+`chuva_14712_ate_2010.csv` (este último vazio na fonte); rodar a célula de novo busca só esses.
+A cópia do UWO começou e ainda não tem registro.
