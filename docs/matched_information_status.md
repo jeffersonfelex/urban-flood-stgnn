@@ -115,7 +115,7 @@ ou os shapefiles. O `ufb_all` não guarda coordenadas, então são necessários 
 - Conferido nos 84 eventos de treino, sem escore: 624 janelas nas dobras 1–3; chuva ausente em
   todos os nós de drenagem (confirma o achado novo); chuva uniforme nas células com profundidade;
   religação do Model_2 move de 97,5% a 100% das ligações de cada tipo.
-- Três sensores caíram em células sem profundidade: Emenda 1 do protocolo, à espera de aprovação.
+- Três sensores caíram em células sem profundidade: Emenda 1 do protocolo, aprovada pelo usuário.
 - A revisão do código achou um vazamento nas entradas de treino das redes (climatologia que incluía
   o próprio evento). Corrigido antes de qualquer treino, com teste.
 - O XGBoost é o custo dominante. A projeção pode passar do teto de 40 h; se passar, `freeze` recusa

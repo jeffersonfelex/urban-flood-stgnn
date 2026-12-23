@@ -397,7 +397,7 @@ O que restaria como contribuição, se as leituras confirmarem: avaliação com 
 pareada em drenagem e superfície acopladas, controle de topologia por religação e o mapa de
 sensores × erro da chuva. Grafo com poucos sensores **não é novo**.
 
-## Emenda 1 (proposta em 22/12/2026, à espera de aprovação)
+## Emenda 1 (aprovada pelo usuário em 22/12/2026, no texto do commit `7baed85`)
 
 **Motivo.** A conferência pedida em "Mapa de condições" achou 3 sensores em células do Model_1 sem
 profundidade (`surface_3706`, `surface_3708` e `surface_3710`), só na semente 7 e só no nível de
