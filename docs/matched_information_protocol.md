@@ -10,8 +10,13 @@ emenda com data e motivo, escrita antes de ver novos erros. Não altera a soluç
 
 ## Pergunta
 
-Em pontos sem sensor, quando o grafo de drenagem e superfície acrescenta algo que um
-modelo sem grafo, com a mesma chuva observada e os mesmos sensores, não extrai?
+Alvo: 42º IAHR World Congress (escolha do usuário em 22/12/2026).
+
+**Principal:** com poucos sensores e chuva incerta, o que mais ajuda a prever alagamento onde
+não há medição: a chuva, os sensores ou a rede de drenagem e superfície?
+
+**Segunda pergunta:** com a mesma chuva e os mesmos sensores, uma rede neural de grafo extrai
+algo que um modelo sem grafo não extrai?
 
 Hipóteses bilaterais: o grafo pode ajudar, não mudar nada ou piorar. Não se assume que
 sensores sejam redundantes quando a chuva é exata, nem que seu valor cresça com o erro da
@@ -122,9 +127,9 @@ sorteio, o modelo e a perturbação da chuva.
 distância pela rede aos mesmos sensores). **Não é um modelo sem grafo**: fica fora da
 escolha da base e do comparador da regra, e serve para interpretar o resultado.
 
-**Contribuição de cada fonte** (secundária, sem regra de aprovação). O mesmo XGBoost, com a
-mesma grade e escolha separada para cada versão, recebe: só chuva (`rain_only`); só sensores (`xgb_near_norain`); chuva
-e sensores (`xgb_near`). Cada um tem uma versão com atributos de rede; com os dois, ela é o
+**Contribuição de cada fonte** (resultado principal; regra na seção de desfechos). O mesmo XGBoost, com a
+mesma grade e escolha separada para cada versão, recebe: só chuva
+(`rain_only`); só sensores (`xgb_near_norain`); chuva e sensores (`xgb_near`). Cada um tem uma versão com atributos de rede; com os dois, ela é o
 `xgb_graph`. Sem sensores, essa versão não recebe a distância pela rede até eles.
 
 - "Sem chuva" retira todos os resumos de chuva e o tempo desde o início. Roda em `k` = 5, 1% e
@@ -133,11 +138,22 @@ e sensores (`xgb_near`). Cada um tem uma versão com atributos de rede; com os d
   sensores, e o contrário. O ponto de partida, sem as duas fontes, é a `climatology`,
   que não é um XGBoost: o primeiro contraste mistura fonte e tipo de modelo. Declarar.
 - As versões sem chuva têm menos informação, então não são candidatas a base nem a comparador.
-- Análise: célula primária, 30 min, desfechos (a) e (b), redução relativa do RMSE com o mesmo
-  bootstrap por família de 97,5%, lida só como descrição.
-- Esses contrastes respondem "chuva, sensores ou rede?". Se o artigo for para SimHydro ou
-  IAHR, eles viram o resultado principal. A troca é registrada por emenda antes do **piloto**,
-  que já produz escores. A regra do grafo não muda.
+- Coordenadas, atributos do nó e climatologia ficam em todas as versões. "Chuva" inclui o tempo
+  desde o início. Declarar.
+- "Rede", aqui, são atributos de vizinhança dados ao XGBoost, não mensagens. O valor das
+  mensagens é a segunda pergunta.
+
+**Ajuste dos modelos simples:**
+
+- Os modelos simples são ajustados para cada célula do mapa, o que os favorece. Os globais
+  são ajustados por rede. O XGBoost tem um modelo para drenagem (todos os nós ocultos) e
+  um para superfície (10% dos nós ocultos por janela).
+- Os hiperparâmetros são escolhidos nas dobras internas, dentro de cada dobra externa, na
+  célula primária, e reutilizados no resto do mapa. XGBoost: a grade de 8 do estudo
+  anterior. Ridge: penalidade em {0,1; 1; 10; 100; 1000}, com entradas padronizadas. RBF: a
+  mesma penalidade, com largura igual à mediana das distâncias. POD: 90%, 95% ou 99% da
+  variância.
+- **O ST-GNN não tem busca.** Declarar no artigo.
 
 **ST-GNN residual** e controles, com a mesma base, orçamento e sementes. As três variantes
 recebem, em cada nó, a previsão da base e as entradas de sensores do `xgb_near`. Assim
@@ -183,7 +199,8 @@ recebem, em cada nó, a previsão da base e as entradas de sensores do `xgb_near
   Avaliam-se sempre os pesos da última época.
 - Se ainda falhar, ou se não couber, **todas** as leituras da regra levam o aviso, com a lista
   das variantes não convergidas. Se for um controle, "o grafo ajuda" não é declarado: relata-se
-  "regra cumprida, controle não convergido". Tudo isso é decidido antes de abrir os escores.
+  "regra cumprida, controle não convergido". Tudo isso é decidido antes de abrir os escores
+  das redes.
 - Uma rede por variante, dobra e semente (27 treinos). Cada lote sorteia uma célula: metade
   das vezes a primária, metade uma das outras 11. Cada secundária recebe cerca de 4,5% do
   treino: o mapa é descritivo, e uma célula secundária sem ganho não prova que o grafo não ajuda.
@@ -222,7 +239,40 @@ Model_1 tinha a mesma falha e lá o híbrido piorou, o que enfraquece essa expli
 descartá-la. O ganho não pode ser atribuído à topologia.
 
 Métrica: RMSE por evento, média das três sementes dentro do evento, depois média com peso
-igual por evento. Para cada desfecho, o **grafo ajuda** somente se:
+igual por evento.
+
+### Resultado principal: o que mais ajuda
+
+Na célula primária, o modelo completo é o `xgb_graph` (chuva, sensores e rede). A contribuição
+de cada fonte é o aumento relativo do RMSE quando só ela é retirada: RMSE sem a fonte / RMSE do
+completo − 1, recalculado em cada reamostra de famílias (quantis 0,2% e 99,8%).
+
+| Fonte | Modelo sem ela |
+|---|---|
+| Chuva | sensores + rede |
+| Sensores | chuva + rede |
+| Rede | `xgb_near` |
+
+- São 3 contribuições e 3 diferenças entre elas, em 2 desfechos: 12 intervalos, cada um com
+  nível de 99,6% (Bonferroni), bootstrap por família, semente 7, 50.000 repetições.
+- Uma fonte **acrescenta às outras duas** se o intervalo da sua contribuição ficar todo acima de zero, e
+  **atrapalha** se ficar todo abaixo. Se incluir zero, não há conclusão sobre ela.
+- Uma fonte é **a que mais acrescenta** só se o intervalo da sua contribuição e os das suas
+  diferenças contra as outras duas ficarem todos acima de zero. Sem isso, relatar "sem ordem
+  definida", mesmo que as estimativas sejam diferentes.
+- Fontes redundantes podem ter contribuição pequena ao serem retiradas uma a uma. Isso não quer
+  dizer que não ajudam. Por isso as contribuições de chuva e de sensores sozinhos, contra a
+  `climatology`, também são relatadas, sem mudar a conclusão.
+- Com 30 a 36 famílias, quantis tão extremos são instáveis, e o poder não foi estimado. Declarar.
+- A resposta vale para esta célula: 1% de sensores, `CV` 0,25 e 30 min. O resto do mapa
+  mostra, só como descrição, como ela muda com o número de sensores e o erro da chuva.
+- Pode ser calculado antes dos treinos das redes. Para isso, ficam commitados antes: código,
+  configuração, base, religação (com o teste de 80%), tempo por época e se as 5 épocas extras
+  cabem no teto. As redes são treinadas e relatadas seja qual for este resultado.
+
+### Segunda pergunta: as mensagens do grafo
+
+Para cada desfecho, o **grafo ajuda** somente se:
 
 1. o RMSE de `graph_real` for ao menos **5% menor** que o do melhor método sem grafo. Os
    candidatos são os seis da tabela "Sem grafo", e o melhor é o de menor RMSE **nas próprias
@@ -265,7 +315,7 @@ que têm só três sementes. Com 30 famílias em (b), a cobertura pode ficar aba
 artigo não fala em significância nem em confirmação.
 
 **Descritivo, sem mudar a decisão:** o resto do mapa, os outros horizontes, MAE, viés, CSI
-no limiar do nó, contribuição de cada fonte, e eventos que começam secos ou molhados.
+no limiar do nó, e eventos que começam secos ou molhados.
 Um evento começa molhado se mais de 50% das células passam de 10 cm no instante 0; esse
 rótulo usa a simulação, serve só para separar resultados e nenhum método o recebe.
 
@@ -290,7 +340,24 @@ rótulo usa a simulação, serve só para separar resultados e nenhum método o 
   parar e pedir decisão. Retirar células do mapa quase não reduz os 27 treinos. Não cortar sementes, dobras nem controles.
 - As previsões da base ocupam cerca de 0,4 GB por dobra, semente e realização (12 células,
   3 horizontes, `float32`), ou 1,1 GB nas três realizações. Gerar por dobra e semente e apagar depois do treino.
-- **10/01/2027:** sem redes prontas, avisar e propor a versão reduzida.
+- O custo das versões do XGBoost também não foi medido. Medir no piloto.
+
+## Cronograma (IAHR)
+
+Prazos conferidos em 22/12/2026 em [iahr2027.org](https://www.iahr2027.org/abstract-submission.htm).
+
+| Até | Entrega |
+|---|---|
+| 24/12 | protocolo aprovado e commitado |
+| 29/12 | código, testes, revisão de integridade e piloto |
+| 05/01 | resultado principal (XGBoost nas dobras 1–3) |
+| 10/01 | redes prontas; se não, o resumo sai só com o resultado principal |
+| 13/01 | resumo revisado pelos autores (até 300 palavras, em inglês, no modelo oficial) |
+| **15/01** | **prazo oficial do resumo** |
+| 16/01 a 15/03 | artigo completo, opcional, até 8 páginas |
+
+O resumo só traz números já calculados e não promete resultado das redes. Também não alega
+novidade sem as leituras da seção Literatura.
 
 ## Antes do primeiro escore
 
@@ -344,5 +411,5 @@ Valem só depois da aprovação do usuário:
 7. Convergência com limite de 2%, uma extensão de 5 épocas e aviso em todas as leituras.
 8. Leitura dos artigos exigida antes de escrever, não antes de aprovar.
 
-**Em aberto:** o congresso (IJCNN, SimHydro ou IAHR). Muda o resultado principal do texto e os
-prazos, não os experimentos.
+9. Alvo IAHR: a contribuição de cada fonte é o resultado principal, e o grafo neural, a segunda
+   pergunta.
