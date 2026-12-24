@@ -235,23 +235,26 @@ Barra da segunda pergunta: a condição 1 exige que `graph_real` erre ao menos 5
 método sem grafo, hoje o `global_ridge`: até 2,84 cm em (a) e 12,56 cm em (b), com intervalo acima
 de zero. O treino das 27 redes começou às 11:43.
 
-## Convergência das redes, parcial de 23/12/2026
+## Convergência das redes, 24/12/2026
 
-Medida às 20:42, só na perda de treino, com 16 das 27 redes prontas e nenhum escore de rede aberto.
+As 27 redes terminaram as 15 épocas às 5h20 de 24/12 (13,4 h de épocas). O treino foi pausado a pedido do
+usuário das 22h39 às 2h03 e retomou da última época salva, a 7 de `graph_real`, dobra 3, semente 19. Esta
+leitura usa só a perda de treino (`networks/convergence.json`); nenhum escore de rede foi aberto.
 
-- **Pela regra do protocolo, 4 das 16 não convergiram:** as três variantes da dobra 2 com semente 19
-  (+2,2% a +2,5%) e `graph_real` da dobra 2 com semente 43 (−5,3%). Como as 5 épocas extras não cabem no
-  teto congelado, todas as leituras do grafo levarão o aviso.
-- **A causa principal é o sorteio dos lotes, não a rede.** A perda da base sem correção, nos mesmos lotes,
-  mudou +2,9% e −4,6% nesses dois casos. As três variantes sobem e descem juntas (correlação de 0,995 ou
+- **Pela regra do protocolo, 13 das 27 não convergiram**, com mudança de −5,7% a +11,4%: as três variantes
+  da dobra 2 (sementes 19 e 43) e da dobra 3 (sementes 7 e 43), e `no_messages` da dobra 3 com semente 19.
+  As 5 épocas extras não cabem no teto congelado, então todas as leituras do grafo levam o aviso.
+- **A causa principal é o sorteio dos lotes, não a rede.** Nesses casos a perda da base sem correção, nos
+  mesmos lotes, mudou de −4,6% a +13,7%. As três variantes sobem e descem juntas (correlação de 0,995 ou
   mais entre as mudanças de uma época para outra). A regra compara épocas com lotes de dificuldade
   diferente e não desconta isso. É um defeito da regra, que só apareceu no treino.
-- **Descontar a base não elimina o aviso.** Na razão perda da rede / perda da base nos mesmos lotes, 14 das
-  16 mudam no máximo 2%. As outras duas, `graph_real` e `graph_rewired` da dobra 1 com semente 43, ainda
-  caíam 2,1% e 2,2%. Esta conta é descritiva: a regra não foi trocada.
-- Na época 15 essa razão fica entre 0,931 e 0,979, ou seja, 2% a 7% menos erro quadrático que a base no
-  treino, com diferença pequena entre as variantes. Um resultado sem ganho deve ser escrito como "não
-  ajudou com 15 épocas".
-- **Decisão do usuário, 23/12/2026, antes de abrir qualquer escore das redes:** a regra de convergência
-  fica como está, sem emenda e sem épocas extras, e todas as leituras do grafo levam o aviso. A avaliação
-  está autorizada assim que o treino e o mapa terminarem.
+- **Descontar a base não elimina o aviso.** Na razão perda da rede / perda da base nos mesmos lotes, 22 das
+  27 mudam no máximo 2%. As outras cinco ainda caíam de 2,0% a 2,5%: `graph_real` e `graph_rewired` da
+  dobra 1 com semente 43 e as três variantes da dobra 3 com semente 7. Esta conta é descritiva: a regra não
+  foi trocada.
+- Na época 15 essa razão fica entre 0,920 e 0,979, ou seja, 2% a 8% menos erro quadrático que a base no
+  treino. A média das épocas 13 a 15 é 0,952 em `graph_real`, 0,958 em `graph_rewired` e 0,957 em
+  `no_messages`. Um resultado sem ganho deve ser escrito como "não ajudou com 15 épocas".
+- **Decisão do usuário, 23/12/2026**, antes de abrir qualquer escore das redes e com 16 delas prontas (4 fora
+  da regra): a regra de convergência fica como está, sem emenda e sem épocas extras, e todas as leituras do
+  grafo levam o aviso. A avaliação está autorizada assim que o treino e o mapa terminarem.
