@@ -194,4 +194,7 @@ Situação em 23/12/2026: `proveniencia_20261223_232832.csv` registra 159 de 163
 menos o UWO. Os 57 MD5 publicados pelas fontes coincidem com os do Drive. Faltam
 `Underpasses_Dataset_2024.qmd`, `sensores.csv` do FloodNet, `chuva_8692_ate_2010.csv` e
 `chuva_14712_ate_2010.csv` (este último vazio na fonte); rodar a célula de novo busca só esses.
-A cópia do UWO começou e ainda não tem registro.
+
+O UWO terminou às 22h36 do mesmo dia: `proveniencia_20261224_013649.csv` registra os 18 arquivos
+(120,6 GB). Os 14 SHA-256 publicados coincidem com os do Drive; a fonte não publica o hash dos outros
+quatro, todos pequenos. No total há 177 de 181 arquivos, e só faltam os quatro listados acima.
