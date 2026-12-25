@@ -332,3 +332,35 @@ SHA-256: `decision.json` `abb0eb429bf61d87382a943659803f1886b4b6fb91db2eb14fc4c8
 `contrasts.json` `6015e7abdf971a77d904fd7d3e5ef7cea46d548175dc5d4adfdc75dd67e12727`,
 `map_description.json` `5620673db788b9128fd5d91303167ee32a90f8ee32d7408aee002aff2bd7693f`. A pasta da execução
 (1,2 GB) existe só neste computador, sem backup.
+
+## Mapa completo, 25/12/2026
+
+Só descrição: sem intervalo e sem decisão. Horizonte de 30 min. A figura central é `paper/figures/matched_map.pdf`,
+gerada por `scripts/matched_map.py`, que confere a célula primária com `decision.json`. Cada célula mostra o
+menor RMSE médio entre os métodos que recebem todas as fontes e, entre parênteses, a diferença para o melhor
+método de outra família. Diferença menor que 1% aparece como empate. Os controles `graph_rewired` e `no_messages`
+e as versões sem chuva ficam fora.
+
+- 0 e 5 sensores: o XGBoost erra menos nos dois desfechos (6% a 35% menos que a segunda família).
+- 1%: a rede erra menos, por 2% em (a) e 5% a 6% em (b).
+- 10%: empate entre a rede e o `global_ridge`.
+
+**Contribuição de cada fonte no XGBoost completo**, aumento do RMSE ao retirá-la, com `CV` 0 / 0,25 / 0,5:
+
+| Desfecho | Sensores | Sem os sensores | Sem a chuva | Sem os atributos da rede |
+|---|---|---|---|---|
+| (a) | 5 | +55 / +84 / +113% | +27 / +24 / +20% | +1,0 / +0,9 / +0,8% |
+| (a) | 1% | +63 / +96 / +132% | +12 / +11 / +10% | +0,9 / +0,6 / +0,8% |
+| (a) | 10% | +68 / +102 / +135% | +6 / +4 / +1% | +1,1 / +1,6 / +1,3% |
+| (b) | 5 | +103 / +159 / +211% | −7 / −2 / −2% | +0,1 / +1,1 / +0,1% |
+| (b) | 1% | +87 / +138 / +187% | −12 / −8 / −7% | +1,1 / +1,2 / +0,6% |
+| (b) | 10% | +72 / +106 / +141% | −7 / −8 / −10% | −0,3 / +0,4 / +0,2% |
+
+- Os sensores são a fonte que mais acrescenta nas 18 combinações.
+- Em (a), a chuva perde valor quando há mais sensores e quando ela é mais imprecisa. Com 10%, o
+  `global_ridge` sem chuva erra 0,5% a 1,2% menos que com chuva.
+- Em (b), retirar a chuva do XGBoost reduz o erro em todas as células.
+- Em (b), o XGBoost piora com mais sensores: 15,3, 16,7 e 19,3 cm com 5, 1% e 10% (`CV` 0,25). Hipótese, não
+  testada: ele só vê os 4 sensores mais próximos, e com mais sensores de superfície o de drenagem sai dessa lista.
+- O `global_ridge` não é sempre linear: a versão com kernel RBF foi escolhida em 3 das 9 combinações de dobra e
+  semente no Model_2 e em 1 das 9 no Model_1.
