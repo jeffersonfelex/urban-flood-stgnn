@@ -198,3 +198,9 @@ menos o UWO. Os 57 MD5 publicados pelas fontes coincidem com os do Drive. Faltam
 O UWO terminou às 22h36 do mesmo dia: `proveniencia_20261224_013649.csv` registra os 18 arquivos
 (120,6 GB). Os 14 SHA-256 publicados coincidem com os do Drive; a fonte não publica o hash dos outros
 quatro, todos pequenos. No total há 177 de 181 arquivos, e só faltam os quatro listados acima.
+
+Em 25/12/2026 os quatro arquivos continuavam faltando: a célula 1 do notebook esperava o login da conta.
+
+Cópia local de parte do Blue Heart (esgoto, chuva, rede e índice), em
+`C:\Users\matur\urban-flood-work\datasets\blue_heart`, tirada do Drive com `rclone copy`. Examinada só na
+estrutura; as regras de uso estão em [real_data_protocol.md](real_data_protocol.md), à espera de aprovação.

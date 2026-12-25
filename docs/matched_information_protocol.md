@@ -447,6 +447,50 @@ pesos ficam gravados e nenhuma é refeita depois de vista. Declarar no artigo.
 perda, épocas, regra de convergência, métricas, regra de decisão e teto de 40 h. A comparação usa a
 mesma precisão (`float32`) nas três variantes.
 
+## Emenda 4 (controle com vizinhos euclidianos, à espera de aprovação)
+
+Escrita em 25/12/2026, **depois** de ver o resultado da segunda pergunta e antes de treinar qualquer
+rede deste controle. É o controle opcional previsto no protocolo. A regra passou em (b), com o aviso de
+convergência, e não em (a).
+
+**Pergunta.** `graph_real` erra 0,19 cm menos que `graph_rewired` em (b). A religação destrói os canos
+reais e também a proximidade: o comprimento mediano dos canos passa de 97 m para cerca de 1.000 m. O ganho
+vem do traçado real dos canos ou só de ligar poços próximos?
+
+**Construção de `graph_near`.**
+
+- Drenagem: os canos são trocados pela árvore geradora mínima euclidiana dos poços. As duas redes reais são
+  árvores, então o número de ligações é o mesmo (16 e 197), sem nenhum parâmetro para escolher.
+- Canos reais que já estão na árvore ficam como estão. Os outros recebem as ligações que faltam, a mais
+  curta com a mais curta, com sentido sorteado por semente. Os atributos ficam na posição, como na religação.
+- Troca drenagem–superfície: cada poço liga-se à célula mais próxima. A superfície não muda.
+
+**Alcance, medido só na estrutura.** Mudam 41% dos canos do Model_2 e 25% dos do Model_1 (4 de 16). Na troca,
+o Model_2 muda em 5% dos poços e o Model_1 em nenhum: os poços já estavam ligados à célula mais próxima. O
+controle testa, portanto, o traçado dos canos, e só na parte que difere da vizinhança. Uma diferença
+pequena é o resultado mais provável.
+
+**Treino.** 9 redes (3 dobras × 3 sementes), com arquitetura, inicialização, lotes, perda, base e 15 épocas
+iguais às de `graph_real`. A base é refeita e precisa reproduzir a gravada. A convergência usa a mesma regra
+e é registrada antes dos escores. As redes e os escores anteriores só são lidos; tudo fica em `near/`.
+
+**Leitura**, só para (b), na célula primária, com intervalos de 97,5% por família (duas comparações),
+semente 7 e 10.000 repetições. Vale a primeira linha que se aplicar:
+
+1. **O traçado real acrescenta além da proximidade:** `graph_real` − `graph_near` todo abaixo de zero.
+2. **O traçado real é pior que a proximidade:** a mesma diferença toda acima de zero.
+3. **A proximidade reproduz o ganho:** essa diferença inclui zero e `graph_near` − `graph_rewired` fica todo
+   abaixo de zero. Não há então evidência de que o traçado real acrescente.
+4. **Inconclusivo:** os demais casos.
+
+(a) é relatado só como descrição. A leitura da segunda pergunta **não muda** com este controle, e o aviso de
+convergência vale também para ele. Com três sementes, os intervalos não cobrem a variação entre treinos.
+Mesmo na leitura 1, nada é atribuído à hidráulica além do traçado dos canos.
+
+**Custo.** 9 × 15 épocas de cerca de 204 s são 7,7 h, mais cerca de 1,2 h para refazer as bases e alguns
+minutos de avaliação, só na célula primária. O estudo gastou cerca de 29 h até aqui; com o controle ficaria
+perto de 38 h, abaixo do teto de 40 h. Código: `matched_near.py`, sem alterar o código congelado.
+
 ## Notas de implementação
 
 Escritas em 22/12/2026, com o código e antes de qualquer escore. Fixam pontos que o texto

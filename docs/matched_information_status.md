@@ -2,6 +2,10 @@
 
 > **Atualização de 25/12/2026:** protocolo aprovado e estudo avaliado. Os resultados estão nas seções
 > "Resultado principal" e "Segunda pergunta", no fim. O texto abaixo registra o estado de 22/12.
+>
+> Escritos e **à espera de aprovação**, sem treino nem escore: a Emenda 4 do
+> [protocolo](matched_information_protocol.md) (controle com vizinhos euclidianos) e as regras do
+> [teste com dados medidos](real_data_protocol.md).
 
 A Etapa 1 de [prompts/matched_information.md](prompts/matched_information.md) está
 **incompleta**. Os achados foram conferidos. Faltam a literatura, o protocolo e a
