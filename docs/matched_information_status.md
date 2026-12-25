@@ -1,5 +1,8 @@
 # Informação pareada: estado em 22/12/2026
 
+> **Atualização de 25/12/2026:** protocolo aprovado e estudo avaliado. Os resultados estão nas seções
+> "Resultado principal" e "Segunda pergunta", no fim. O texto abaixo registra o estado de 22/12.
+
 A Etapa 1 de [prompts/matched_information.md](prompts/matched_information.md) está
 **incompleta**. Os achados foram conferidos. Faltam a literatura, o protocolo e a
 revisão pelo `research-integrity-reviewer`. **Nenhum escore pode ser calculado antes
@@ -258,3 +261,74 @@ leitura usa só a perda de treino (`networks/convergence.json`); nenhum escore d
 - **Decisão do usuário, 23/12/2026**, antes de abrir qualquer escore das redes e com 16 delas prontas (4 fora
   da regra): a regra de convergência fica como está, sem emenda e sem épocas extras, e todas as leituras do
   grafo levam o aviso. A avaliação está autorizada assim que o treino e o mapa terminarem.
+
+## Segunda pergunta: resultado do grafo, 25/12/2026
+
+O mapa (450 ajustes) terminou às 23h48 de 24/12 e a avaliação das 27 redes, à 1h09 de 25/12, cada um sem
+erro. Resultado em `decision.json`, com o código do commit `7d63910`. Célula primária: 1% de sensores, `CV`
+0,25, 30 min. O melhor método sem grafo nas dobras de decisão é o `global_ridge`, nos dois desfechos.
+Intervalos de 97,5% por família.
+
+| | (a) todos os nós | (b) drenagem do Model_2 |
+|---|---|---|
+| `graph_real`, RMSE em cm | 2,93 | 12,44 |
+| `graph_rewired` | 2,94 | 12,63 |
+| `no_messages` | 2,96 | 12,80 |
+| `global_ridge` | 2,99 | 13,22 |
+| Redução contra o `global_ridge` | 2,1% [1,2; 3,0] | 5,9% [4,0; 7,8] |
+| Diferença contra `graph_rewired`, cm | −0,016 [−0,026; −0,004] | −0,19 [−0,26; −0,12] |
+| Diferença contra `no_messages`, cm | −0,031 [−0,049; −0,015] | −0,36 [−0,53; −0,22] |
+| **Leitura pela regra** | **ganho pequeno** (não conta como ajuda) | **regra cumprida, controle não convergido** |
+
+**"O grafo ajuda" não é declarado em nenhum dos dois desfechos.** Em (b) as três condições passaram, mas 13
+das 27 redes, entre elas controles, não convergiram pela regra. O aviso vale também para (a). Não convergidas:
+as três variantes da dobra 2 (sementes 19 e 43) e da dobra 3 (sementes 7 e 43), e `no_messages` da dobra 3
+com semente 19.
+
+**Conferência.** Tudo foi refeito a partir dos arquivos de escore, com outro código, outro sorteio e 40.000
+reamostras: estimativas iguais e limites com diferença de até 0,03 ponto percentual. A base avaliada junto com as redes
+repete o `global_ridge` com diferença máxima de 2×10⁻¹⁰ m. Não há escore repetido ou inválido, e nenhuma
+família cruza dobras.
+
+**De onde vem o ganho de 5,9% em (b)** (descritivo):
+
+- A rede sem mensagens já erra 3,2% menos que o `global_ridge`. As mensagens tiram mais 2,8% do erro que sobra,
+  e as ligações reais, só **1,5%** (0,19 cm) em relação às religadas. Mais da metade do ganho não depende
+  das mensagens.
+- Contra a rede religada, `graph_real` ganha em 26 de 30 eventos, mas a vantagem se concentra na
+  semente 7: 3,4%, 0,6% e 0,5% nas sementes 7, 19 e 43. Em 2 das 9 combinações de dobra e semente ela é
+  negativa. O intervalo só cobre a variação entre famílias, não a de treinos e sorteios de sensores.
+- Contra o `global_ridge`, o ganho aparece nas nove combinações (1,7% a 9,1%), mas a média passa de 5% só
+  nas dobras 2 e 3 (6,1% e 7,2%; na dobra 1, 4,9%) e nas sementes 7 e 19 (8,5% e 5,3%; na 43, 4,1%).
+- Nas quatro combinações em que as três variantes convergiram, os ganhos são de 6,4%, 1,8% e 3,0% contra
+  `global_ridge`, `graph_rewired` e `no_messages`. Nas outras cinco, 6,0%, 1,4% e 2,0%. O recorte não sugere
+  que a falta de convergência tenha criado o ganho, mas não substitui a regra.
+
+**Onde o ganho não aparece** (descritivo, 30 min):
+
+- Fora da drenagem do Model_2 a mudança contra o `global_ridge` fica entre −0,5% e +0,4% (drenagem do Model_1 e
+  superfície das duas redes).
+- No mapa, a rede só supera com folga o melhor método sem grafo com 1% de sensores. A tabela traz a redução do
+  RMSE com `CV` 0 / 0,25 / 0,5; negativo quer dizer que a rede erra mais.
+
+| Sensores | (a) | (b) | Melhor sem grafo |
+|---|---|---|---|
+| 0 | −12,5 / −10,2 / −8,5% | −18,5 / −11,5 / −6,1% | `rain_only` |
+| 5 | −9,4 / −11,9 / −13,7% | −41,1 / −49,4 / −54,6% | `xgb_near` |
+| 1% | +2,0 / +2,1 / +1,8% | +6,3 / +5,9 / +5,4% | `global_ridge` |
+| 10% | +0,1 / −0,1 / −0,4% | +0,9 / +0,4 / −0,2% | `global_ridge` |
+
+- Com 0 ou 5 sensores a rede parte de uma base fraca: a base foi escolhida no piloto para 1% e vale para o mapa
+  todo. A célula primária também recebeu metade do treino. As outras células não provam que o grafo não
+  ajuda ali; mostram que esta rede não serve para elas.
+- Em 15 e 60 min o ganho em (b) é de 5,1% e 4,2%.
+
+**O que pode ser escrito:** com 1% de sensores, a correção por rede reduz em 5,9% o erro do melhor método sem
+grafo na drenagem do Model_2; a parte ligada à vizinhança real é de cerca de 1,5%, e os controles não convergiram pela
+regra. Não se atribui ganho à hidráulica: a religação também destrói a proximidade espacial. O controle opcional
+com vizinhos euclidianos (9 treinos) exigiria emenda antes de rodar e cerca de 8 h de GPU.
+
+SHA-256: `decision.json` `abb0eb429bf61d87382a943659803f1886b4b6fb91db2eb14fc4c8a12317e1cb`,
+`contrasts.json` `6015e7abdf971a77d904fd7d3e5ef7cea46d548175dc5d4adfdc75dd67e12727`,
+`map_description.json` `5620673db788b9128fd5d91303167ee32a90f8ee32d7408aee002aff2bd7693f`. A pasta da execução
+(1,2 GB) existe só neste computador, sem backup.
