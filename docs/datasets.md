@@ -199,8 +199,21 @@ O UWO terminou às 22h36 do mesmo dia: `proveniencia_20261224_013649.csv` regist
 (120,6 GB). Os 14 SHA-256 publicados coincidem com os do Drive; a fonte não publica o hash dos outros
 quatro, todos pequenos. No total há 177 de 181 arquivos, e só faltam os quatro listados acima.
 
-Em 25/12/2026 os quatro arquivos continuavam faltando: a célula 1 do notebook esperava o login da conta.
+**Cópia completa em 25/12/2026:** `proveniencia_20261225_233129.csv` registra 163 de 163 arquivos, sem falhas, e
+trouxe os quatro que faltavam. O Drive tem agora os 181 arquivos (145,17 GB). Os 58 hashes publicados
+pelas fontes neste registro coincidem com os do Drive. `chuva_14712_ate_2010.csv` tem só o cabeçalho, porque a
+fonte não tem leituras desse sensor até 2010.
 
 Cópia local de parte do Blue Heart (esgoto, chuva, rede e índice), em
 `C:\Users\matur\urban-flood-work\datasets\blue_heart`, tirada do Drive com `rclone copy`. Examinada só na
-estrutura; as regras de uso estão em [real_data_protocol.md](real_data_protocol.md), à espera de aprovação.
+estrutura até então; as regras de uso estão em [real_data_protocol.md](real_data_protocol.md).
+
+**Formato único, 25/12/2026.** `scripts/convert_measured_levels.py` leva Blue Heart, UWO, Bellinge e Lombardia ao
+mesmo passo de 15 min, em `C:\Users\matur\urban-flood-work\datasets\medidos_15min`, com o SHA-256 de cada saída
+num `.json` ao lado. Do UWO, uma célula do notebook extrai só nível e chuva dos bancos de cada ano para
+`uwo_extrato`, no Drive; a tabela `person`, com nomes e e-mails, não é extraída.
+
+Uma auditoria da conversão achou seis defeitos, corrigidos antes de calcular qualquer erro de previsão: canos paralelos
+somados na distância pela rede, um sensor parado e ecos falsos na UWO, chuva de Bellinge espalhada antes da basculada, um
+degrau falso de 40 mm num medidor de Bellinge e leituras acima de 10 m no Blue Heart. Depois disso, as distâncias pelos
+canos foram refeitas por outro programa em 3.684 pares, sem diferença, e nenhuma chuva de Bellinge ficou adiantada.

@@ -10,6 +10,22 @@ Esta atualização é documental: não inicia treino, transferência de arquivos
 publicação de dados ou merge. Consultar evidências antes de informar progresso.
 Datas nos nomes das execuções identificam sua criação, não o estado atual.
 
+### Estudos atuais (25/12/2026, ramo `feature/matched-information`)
+
+Alvo escolhido pelo usuário: 42º IAHR World Congress, Bari, 28/06 a 02/07/2027, com resumo até 15/01/2027.
+O ramo só tem commits locais: push, PR e merge dependem de autorização do usuário.
+
+- **Informação pareada, em simulações: avaliada.** Regras em `docs/matched_information_protocol.md` e resultados em
+  `docs/matched_information_status.md`. Usa só o treino de `ufb_all`; validação, teste, Model_03 e Model_04
+  continuam fechados para esse estudo. O controle da Emenda 4 (`matched_near.py`) está autorizado.
+- **Dados medidos em quatro cidades: em andamento.** Regras em `docs/real_data_protocol.md`, conversor em
+  `scripts/convert_measured_levels.py` e estudo em `src/urban_flood_stgnn/measured.py`. O teste de cada cidade abre
+  uma só vez, depois do commit de `docs/real_data_choice.json`. Nunca misturar esses dados às simulações.
+- Dados e execuções ficam em `C:\Users\matur\urban-flood-work` (`datasets`, `runs`), só nesta máquina. As fontes medidas
+  têm cópia conferida no Google Drive (`docs/datasets.md`).
+- Os programas dos dois estudos recusam rodar com regras ou código fora de commit. Não editar `src`, `scripts`,
+  `configs` nem os protocolos enquanto uma execução estiver ativa.
+
 ### Localização dos dados e preservação dos resultados
 
 - Em 30/11/2026, a base canônica está em `data/processed/ufb_all`. Ela contém
@@ -272,8 +288,8 @@ após remontar o Drive); não há cópia local.
 6. Tabelas, figuras e rascunho do manuscrito consolidados em 04/12/2026
    (`scripts/consolidate_external_results.py`, `paper/`). Título revisto e
    introdução com 5 referências lidas (estado em `docs/literature.md`). Garzón 2024/2026
-   lidos pelo usuário e citados (04/12); manuscrito no Overleaf para o IJCNN 2027. O plano de
-   trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
+   lidos pelo usuário e citados (04/12); manuscrito no Overleaf, escrito para o IJCNN 2027 antes da
+   mudança de alvo para o IAHR (22/12). O plano de trabalho em PDF foi produzido sem vínculo institucional; seu cronograma de
    seis meses é uma proposta, não um prazo de edital ou garantia de publicação.
 7. Estudo híbrido concluído em 07/12/2026: ST-GNN + correção residual XGBoost **não
    elegível**. Na validação, RMSE geral de 2,428 cm contra 2,410 cm do XGBoost isolado

@@ -447,7 +447,12 @@ pesos ficam gravados e nenhuma é refeita depois de vista. Declarar no artigo.
 perda, épocas, regra de convergência, métricas, regra de decisão e teto de 40 h. A comparação usa a
 mesma precisão (`float32`) nas três variantes.
 
-## Emenda 4 (controle com vizinhos euclidianos, à espera de aprovação)
+## Emenda 4 (controle com vizinhos euclidianos, autorizada em 25/12/2026)
+
+**Autorização.** O usuário incluiu este treino na lista do que queria que fosse feito ("quero que você faz [...]
+Treino extra do grafo: mostra se o ganho vem da rede de drenagem ou só da proximidade entre os pontos") e, depois
+de receber o pedido de aprovação, escreveu: "não tem problema se passar de 40 horas o treino". Isso foi lido
+como autorização. Ele não usou a palavra "aprovo", e a leitura foi informada na resposta.
 
 Escrita em 25/12/2026, **depois** de ver o resultado da segunda pergunta e antes de treinar qualquer
 rede deste controle. É o controle opcional previsto no protocolo. A regra passou em (b), com o aviso de
@@ -490,6 +495,13 @@ Mesmo na leitura 1, nada é atribuído à hidráulica além do traçado dos cano
 **Custo.** 9 × 15 épocas de cerca de 204 s são 7,7 h, mais cerca de 1,2 h para refazer as bases e alguns
 minutos de avaliação, só na célula primária. O estudo gastou cerca de 29 h até aqui; com o controle ficaria
 perto de 38 h, abaixo do teto de 40 h. Código: `matched_near.py`, sem alterar o código congelado.
+
+## Emenda 5 (fim do teto de 40 h, 25/12/2026)
+
+Por decisão do usuário ("não tem problema se passar de 40 horas o treino, o importante é escolher o melhor
+modelo"), o teto de 40 h deixa de valer daqui em diante. Nada do que já foi treinado, escolhido ou avaliado muda:
+as 27 redes continuam como estão. Treinar por mais tempo as 13 que não convergiram seria uma análise posterior ao
+resultado e exigiria emenda própria.
 
 ## Notas de implementação
 

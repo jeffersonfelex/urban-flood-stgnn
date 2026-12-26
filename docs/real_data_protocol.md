@@ -1,128 +1,196 @@
-# Protocolo: teste com dados medidos (Blue Heart, Eastbourne)
+# Protocolo: previsão com dados medidos em quatro cidades
 
-**Rascunho de 25/12/2026, à espera de aprovação.** Nenhum modelo foi ajustado e nenhum erro de
-previsão foi calculado com estes dados. Depois de aprovado, qualquer mudança vira emenda com data e
-motivo, escrita antes de ver novos erros. É um estudo separado: não altera a
+**Regras de 25/12/2026, escritas e commitadas antes de calcular qualquer erro de previsão com estes dados.**
+Substituem o rascunho que cobria só o Blue Heart (commit `b63c20e`). É um estudo separado: não altera a
 [informação pareada](matched_information_protocol.md) nem a solução congelada (`linear_trend`), e os dados
-medidos nunca são misturados às simulações no mesmo treino.
+medidos nunca entram no mesmo treino que as simulações.
 
-## Pergunta
+**Autorização.** Depois de receber o rascunho para aprovar, o usuário respondeu em 25/12/2026: "Faça o cálculo
+de erro de previsão", "Não seria mais interessante utilizamos todos os dataset que fizemos?", "Faça a etl de
+todos os datasets se for necessário para melhorar o modelo", "Utilize o melhor método sendo o modelo linear ou
+não linear" e "não tem problema se passar de 40 horas o treino, o importante é escolher o melhor modelo, seja
+ele linear, ou não linear quero o melhor modelo". Foi lido como ordem para calcular, com três mudanças: todas as
+cidades que servem à pergunta, escolha do melhor modelo e nenhum teto de tempo. O usuário não leu este texto
+final antes do commit.
 
-No estudo com simulações, os sensores foram a fonte que mais acrescentou onde não há medição, a chuva
-ajudou pouco ou não teve conclusão, e a rede deu cerca de 1%, sem conclusão. **Isso se repete numa rede de
-esgoto real, com medições reais de nível e chuva?**
+**Revisão.** Antes do commit, um agente conferiu a conversão e outro conferiu o código e estas regras. Apontaram seis
+defeitos nos dados convertidos e, no estudo, nove pontos a corrigir e 14 menores. Os 15 primeiros foram corrigidos; os
+menores foram corrigidos ou declarados aqui. Nenhum erro de previsão tinha sido calculado.
 
-O que está sendo previsto é o nível dentro do esgoto, não a água na rua.
+## Perguntas
+
+Num ponto de onde o medidor foi retirado:
+
+1. Com que erro o melhor modelo prevê o nível 15, 30 e 60 min à frente?
+2. O que vale mais, a leitura dos outros sensores ou a chuva? Nas simulações foram os sensores.
+3. Escolher os vizinhos pelo caminho dos canos é melhor que pela linha reta?
+4. Treinar com as quatro cidades juntas é melhor que com uma só?
+
+O cenário é uma campanha temporária: todos os pontos são medidos por um a quatro anos e depois só alguns
+continuam. O que se prevê é o nível dentro do esgoto ou do rio, não a água na rua.
 
 ## Dados
 
-[Blue Heart](https://doi.org/10.5281/zenodo.20699635) (CC BY 4.0): 398 medidores de nível no esgoto, 15
-pluviômetros, poços e canos da rede. Passo de 15 min.
+| Cidade | O que mede | Treino | Teste | Medidores | Eventos no treino | Eventos no teste |
+|---|---|---|---|---:|---:|---:|
+| Eastbourne, Reino Unido (Blue Heart) | esgoto | 01/07/2024 a 30/06/2025 | 01/07/2025 a 30/04/2026 | 73 | 43 | 43 |
+| Fehraltorf, Suíça (UWO) | esgoto | 2019 e 2020 | 2021 | 11 | 105 | 49 |
+| Odense, Dinamarca (Bellinge) | esgoto | 12/05/2015 a 31/12/2018 | 01/01/2019 a 11/10/2020 | 5 | 163 | 84 |
+| Milão, Itália (ARPA Lombardia) | rios urbanos | 2019 a 2021 | 2022 a 2024 | 5 | 94 | 87 |
 
-**O que já foi visto antes destas regras:**
+As fontes e licenças estão em [datasets.md](datasets.md). Ficam de fora os conjuntos em que não dá para esconder
+um ponto e prevê-lo pelos outros: Luleå e Graz medem um só local; o FloodNet só publica as curvas dos eventos
+acima de 10 mm, sem chuva; as passagens inferiores italianas são uma lista de ocorrências, sem série de nível.
 
-- de todo o período: falhas, marcas de qualidade, chuva total dos eventos e a distribuição geral dos níveis,
-  sem separar datas;
-- só do ano de treino: amplitude dos níveis, variação em 30 min e relação com a chuva;
-- só da estrutura: 307 dos 398 medidores têm poço correspondente na rede.
+**Preparação** (`scripts/convert_measured_levels.py`), igual nas quatro cidades:
 
-**Preparação:**
+- Passos de 15 min, em UTC. O nível no instante T é a última leitura entre T − 15 min e T; a chuva é a soma no
+  mesmo intervalo. Nada é interpolado e nenhuma leitura entra num passo anterior a ela.
+- Quando a fonte não diz a que lado do intervalo a chuva se refere, vale o lado mais tarde. Em Bellinge a fonte
+  espalha cada 0,2 mm pelos minutos anteriores à basculada; aqui ele volta ao minuto dela. Assim a chuva nunca
+  chega antes da hora.
+- Códigos de falha e leituras além de 10 m são retirados. As que a fonte põe em dúvida podem servir de entrada,
+  porque na hora ninguém saberia, mas nunca de alvo. O mesmo vale para uma leitura que fica igual por um dia ou
+  mais: o sensor parou ou o cano está vazio.
+- **Nível usual.** O zero de cada medidor é arbitrário e muda com a manutenção. Por isso tudo é medido em relação à
+  mediana do próprio medidor nos 30 dias antes do evento, com ao menos 7 dias de leituras. O alvo é a subida
+  acima desse nível. No ponto escondido ele só define o zero da avaliação e nunca é mostrado ao modelo.
 
-- O nível no instante T é a última leitura entre T − 15 min e T. Nunca uma leitura posterior. A chuva é
-  somada no mesmo intervalo.
-- O zero de cada medidor é desconhecido. Só interessa a diferença para a média do próprio medidor.
-- 23,5% das leituras são negativas e vêm marcadas como suspeitas pela fonte. São aceitas, porque o zero é
-  arbitrário. Leituras com salto acima de 100 mm/min, constantes por mais de 6 h ou marcadas como ruins não
-  servem de alvo.
-- A marca "constante por mais de 6 h" depende do futuro. Por isso ela não é usada para filtrar as entradas.
+**O que já foi visto antes destas regras**, sem calcular nenhum erro de previsão:
 
-## Partições
+- Blue Heart: falhas, marcas de qualidade, chuva dos eventos e distribuição geral dos níveis do período todo;
+- Bellinge: cobertura por ano, distribuição geral dos valores brutos de todos os anos e, por acidente, duas leituras
+  do teste;
+- Lombardia: cobertura, códigos de falha, mínimo, mediana e máximo dos arquivos de 2011 a 2024, chuva por ano;
+- UWO: os níveis de 2019 e 2020; de 2021, só contagens e a chuva total;
+- nas quatro, as datas dos eventos do teste, quantos têm medidores funcionando e quantas leituras a conversão retira;
+- só no treino: amplitude, correlação entre medidores, atraso entre chuva e nível. No Blue Heart e em Bellinge, os
+  modelos foram ajustados no treino para medir o tempo de máquina, sem olhar o erro.
 
-| Parte | Período | Eventos ≥ 5 mm | Com metade dos medidores ou mais |
-|---|---|---:|---:|
-| Treino | 01/07/2024 a 30/06/2025 | 43 | 38 |
-| Teste | 01/07/2025 a 30/04/2026 | 41 | 35 |
+## Eventos, medidores e sorteios
 
-- **Evento:** chuva mediana dos pluviômetros, unindo trechos separados por menos de 12 h secas, com total de
-  5 mm ou mais. A janela vai do primeiro passo com chuva até 6 h depois do último.
-- Entram os eventos em que ao menos metade dos medidores escolhidos tem 90% das leituras.
-- Uma previsão a cada 30 min, para 15, 30 e 60 min à frente. Nenhuma chuva futura.
-- Escolher só eventos de 5 mm ou mais usa o total final da chuva. O resultado vale para esses eventos.
+Tudo é definido só com o treino.
 
-**Medidores, escolhidos só com o ano de treino:** leituras em 90% dos instantes de ao menos 80% dos
-eventos; poço na rede; e percentil 99 ao menos 50 mm acima da mediana nos eventos. São 88 na contagem
-preliminar. A lista final é gravada antes de qualquer ajuste.
+- **Chuva da cidade:** mediana dos pluviômetros com registro em 90% do treino ou mais. Um pluviômetro sem registro
+  recebe a mediana dos outros.
+- **Evento:** 5 mm ou mais, juntando chuvas separadas por até 12 h secas. A janela vai do primeiro passo com
+  chuva até 6 h depois do último. Não entram eventos nos primeiros 7 dias da série. Um evento que cruzasse a data de
+  corte seria partido nela; nenhum cruza.
+- **Previsões:** a cada 30 min, para 15, 30 e 60 min à frente. No treino, o intervalo cresce até caber em 5.000
+  instantes. Nenhuma chuva futura.
+- **Medidores:** só entram os que cumprem tudo isto no treino:
+  - leitura válida em 90% dos instantes de ao menos 75% dos eventos. Com 80%, quatro eventos em que a telemetria do
+    Blue Heart inteira falhou tirariam 32 medidores;
+  - o nível responde à chuva: o P99 nos eventos fica ao menos 50 mm acima do P99 com 24 h sem chuva;
+  - a subida (P99 menos mediana) não é menor que a descida (mediana menos P1);
+  - está ligado à rede, nas cidades que a publicam;
+  - um só a cada 25 m, o mais completo.
+- **Quem fica escondido.** No Blue Heart: 10 sorteios de 5, 10 e 20 sensores, em conjuntos encaixados, e
+  avaliação nos que ficam escondidos mesmo com 20. Nas outras, com menos de 20 medidores: um escondido por vez,
+  com todos os outros como sensores.
+- **Célula principal:** 30 min à frente, com 10 sensores no Blue Heart e todos menos um nas outras.
 
-**Sensores:** de 0, 5, 10 ou 20 medidores, em conjuntos encaixados, com 10 sorteios (sementes 1 a 10). Os
-outros ficam ocultos. A avaliação usa só os que continuam ocultos com 20 sensores, iguais para todos os
-métodos.
+## Entradas
 
-O cenário é uma campanha temporária: todos são medidos por um ano e depois só alguns continuam. Um medidor
-oculto entra com sua média do treino, nunca com leituras do evento previsto.
-
-## Informação e métodos
-
-| Informação na emissão | Quem recebe |
+| Informação | O que entra |
 |---|---|
-| Média do medidor no treino, coordenadas, cota do terreno, tipo de rede, largura e declividade do cano, hora do dia | todos |
-| Chuva: último passo; médias de 30, 60 e 180 min; total e tempo desde o início; total de 7 dias. Média da rede e dos 3 pluviômetros ativos mais próximos | versões com chuva |
-| Nível atual e variação em 30 e 60 min nos sensores | versões com sensores |
+| todas as versões | hora do dia, fim de semana e o passado do próprio medidor **no treino** (média, variação e relação com os outros) |
+| sensores | leitura atual, variação em 30 min e em 2 h e diferença para a média do último dia; uma leitura vale por até 1 h |
+| chuva | total dos últimos 15 min a 7 dias, em dez janelas, e o total de cada pluviômetro em 1 h e 3 h |
 
-| Método | O que muda |
-|---|---|
-| `climatology` | média do medidor no treino; piso |
-| `rain_only` | XGBoost sem sensores |
-| `xgb_near_norain` | XGBoost sem chuva, com os 4 sensores mais próximos em linha reta |
-| `xgb_near` | XGBoost com chuva e os 4 sensores mais próximos em linha reta |
-| `xgb_pipe` | igual, com os 4 sensores mais próximos **pelos canos**, a distância pelo caminho e a posição: a montante, a jusante ou em outro ramo |
-| `global_ridge` | todos os sensores e a chuva média; descritivo |
+Cada modelo é ajustado em três versões: só chuva, só sensores e os dois. A leitura do medidor escondido nunca
+entra. Há duas diferenças entre os modelos. Das somas de 1 h e 3 h, o XGBoost recebe só as do pluviômetro mais
+próximo. E um sensor sem leitura recebe o valor esperado pelos outros no `linear` e no `kernel`, é trocado pelo
+vizinho seguinte no XGBoost e é marcado como ausente na rede.
 
-- Um sensor sem leitura há mais de 1 h está fora do ar: o XGBoost usa o próximo mais perto, e a ridge recebe
-  a média do treino.
-- Hiperparâmetros: a grade de 8 do estudo principal, escolhida no treino em 4 blocos seguidos de eventos,
-  por método e semente, na célula primária, e reutilizada nas outras.
-- **Sem rede neural de grafo.** São 38 eventos de treino numa só rede. O `xgb_pipe` testa o caminho pelos
-  canos, não as mensagens. Incluir uma rede exigiria outra aprovação.
+## Candidatos
 
-## Desfecho e leitura
+| Nome | Tipo | O que é | Variantes comparadas |
+|---|---|---|---:|
+| `linear` | linear | regressão ridge, uma por medidor | 18: penalidade, com ou sem a variação recente |
+| `kernel` | não linear | a mesma regressão mais um núcleo gaussiano; alvo que falta no treino recebe o valor da regressão | 36 |
+| `trees` | não linear | XGBoost com os cinco sensores vizinhos mais úteis | até 12: ordem dos vizinhos, profundidade, árvores |
+| `trees_all` | não linear | o mesmo, treinado com as quatro cidades, com peso igual | 2 |
+| `network` | não linear | rede recorrente (GRU) que lê as últimas 12 h; média de 3 sementes | 10 durações de treino |
+| `mean` | combinação | média de `linear`, `kernel`, `trees` e `network` | – |
 
-**Célula primária:** 10 sensores, 30 min.
+No `trees_all` saem do treino as chuvas das outras cidades que coincidem com um evento a prever.
 
-**Erro:** RMSE de cada medidor no evento, dividido pelo desvio-padrão dele no treino; média dos medidores,
-depois dos sorteios, com peso igual por evento. Sem essa divisão, poucos medidores com variação de mais de
-2 m decidiriam tudo. O erro em cm também é relatado.
+**Sem rede de grafo.** No Blue Heart seriam 14.843 poços para 73 medidores. Nas simulações, em que o
+nível de todos os pontos é conhecido no treino, o ganho do grafo foi de 2% no geral e 6% na drenagem, e parte das
+redes não convergiu. Aqui a rede de canos entra pela ordem dos vizinhos no `trees`.
 
-**Contribuição** é quanto o erro sobe ao retirar uma fonte:
+## Escolha do modelo
 
-| Fonte | Comparação |
-|---|---|
-| Sensores | `rain_only` contra `xgb_near` |
-| Chuva | `xgb_near_norain` contra `xgb_near` |
-| Caminho pelos canos | `xgb_near` contra `xgb_pipe` |
+- **Erro:** RMSE de cada medidor escondido no evento, dividido pelo desvio-padrão dele nos eventos do treino; média
+  dos medidores e sorteios, depois dos eventos, com peso igual. Conta o par com alvo em metade dos instantes e o
+  evento com metade dos pares. O erro em mm também é relatado.
+- O treino é dividido em quatro blocos seguidos de eventos. Cada bloco é previsto por modelos ajustados nos
+  outros três.
+- **Em cada cidade e versão vence o menor erro na célula principal**, linear ou não. As variantes do `trees` são
+  escolhidas só nela; as dos outros, em cada número de sensores e horizonte.
+- **Modelo geral:** o de menor erro médio nas quatro cidades, na versão com sensores e chuva. A cidade com o maior
+  erro pesa mais.
+- Enquanto o teste de todas as cidades estiver fechado, novas variantes podem ser acrescentadas, com data e motivo
+  neste arquivo, para todas as cidades e versões e numa pasta nova.
+- A escolha fica em `real_data_choice.json`, commitada antes de abrir o teste. Os erros desta etapa são os menores
+  entre muitas variantes e não são relatados como desempenho.
 
-- Três intervalos de 98,33%, reamostrando as semanas dos eventos, semente 7, 10.000 repetições.
-- **Acrescenta:** intervalo todo acima de zero. Se a estimativa for menor que 5%, é "ganho pequeno".
-- **Atrapalha:** todo abaixo de zero. **Sem conclusão:** inclui zero.
-- **Concorda com as simulações** se os sensores acrescentam e a estimativa deles supera a da chuva. Só se
-  compara a direção: medidores, passo, métrica e proporção de sensores são outros.
-- O resto (número de sensores, horizontes, ridge, cm, estação do ano, semana trocada por mês) é descritivo.
+## Teste, uma única vez
 
-O caminho pelos canos e a linha reta escolhem em média 71% dos mesmos sensores. Uma diferença pequena é o
-resultado mais provável.
+Depois que o teste de uma cidade abre, nada muda em nenhuma: modelos, medidores, eventos ou cidades. Todos os
+candidatos são ajustados no treino inteiro, avaliados e relatados, não só o escolhido. Duas referências: a **média do
+medidor por hora do dia** nos eventos do treino, que não usa nenhuma leitura nova, e a **última leitura do próprio
+medidor**, o mínimo que se teria com ele no lugar.
+
+| Comparação | Referência | Candidato |
+|---|---|---|
+| valor dos sensores | melhor modelo só com chuva | melhor com os dois |
+| valor da chuva | melhor modelo só com sensores | melhor com os dois |
+| sensores contra chuva | melhor modelo só com chuva | melhor só com sensores |
+| modelo escolhido contra o linear | `linear` | modelo escolhido |
+| canos contra linha reta | `trees`, vizinhos em linha reta | `trees`, vizinhos pelos canos |
+| quatro cidades contra uma | `trees` | `trees_all` |
+
+- Mede-se a redução do erro, em %, nos mesmos eventos da célula principal. O intervalo tem 95% corrigido para seis
+  comparações, ou seja, 99,2%. Sorteiam-se semanas, 50.000 vezes, semente 7. Como há de 25 a 65 semanas, as caudas
+  são alargadas pela distribuição t.
+- **Acrescenta:** intervalo todo acima de zero. **Acrescenta pouco:** o mesmo, com estimativa abaixo de 5%.
+  **Atrapalha:** todo abaixo de zero. **Sem conclusão:** inclui zero.
+- Só há conclusão geral se todas as cidades com a comparação tiverem a mesma leitura; "acrescenta" e "acrescenta
+  pouco" contam como a mesma. Senão, relata-se cidade a cidade. Onde o `linear` for o escolhido, o não linear conta
+  como sem ganho.
+- Relata-se também em quantos sorteios, ou em quantos medidores escondidos, o candidato erra menos.
+- Número de sensores, outros horizontes, erro em mm e estação do ano são descritivos.
 
 ## Ordem de execução
 
-1. Aprovação e commit deste texto.
-2. Código e testes: nenhuma leitura posterior à emissão nem de medidor oculto entra nas entradas.
-3. Gravar, com hash: eventos, medidores, sorteios e hiperparâmetros. Medir o tempo só com o treino. Teto de
-   4 h de CPU; se não couber, cair para 5 sorteios antes de abrir o teste.
-4. Commit do código. Só então abrir o teste, **uma vez**.
-5. Registrar o resultado como sair. Nenhum ajuste depois.
+1. Commit destas regras e do código, com os testes: nada posterior à emissão nem do medidor escondido entra.
+2. `measured choose`: comparação no treino. O programa recusa rodar com regras ou código fora de commit e recusa
+   reaproveitar resultado de outro código, dado, dispositivo (CPU ou GPU) ou lista de variantes.
+3. `measured freeze` e commit da escolha.
+4. `measured test`: abre o teste de cada cidade uma vez, com o mesmo código, dados e dispositivo da escolha. Ao abrir,
+   deixa a marca `real_data_test_CIDADE.txt` nesta pasta, e com ela nada mais pode ser escolhido nem repetido.
+5. Se o programa parar antes de gravar os erros, a falha é registrada aqui e corrigida sem mudar a escolha. Só então
+   a marca é apagada e o teste repetido.
+6. Registrar o resultado como sair, mesmo que seja negativo.
 
 ## Limites a declarar
 
-- Uma cidade, um período de teste de dez meses, com poucos eventos fortes: 12 passam de 20 mm.
-- Bombas e operação do esgoto mudam os níveis sem chuva, e isso não é informado aos modelos.
-- As falhas não são aleatórias. No primeiro trimestre de 2025, só 35 medidores têm 90% das leituras.
-- O nível da rede pode mudar com a estação, e um medidor oculto não tem como mostrar isso.
-- O artigo que descreve os dados ainda está em revisão ([essd-2026-569](https://doi.org/10.5194/essd-2026-569)).
+- São quatro cidades, e em duas há só cinco medidores.
+- O modelo precisa de uma campanha anterior no ponto escondido. Nada aqui vale para um ponto nunca medido, nem para os
+  pontos em que o nível quase não responde à chuva.
+- Prevê-se a subida acima do nível usual, não a cota da água.
+- Escolher eventos de 5 mm ou mais usa o total final da chuva. O resultado vale para esses eventos, e até a versão
+  só com sensores sabe que está dentro de um.
+- Bombas e operação mudam o nível sem chuva, e os modelos não sabem disso.
+- Supõe-se que cada leitura chega na hora. Um atraso de telemetria pioraria o resultado.
+- As falhas não são aleatórias, e a rede pode mudar entre o treino e o teste.
+- As perguntas 3 e 4 são respondidas só com o XGBoost. Os cinco vizinhos pelos canos e em linha reta coincidem em 79%
+  no Blue Heart e 89% na UWO: "sem conclusão" não quer dizer que os canos não importam.
+- `trees_all` mede se dados de outras cidades ajudam, não uma previsão possível na época: parte desse treino é
+  posterior ao início do teste, e em Bellinge todo ele é.
+- Na escolha, cada bloco tem treino antes e depois dele; no teste, o treino é sempre anterior.
+- Os intervalos não cobrem a variação entre treinos, entre sorteios de sensores nem entre cidades.
+- O artigo que descreve o Blue Heart ainda está em revisão
+  ([essd-2026-569](https://doi.org/10.5194/essd-2026-569)). A chuva de Bellinge só pode ter uso não comercial.

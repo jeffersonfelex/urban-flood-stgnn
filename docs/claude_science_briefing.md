@@ -1,58 +1,66 @@
 # Contexto para uma conversa no Claude Science
 
-Estado em 22/12/2026. Este arquivo resume o projeto para quem não viu as conversas
-anteriores. Em caso de dúvida, valem os arquivos citados.
+Estado em 25/12/2026. Este arquivo resume o projeto para quem não viu as conversas anteriores. Em caso de dúvida,
+valem os arquivos citados.
 
 ## Primeira mensagem (copie e cole, anexando este arquivo)
 
-> Responda em português. Anexei o contexto do meu projeto de previsão de alagamento
-> urbano com grafos. Quero preparar um artigo para o IJCNN 2027. Comece verificando
-> a literatura sobre a pergunta central (seção "Novidade"): leia os trabalhos
-> próximos e diga o que já foi feito, citando o que leu e até onde leu. Não invente
-> resultados, não altere o protocolo aprovado e me avise antes de propor
-> experimentos novos.
+> Responda em português. Anexei o contexto do meu projeto de previsão de alagamento urbano. Quero preparar um resumo
+> para o 42º IAHR World Congress (Bari, 2027). Comece verificando a literatura sobre a pergunta central: leia os
+> trabalhos próximos e diga o que já foi feito, citando o que leu e até onde leu. Não invente resultados, não altere
+> as regras já commitadas e me avise antes de propor experimentos novos.
 
 ## Projeto
 
-- Repositório: https://github.com/jeffersonfelex/urban-flood-stgnn, ramo
-  `codex/sparse-sensing`.
-- Previsão de profundidade de alagamento 15, 30 e 60 minutos à frente, em grafos
-  de drenagem e superfície acoplados (UrbanFloodBench, **simulações**, não
-  observações de campo). Sem chuva futura.
+- Repositório: https://github.com/jeffersonfelex/urban-flood-stgnn. Os estudos abaixo estão no ramo
+  `feature/matched-information`, só com commits locais.
+- Previsão 15, 30 e 60 minutos à frente, sem chuva futura.
+- Alvo: 42º IAHR World Congress, 28/06 a 02/07/2027. Resumo de até 300 palavras, em inglês, até 15/01/2027. Artigo
+  opcional, até 8 páginas, de 16/01 a 15/03/2027.
 
-## Pergunta central atual
+## Pergunta central
 
-Quando só parte da rede tem sensor, o grafo reduz o erro nos pontos sem sensor, em
-comparação com métodos sem grafo que recebem as mesmas medições?
+Com poucos sensores e chuva incerta, o que mais ajuda a prever alagamento onde não há medição: a chuva, os sensores ou
+a rede de drenagem? E uma rede neural de grafo extrai algo que um modelo sem grafo não extrai?
 
-## O que já foi feito
+## Estudo em simulações: avaliado
 
-- Com todos os pontos medidos, o grafo não se mostrou superior a métodos simples.
-- Transferência para duas redes novas (só superfície), RMSE em cm a 15/30/60 min:
+Regras em [matched_information_protocol.md](matched_information_protocol.md), resultados em
+[matched_information_status.md](matched_information_status.md). São simulações hidráulicas do UrbanFloodBench, com chuva
+uniforme no espaço, não observações de campo. Só o treino foi usado: 84 eventos em validação cruzada por família.
+
+| Célula principal: 1% de sensores, 30 min | (a) todos os nós | (b) drenagem do Model_2 |
+|---|---|---|
+| `graph_real`, RMSE em cm | 2,93 | 12,44 |
+| `global_ridge`, melhor sem grafo | 2,99 | 13,22 |
+| Redução do erro pelo grafo | 2,1% [1,2; 3,0] | 5,9% [4,0; 7,8] |
+| Leitura pela regra | ganho pequeno | regra cumprida, com aviso de convergência |
+
+- **"O grafo ajuda" não é declarado:** 13 das 27 redes não convergiram pela regra, e a vizinhança real dos canos responde
+  por cerca de 1,5% dos 5,9%.
+- Retirar os sensores do XGBoost quase dobra o erro (+96% em (a), +138% em (b)). A chuva dá +11% em (a), quase tudo de
+  um sorteio, e fica sem conclusão em (b). Os atributos de rede dão cerca de 1%, sem conclusão.
+- `global_ridge` nem sempre é linear: em 4 dos 18 ajustes foi escolhida a versão com núcleo gaussiano.
+- Falta o controle com vizinhos euclidianos (Emenda 4), autorizado em 25/12/2026.
+
+## Estudo com dados medidos: em andamento
+
+Regras em [real_data_protocol.md](real_data_protocol.md). Quatro cidades com nível e chuva medidos: Eastbourne (Reino
+Unido), Fehraltorf (Suíça), Odense (Dinamarca) e Milão (Itália). Cada medidor escondido é previsto pelos outros e pela
+chuva. O melhor modelo, linear ou não, é escolhido só no treino, e o teste abre uma vez.
+
+## Estudos anteriores
+
+- Com todos os pontos medidos, o grafo não superou métodos simples.
+- Transferência para duas redes novas, só na superfície. RMSE em cm a 15/30/60 min:
 
 | Rede | Persistência | Tendência linear |
 |---|---|---|
 | Model_04 (85 eventos) | 3,30 / 5,22 / 7,40 | 3,17 / 5,26 / 8,68 |
 | Model_03 (87 eventos) | 1,58 / 2,70 / 4,45 | 1,30 / 2,22 / 3,86 |
 
-- Híbrido ST-GNN + XGBoost: **não elegível**. Rodou duas vezes (CPU em 04/12 e GPU
-  em outra máquina), embora o manuscrito diga "execução única". Isso ainda precisa
-  ser corrigido.
-
-> Desenho em revisão: ver [matched_information_status.md](matched_information_status.md).
-> O experimento abaixo não deve ser iniciado.
-
-## Experimento em andamento
-
-- [sparse_sensing_protocol.md](sparse_sensing_protocol.md): aprovado, com emenda 1.
-- [sparse_sensing_run.md](sparse_sensing_run.md): roteiro. O treino roda na máquina
-  de casa e **ainda não começou**. Nenhum escore existe.
-- Sensores em 100%, 10% e 1% dos nós. Comparadores: climatologia, duas
-  interpolações, XGBoost com sensores próximos e o modelo sem mensagens (`gru`).
-- O grafo "ajuda" só se, com 10%, o erro for ao menos 5% menor que o de cada
-  comparador nos mesmos 2 de 3 horizontes, com intervalo de 95% abaixo de zero e
-  superfície também melhor.
-- Só o treino é usado. Validação e teste ficam fechados. Resultado exploratório.
+- Híbrido ST-GNN + XGBoost: **não elegível**. Rodou duas vezes (CPU em 04/12 e GPU em outra máquina), embora o
+  manuscrito diga "execução única". Isso ainda precisa ser corrigido.
 
 ## Novidade: o que se sabe
 
@@ -64,25 +72,15 @@ comparação com métodos sem grafo que recebem as mesmas medições?
 | C-STRIDE, arXiv 2609.39005 | campo de profundidade a partir de 6 estações | trechos principais |
 | Chu et al. 2026, doi 10.1016/j.wroa.2026.100636 | substituto do SWMM, entradas sem sensores | trechos principais |
 
-Grafo com poucos sensores **não é novo**. A contribuição pretendida é a avaliação:
-drenagem e superfície acopladas e comparadores fortes sem grafo.
+Grafo com poucos sensores **não é novo**. A contribuição pretendida é a avaliação: a mesma informação para todos os
+métodos, comparadores fortes sem grafo e, agora, dados medidos em mais de uma cidade.
 
-**Ainda não lidos:** texto completo dos dois He; Liu et al., *Water Research* 308,
-126917 (inferência com monitoramento esparso); PubMed 41997102.
-
-**Ideia proposta, não aprovada:** o grafo aprender o erro da interpolação dos
-vizinhos, em vez de prever a profundidade do zero. Só pode entrar no protocolo antes
-de qualquer resultado.
-
-## Prazos
-
-- IJCNN 2027: 31/01/2027, 4 a 6 páginas, revisão duplo-cega, declarar texto gerado
-  por IA.
-- Desenvolver até 23/01 e escrever de 24 a 31/01.
-- 10/01: se o experimento principal não estiver completo, submeter a versão atual
-  corrigida.
+**Lidos só em resumo ou prévia:** os dois He; Liu et al., *Water Research* 308, 126917 (monitoramento esparso); Zheng
+et al. 2026, *Water Research* 300, 125930, PubMed 41997102 (sensores esparsos e chuva incerta), o mais próximo. A lista
+completa está em [matched_information_protocol.md](matched_information_protocol.md) e [literature.md](literature.md).
 
 ## Regras de integridade
 
-Não abrir teste ou validação, não mudar critérios depois de ver resultados, não
-alegar significância, validação de campo nem ineditismo sem leitura completa.
+Não abrir validação, teste, Model_03 ou Model_04, não mudar critérios depois de ver resultados, não alegar significância,
+validação de campo nem ineditismo sem leitura completa. O resumo precisa dizer que os dados do estudo principal são
+simulações com chuva uniforme, e os agradecimentos, o uso de IA.
