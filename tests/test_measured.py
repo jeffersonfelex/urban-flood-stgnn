@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from urban_flood_stgnn import measured
+from urban_flood_stgnn import measured_extra as extra
 from urban_flood_stgnn.measured import Fit, Task
 
 ROOT = Path(__file__).parents[1]
@@ -282,6 +283,15 @@ def test_whole_study_runs_once_per_city(folder, tmp_path, monkeypatch):
     assert errors[f"both|{best}|10"][measured.MAIN] < errors["none|hourly mean|10"][measured.MAIN]
     assert "pipes" in report["blue_heart"]["reduction"]
     assert "pipes" not in report["bellinge"]["reduction"]
+    extra.main(arguments[:4])
+    more = json.loads((run / "extra.json").read_text("utf-8"))["cities"]
+    assert set(more) == set(report)
+    for name, found in more.items():
+        assert found["chosen"] == f"both|{report[name]['chosen']['both']}"
+        assert {k.rsplit("|", 1)[0] for k in report[name]["errors"]} == set(found["models"])
+        assert 0 < found["high_share"] < 0.5
+        assert found["models"][found["chosen"]]["auc"] > found["models"]["none|hourly mean"]["auc"]
+        assert np.isclose(sum(found["gain"]["both"][k] for k in ("rain", "sensors", "other")), 1)
     for stage in ("choose", "freeze", "test"):  # in any folder
         with pytest.raises(SystemExit, match="already opened"):
             measured.main([stage, arguments[0], str(tmp_path / "other"), *arguments[2:]])
@@ -290,3 +300,70 @@ def test_whole_study_runs_once_per_city(folder, tmp_path, monkeypatch):
 def test_intervals_widen_with_few_weeks():
     assert measured.tail(25) < measured.tail(65) < measured.tail(10**6)
     assert np.isclose(measured.tail(10**6), 0.05 / 12, rtol=1e-3)
+
+
+def one_storm():
+    """Two events of six emissions, seen by two gauges; levels above 50 call for a warning."""
+    truth = np.array([[0, 10, 60, 90, 40, 5], [0, 5, 20, 30, 20, 0]], float).ravel()
+    return np.stack([truth, truth + 1], axis=1), np.repeat([0, 1], 6)
+
+
+def summary(truth, forecast, event):
+    return extra.measures(truth, forecast, event, np.array([50.0, 50.0]), np.array([10.0, 10.0]))
+
+
+def test_perfect_forecast_gets_the_best_marks():
+    truth, event = one_storm()
+    found, peak, counts = summary(truth, truth.copy(), event)
+    assert found["nse_quartiles"] == [1, 1, 1] and found["auc"] == 1
+    assert found["recall"] == found["precision"] == found["csi"] == 1 and not peak.any()
+    assert counts.tolist() == [[4, 0, 0, 8], [0, 0, 0, 12]]
+
+
+def test_late_forecast_misses_the_peak_and_the_warning():
+    truth, event = one_storm()
+    late = np.concatenate([truth[:1], truth[:-1]])
+    found, peak, _ = summary(truth, late, event)
+    assert peak.tolist() == [30, 10] and found["peak_bias_mm"] == -20
+    assert found["peak_relative"] == 2
+    # Above 50 at steps 2 and 3, warned at 3 and 4: one hit, one false and one missed per gauge.
+    assert found["matrix"] == dict(hit=2, false=2, missed=2, quiet=18)
+    assert np.isclose(found["csi"], 1 / 3) and found["f1"] == found["recall"] == 0.5
+
+
+def test_mean_forecast_has_no_skill():
+    truth, event = one_storm()
+    found, _, _ = summary(truth, np.broadcast_to(truth.mean(axis=0), truth.shape), event)
+    assert np.allclose(found["nse_quartiles"], 0) and found["auc"] == 0.5
+    assert found["recall"] == 0 and found["precision"] is None
+
+
+def test_only_pairs_of_the_main_error_are_judged():
+    truth, event = one_storm()
+    truth = np.concatenate([truth, truth[:, :1]], axis=1)
+    truth[:4, 0] = np.nan  # one gauge with a third of the first event
+    truth[6:10, :2] = np.nan  # two of three gauges missing in the second event
+    kept = extra.judged(truth, event)
+    assert np.isnan(kept[:6, 0]).all() and np.isfinite(kept[:6, 1:]).all()
+    assert np.isnan(kept[6:]).all()
+
+
+def test_gain_comes_from_the_same_trees_and_columns(folder):
+    rows = measured.make_rows(measured.load(folder, "bellinge"))
+    fit = Fit(rows, rows.training, rows.training, "both", (measured.MAIN,))
+    task, option = measured.make_tasks(5)[4][0], ("correlation", 3, 5)
+    (forecast,) = measured.trees(fit, [task], [option])
+    table = measured.tree_table(fit, task.sensors, "correlation", measured.MAIN)
+    again = extra.refit(fit, task.sensors, option).predict(table[rows.training][:, task.hidden[0]])
+    assert np.allclose(fit.level(again[:, None, None], task.hidden), forecast[0])
+    first = extra.CLOCK + extra.RAIN
+    assert table.shape[2] == first + extra.NEAR + extra.RESPONSE + 5 * measured.NEIGHBOURS + 1
+    assert np.allclose(table[:, 0, extra.CLOCK : first], rows.rain)
+    near = rows.local[:, rows.city.rain_near[0]]
+    assert np.allclose(table[:, 0, first : first + extra.NEAR], near)
+    assert len(extra.WINDOWS) == len(measured.WINDOWS) == extra.RAIN
+
+
+def test_warning_level_needs_both_outcomes():
+    assert np.isnan(extra.area(np.arange(4.0), np.zeros(4, bool)))
+    assert extra.area(np.array([1.0, 2, 3, 4]), np.array([0, 1, 0, 1], bool)) == pytest.approx(0.75)

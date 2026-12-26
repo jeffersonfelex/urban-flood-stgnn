@@ -176,6 +176,44 @@ medidor**, o mínimo que se teria com ele no lugar.
 - Relata-se também em quantos sorteios, ou em quantos medidores escondidos, o candidato erra menos.
 - Número de sensores, outros horizontes, erro em mm e estação do ano são descritivos.
 
+## Medidas complementares
+
+**Acrescentadas em 26/12/2026, com todos os testes fechados.** O usuário perguntou por outras medidas de avaliação e
+respondeu "Pode incluir" às cinco abaixo. O programa (`measured_extra.py`) só tinha sido testado com dados inventados.
+Quem decide o melhor modelo e as seis comparações continua sendo o RMSE; estas medidas são descritivas e todas são
+relatadas, boas ou ruins. Saem das previsões de 30 min da célula principal, para todos os modelos e as duas
+referências, e contam só os pares de medidor e evento que entram no erro principal.
+
+| Medida | Como é calculada |
+|---|---|
+| NSE | por medidor escondido: 1 menos o erro quadrático sobre a variação do nível em torno da média dele nos eventos do teste; relatam-se os quartis |
+| erro no pico | no instante em que o nível medido chega ao máximo do evento, previsto menos medido: módulo, em mm e em desvios-padrão do treino, e viés; média dos medidores, depois dos eventos |
+| alerta | nível acima do P95 do próprio medidor nos eventos do treino: acertos, avisos falsos, perdidos, recall, precisão, F1 e CSI, somando todos os pares |
+| ROC-AUC | por medidor, a chance de um nível acima desse limite receber previsão maior que um abaixo; depois a média |
+| duração da chuva | ganho total do XGBoost por entrada, com a variante escolhida e ajuste só no treino, nas versões só com chuva e com os dois: parte da chuva, dos sensores e das outras entradas e, dentro da chuva, a de cada uma das dez janelas |
+
+- O modelo escolhido é comparado com o `linear` na redução do erro no pico e no ganho de CSI, com intervalos de 95% por
+  semanas, sem correção para várias comparações.
+- O limite indica nível alto para aquele ponto, dentro do esgoto ou do rio, não água na rua.
+- Os modelos são ajustados para o erro médio, e por isso tendem a prever picos baixos e a avisar pouco. O ROC-AUC não
+  depende disso.
+- A acurácia não é destacada: como o nível alto é raro, um modelo que nunca avisa acertaria quase sempre.
+- As janelas de chuva se sobrepõem (a de 1 h contém a de 15 min), então o ganho se reparte entre elas. Ele mostra o que o
+  XGBoost usou, não a causa, e não existe nos outros modelos.
+
+## Ocorrências na comparação (26/12/2026, testes fechados)
+
+- **A placa de vídeo reiniciou duas vezes**, às 5h26 e às 6h07, no `kernel` da Lombardia. O Windows reinicia a placa
+  quando uma conta passa de 2 s, e as maiores, divididas entre processos, passavam. Só ficam salvas partes completas:
+  as interrompidas foram refeitas do início, com um processo por vez na placa.
+- O `kernel` de Bellinge só com sensores rodava durante a primeira queda e terminou. As variantes escolhidas foram
+  recalculadas: a maior diferença foi de 1,1 × 10⁻¹¹ no erro e de 2 × 10⁻⁶ mm nas previsões.
+- O teste roda com um processo por vez na placa e com `CUDA_LAUNCH_BLOCKING=1`, que envia as contas em pedaços menores
+  sem mudar o que se calcula. Uma conta do tamanho do teste, feita só com dados do treino, passou assim.
+- Na célula principal, algumas escolhas ficaram na borda das listas: o número de árvores, nas quatro cidades, e a rede
+  com 300 passos, só com chuva, no Blue Heart e na Lombardia. As listas não foram ampliadas de novo, e esses modelos
+  podem estar um pouco abaixo do que conseguiriam.
+
 ## Ordem de execução
 
 1. Commit destas regras e do código, com os testes: nada posterior à emissão nem do medidor escondido entra.
@@ -186,7 +224,8 @@ medidor**, o mínimo que se teria com ele no lugar.
    deixa a marca `real_data_test_CIDADE.txt` nesta pasta, e com ela nada mais pode ser escolhido nem repetido.
 5. Se o programa parar antes de gravar os erros, a falha é registrada aqui e corrigida sem mudar a escolha. Só então
    a marca é apagada e o teste repetido.
-6. Registrar o resultado como sair, mesmo que seja negativo.
+6. `measured report` e `measured_extra`: as seis comparações e as medidas complementares.
+7. Registrar o resultado como sair, mesmo que seja negativo.
 
 ## Limites a declarar
 
