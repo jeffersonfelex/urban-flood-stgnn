@@ -108,13 +108,26 @@ vizinho seguinte no XGBoost e é marcado como ausente na rede.
 | Nome | Tipo | O que é | Variantes comparadas |
 |---|---|---|---:|
 | `linear` | linear | regressão ridge, uma por medidor | 18: penalidade, com ou sem a variação recente |
-| `kernel` | não linear | a mesma regressão mais um núcleo gaussiano; alvo que falta no treino recebe o valor da regressão | 36 |
-| `trees` | não linear | XGBoost com os cinco sensores vizinhos mais úteis | até 12: ordem dos vizinhos, profundidade, árvores |
-| `trees_all` | não linear | o mesmo, treinado com as quatro cidades, com peso igual | 2 |
-| `network` | não linear | rede recorrente (GRU) que lê as últimas 12 h; média de 3 sementes | 10 durações de treino |
+| `kernel` | não linear | a mesma regressão mais um núcleo gaussiano; alvo que falta no treino recebe o valor da regressão | 56 |
+| `trees` | não linear | XGBoost com os cinco sensores vizinhos mais úteis | até 27: ordem dos vizinhos, profundidade, árvores |
+| `trees_all` | não linear | o mesmo, treinado com as quatro cidades, com peso igual | 3 |
+| `network` | não linear | rede recorrente (GRU) que lê as últimas 12 h; média corrente dos pesos e de 3 sementes | 10 durações de treino |
 | `mean` | combinação | média de `linear`, `kernel`, `trees` e `network` | – |
 
-No `trees_all` saem do treino as chuvas das outras cidades que coincidem com um evento a prever.
+No `trees_all` saem do treino as chuvas das outras cidades que coincidem com um evento a prever. As árvores rodam no
+processador; `kernel` e `network`, no dispositivo pedido.
+
+**Listas ampliadas em 26/12/2026, com todos os testes fechados.** A primeira rodada começou às 23h29 de 25/12 e foi
+parada aos seis minutos, ainda na versão só com chuva: `kernel` e `trees` tinham escolhido valores na borda das listas.
+Uma varredura em dois dos quatro blocos do treino, com poucos sorteios, mostrou onde fica o melhor de cada modelo.
+Mudou, para todas as cidades e versões:
+
+- `kernel`: largura até 8 e ruído até 100 (eram 2 e 30);
+- `trees`: profundidade 3, 6 e 12, com 50 a 600 árvores (eram 3 e 6, com 150 ou 600);
+- `network`: treino de 300 a 6.000 passos (era até 3.000), e a previsão usa a média corrente dos pesos. Com ela, a rede
+  errou menos em 47 das 50 comparações da varredura, feitas nas quatro cidades com várias durações de treino.
+
+O `linear` ficou igual. A rodada nova usa outra pasta e refaz tudo.
 
 **Sem rede de grafo.** No Blue Heart seriam 14.843 poços para 73 medidores. Nas simulações, em que o
 nível de todos os pontos é conhecido no treino, o ganho do grafo foi de 2% no geral e 6% na drenagem, e parte das

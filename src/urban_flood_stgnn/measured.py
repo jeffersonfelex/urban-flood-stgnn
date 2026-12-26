@@ -14,6 +14,7 @@ Shapes: T steps of 15 minutes, N emissions, G gauges, P rain gauges, H horizons,
 from __future__ import annotations
 
 import argparse
+import copy
 import itertools
 import json
 import subprocess
@@ -319,7 +320,7 @@ class Fit:
 
 
 PENALTIES = 10.0 ** np.arange(0, 4.5, 0.5)
-WIDTHS, NOISE = (0.1, 0.5, 2.0), (0.1, 0.3, 1.0, 3.0, 10.0, 30.0)
+WIDTHS, NOISE = (0.1, 0.5, 2.0, 8.0), (0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
 
 
 def ridge(x, y, train, query, penalties) -> np.ndarray:
@@ -383,6 +384,8 @@ def correlation(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 NEIGHBOURS = 5
+# Numbers of trees by depth. With 50 rows per leaf, a depth of 12 is almost no limit.
+TREES = {3: (150, 300, 600), 6: (75, 150, 300), 12: (50, 100, 150)}
 
 
 def tree_table(fit: Fit, sensors, order: str, horizon: int) -> np.ndarray:
@@ -431,7 +434,10 @@ def hourly(rows: Rows, y: np.ndarray, train: np.ndarray) -> np.ndarray:
 
 
 def trees(fit: Fit, tasks, variants):
-    """One XGBoost per task and horizon for all gauges; `others` adds cities of equal weight."""
+    """One XGBoost per task and horizon for all gauges; `others` adds cities of equal weight.
+
+    Always on the processor, faster than the video card for tables of this size.
+    """
     from xgboost import XGBRegressor
 
     for number, task in enumerate(tasks):
@@ -449,14 +455,14 @@ def trees(fit: Fit, tasks, variants):
                 x, y = (np.concatenate(part) for part in zip(*tables))
                 weight = np.repeat([1 / len(t[1]) for t in tables], [len(t[1]) for t in tables])
                 model = XGBRegressor(
-                    n_estimators=max(v[2] for v in variants),
+                    n_estimators=max(v[2] for v in variants if v[:2] == (order, depth)),
                     max_depth=depth,
                     learning_rate=0.05,
                     min_child_weight=50,
                     subsample=0.7,
                     colsample_bytree=0.7,
                     random_state=7,
-                    device=fit.device,
+                    device="cpu",
                 ).fit(x, y, sample_weight=weight * len(y) / len(tables))
                 asked = tree_table(fit, task.sensors, order, horizon)[fit.query][:, task.hidden]
                 for n, v in enumerate(variants):
@@ -488,6 +494,9 @@ def training_table(fit: Fit, sensors, order, horizon) -> tuple[np.ndarray, np.nd
     y = ((fit.rows.target[:, :, horizon] - fit.mean) / fit.std)[fit.train]
     known = np.isfinite(y)
     return x[known], y[known]
+
+
+LENGTHS = (300, 600, 900, 1200, 1800, 2400, 3000, 3600, 4500, 6000)  # training steps
 
 
 class Recurrent(nn.Module):
@@ -536,6 +545,7 @@ def network(fit: Fit, tasks, variants):
     for seed in SEEDS:
         torch.manual_seed(seed)
         net = Recurrent(steps.shape[1], wet.shape[1], gauges, y.shape[2]).to(device)
+        mean = copy.deepcopy(net).eval()  # running mean of the weights, steadier than the last
         optimizer = torch.optim.AdamW(net.parameters(), lr=1e-3, weight_decay=1e-2)
         for n in range(1, max(v[0] for v in variants) + 1):
             i = pool[torch.randint(len(pool), (64,), device=device)]
@@ -548,16 +558,17 @@ def network(fit: Fit, tasks, variants):
             optimizer.zero_grad()
             (gap.square().sum() / wanted.sum().clamp(min=1)).backward()
             optimizer.step()
+            with torch.no_grad():
+                for old, new in zip(mean.parameters(), net.parameters()):
+                    old.lerp_(new, max(0.005, 9 / (n + 10)))
             if (n,) in variants:
-                net.eval()
                 for t, task in enumerate(tasks):
                     visible = torch.zeros(gauges, dtype=torch.bool, device=device)
                     visible[torch.as_tensor(task.sensors, device=device)] = True
                     with torch.no_grad():
-                        z = [run(net, p, visible.expand(len(p), -1)) for p in asked.split(512)]
+                        z = [run(mean, p, visible.expand(len(p), -1)) for p in asked.split(512)]
                     z = torch.cat(z).cpu().numpy()[:, task.hidden]
                     total[t][variants.index((n,))] += z / len(SEEDS)
-                net.train()
     for task, z in zip(tasks, total):
         yield fit.level(z, task.hidden)
 
@@ -571,10 +582,10 @@ def variants_of(family: str, city: City, information: str) -> list[tuple]:
     elif family == "kernel":
         found = itertools.product((False, True), WIDTHS, NOISE)
     elif family == "network":
-        found = itertools.product(range(300, 3001, 300))
+        found = [(n,) for n in LENGTHS]
     else:
         orders = ("correlation", *(() if information == "rain" else city.distance))
-        found = itertools.product(orders, (3, 6), (150, 600))
+        found = [(o, d, n) for o in orders for d, counts in TREES.items() for n in counts]
     found = list(found)
     # Without sensors there is no history to choose.
     return [v for v in found if v[0] is not True] if information == "rain" else found
