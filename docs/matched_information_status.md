@@ -3,9 +3,9 @@
 > **Atualização de 25/12/2026:** protocolo aprovado e estudo avaliado. Os resultados estão nas seções
 > "Resultado principal" e "Segunda pergunta", no fim. O texto abaixo registra o estado de 22/12.
 >
-> **Em andamento desde 25/12/2026:** o [teste com dados medidos](real_data_protocol.md), agora em quatro cidades, e
-> a Emenda 4 do [protocolo](matched_information_protocol.md) (controle com vizinhos euclidianos), autorizada no
-> mesmo dia e ainda sem treino. A Emenda 5 retirou o teto de 40 h.
+> **Atualização de 26/12/2026:** o teste com dados medidos em quatro cidades terminou, com
+> [resultados](real_data_status.md) próprios. A Emenda 4 do [protocolo](matched_information_protocol.md) (controle com
+> vizinhos euclidianos) está em treino desde 26/12. A Emenda 5 retirou o teto de 40 h.
 
 A Etapa 1 de [prompts/matched_information.md](prompts/matched_information.md) está
 **incompleta**. Os achados foram conferidos. Faltam a literatura, o protocolo e a

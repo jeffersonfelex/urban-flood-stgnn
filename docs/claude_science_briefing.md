@@ -1,6 +1,6 @@
 # Contexto para uma conversa no Claude Science
 
-Estado em 25/12/2026. Este arquivo resume o projeto para quem não viu as conversas anteriores. Em caso de dúvida,
+Estado em 26/12/2026. Este arquivo resume o projeto para quem não viu as conversas anteriores. Em caso de dúvida,
 valem os arquivos citados.
 
 ## Primeira mensagem (copie e cole, anexando este arquivo)
@@ -41,13 +41,24 @@ uniforme no espaço, não observações de campo. Só o treino foi usado: 84 eve
 - Retirar os sensores do XGBoost quase dobra o erro (+96% em (a), +138% em (b)). A chuva dá +11% em (a), quase tudo de
   um sorteio, e fica sem conclusão em (b). Os atributos de rede dão cerca de 1%, sem conclusão.
 - `global_ridge` nem sempre é linear: em 4 dos 18 ajustes foi escolhida a versão com núcleo gaussiano.
-- Falta o controle com vizinhos euclidianos (Emenda 4), autorizado em 25/12/2026.
+- O controle com vizinhos euclidianos (Emenda 4), autorizado em 25/12/2026, está em treino desde 26/12.
 
-## Estudo com dados medidos: em andamento
+## Estudo com dados medidos: avaliado
 
-Regras em [real_data_protocol.md](real_data_protocol.md). Quatro cidades com nível e chuva medidos: Eastbourne (Reino
-Unido), Fehraltorf (Suíça), Odense (Dinamarca) e Milão (Itália). Cada medidor escondido é previsto pelos outros e pela
-chuva. O melhor modelo, linear ou não, é escolhido só no treino, e o teste abre uma vez.
+Regras em [real_data_protocol.md](real_data_protocol.md), resultados em [real_data_status.md](real_data_status.md). Quatro
+cidades com nível e chuva medidos: Eastbourne (Reino Unido), Fehraltorf (Suíça), Odense (Dinamarca) e Milão (Itália, em
+rios urbanos). Cada medidor escondido é previsto pelos outros e pela chuva. O modelo foi escolhido só no treino, e o teste
+abriu uma vez, em 26/12/2026.
+
+| 30 min à frente, redução do erro | Eastbourne | Fehraltorf | Odense | Milão |
+|---|---:|---:|---:|---:|
+| modelo escolhido (média de quatro) contra o linear | 3,6% | 5,2% | 5,3% | 6,8% |
+| chuva, para quem já tem sensores | 4,1% | 7,9% | 11,3% | 11,2% |
+| sensores, para quem já tem a chuva | 1,4%, sem conclusão | 16,0% | 4,8%, sem conclusão | 38,2% |
+
+- Canos contra linha reta, e quatro cidades contra uma: sem conclusão.
+- A última leitura do próprio medidor, se ele estivesse lá, erra menos que qualquer modelo sem ele.
+- O modelo prevê picos baixos: perde de 70% a 80% dos níveis altos nos esgotos e 27% em Milão.
 
 ## Estudos anteriores
 

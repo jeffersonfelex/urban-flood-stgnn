@@ -10,17 +10,19 @@ Esta atualização é documental: não inicia treino, transferência de arquivos
 publicação de dados ou merge. Consultar evidências antes de informar progresso.
 Datas nos nomes das execuções identificam sua criação, não o estado atual.
 
-### Estudos atuais (25/12/2026, ramo `feature/matched-information`)
+### Estudos atuais (26/12/2026, ramo `feature/matched-information`)
 
 Alvo escolhido pelo usuário: 42º IAHR World Congress, Bari, 28/06 a 02/07/2027, com resumo até 15/01/2027.
 O ramo só tem commits locais: push, PR e merge dependem de autorização do usuário.
 
 - **Informação pareada, em simulações: avaliada.** Regras em `docs/matched_information_protocol.md` e resultados em
   `docs/matched_information_status.md`. Usa só o treino de `ufb_all`; validação, teste, Model_03 e Model_04
-  continuam fechados para esse estudo. O controle da Emenda 4 (`matched_near.py`) está autorizado.
-- **Dados medidos em quatro cidades: em andamento.** Regras em `docs/real_data_protocol.md`, conversor em
-  `scripts/convert_measured_levels.py` e estudo em `src/urban_flood_stgnn/measured.py`. O teste de cada cidade abre
-  uma só vez, depois do commit de `docs/real_data_choice.json`. Nunca misturar esses dados às simulações.
+  continuam fechados para esse estudo. O controle da Emenda 4 (`matched_near.py`) está em
+  treino desde 26/12.
+- **Dados medidos em quatro cidades: avaliados em 26/12/2026.** Regras em `docs/real_data_protocol.md`, resultados em
+  `docs/real_data_status.md`, conversor em `scripts/convert_measured_levels.py` e estudo em
+  `src/urban_flood_stgnn/measured.py` e `measured_extra.py`. O teste das quatro já foi aberto (`docs/real_data_test_*.txt`):
+  não repetir, e tratar qualquer ajuste posterior como exploratório. Nunca misturar esses dados às simulações.
 - Dados e execuções ficam em `C:\Users\matur\urban-flood-work` (`datasets`, `runs`), só nesta máquina. As fontes medidas
   têm cópia conferida no Google Drive (`docs/datasets.md`).
 - Os programas dos dois estudos recusam rodar com regras ou código fora de commit. Não editar `src`, `scripts`,

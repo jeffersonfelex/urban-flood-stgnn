@@ -1,0 +1,204 @@
+# Dados medidos em quatro cidades: resultados de 26/12/2026
+
+Regras em [real_data_protocol.md](real_data_protocol.md), escolha dos modelos em
+[real_data_choice.json](real_data_choice.json). O teste de cada cidade foi aberto uma vez, em 26/12/2026, com o commit
+`a7a1499`, e terminou sem interrupção. É outro estudo, separado das simulações.
+
+## O que o teste mostrou
+
+Prever o nível onde o medidor foi retirado, 30 min à frente:
+
+1. **O melhor modelo é a média de quatro** (linear, kernel, XGBoost e rede recorrente). Ela foi escolhida no treino e
+   errou de 3,6% a 6,8% menos que o linear nas quatro cidades, com todos os intervalos acima de zero.
+2. **A chuva acrescenta nas quatro cidades**, mesmo quando já há sensores: de 4% a 11%.
+3. **O valor dos sensores depende da cidade.** Acrescentam em Milão (38%) e em Fehraltorf (16%). Em Odense e em
+   Eastbourne não há conclusão. Não há, portanto, resposta geral.
+4. **Sensores contra chuva:** nas simulações os sensores valiam mais. Aqui isso só se confirma em Milão, onde os
+   medidores ficam em rios e não no esgoto.
+5. **Canos contra linha reta** (duas cidades) e **quatro cidades contra uma:** sem conclusão em todas.
+6. **O modelo não substitui o medidor.** Repetir a última leitura do próprio medidor erra menos que qualquer modelo
+   sem ele, nas quatro cidades.
+7. **Os picos ficam baixos e o alerta falha nos esgotos:** nas três cidades com esgoto, o modelo perde de 70% a 80%
+   dos níveis altos. Em Milão perde 27%.
+
+## Erro 30 min à frente
+
+RMSE de cada medidor escondido dividido pelo desvio-padrão dele no treino; entre parênteses, em mm. Sensores: 10 em
+Eastbourne e todos menos um nas outras. "Média por hora" não usa leitura nova. "Última leitura" é o que se teria com o
+medidor no lugar.
+
+| Cidade | Eventos (semanas) | Média por hora | Linear | **Escolhido** | Última leitura do próprio medidor |
+|---|---:|---:|---:|---:|---:|
+| Eastbourne | 42 (25) | 0,83 (114 mm) | 0,67 (85 mm) | 0,65 (81 mm) | 0,51 (49 mm) |
+| Fehraltorf | 49 (30) | 0,98 (438 mm) | 0,62 (277 mm) | 0,59 (262 mm) | 0,44 (105 mm) |
+| Odense | 83 (49) | 1,08 (444 mm) | 0,73 (328 mm) | 0,69 (300 mm) | 0,58 (157 mm) |
+| Milão | 87 (65) | 1,04 (436 mm) | 0,42 (173 mm) | 0,39 (160 mm) | 0,19 (76 mm) |
+
+## As seis comparações
+
+Redução do erro com intervalo de 95% corrigido para seis comparações, leitura pela regra e em quantos sorteios
+(Eastbourne) ou medidores escondidos (as outras) o candidato erra menos.
+
+| Comparação | Eastbourne | Fehraltorf | Odense | Milão |
+|---|---:|---:|---:|---:|
+| sensores, para quem já tem a chuva | 1,4% [−2,4; 5,0], sem conclusão, 8 de 10 | 16,0% [8,3; 24,4], acrescenta, 10 de 11 | 4,8% [−3,4; 10,6], sem conclusão, 4 de 5 | 38,2% [31,6; 44,1], acrescenta, 5 de 5 |
+| chuva, para quem já tem os sensores | 4,1% [2,2; 5,8], acrescenta pouco, 10 de 10 | 7,9% [3,5; 12,1], acrescenta, 9 de 11 | 11,3% [8,5; 13,7], acrescenta, 4 de 5 | 11,2% [8,6; 14,2], acrescenta, 5 de 5 |
+| só sensores contra só chuva | −2,8% [−8,1; 2,2], sem conclusão, 2 de 10 | 8,7% [−1,6; 19,8], sem conclusão, 9 de 11 | −7,3% [−18,0; 1,1], sem conclusão, 1 de 5 | 30,5% [22,4; 37,5], acrescenta, 5 de 5 |
+| escolhido contra o linear | 3,6% [2,3; 4,8], acrescenta pouco, 10 de 10 | 5,2% [0,4; 8,8], acrescenta, 10 de 11 | 5,3% [1,4; 8,3], acrescenta, 5 de 5 | 6,8% [4,3; 10,5], acrescenta, 5 de 5 |
+| XGBoost com quatro cidades contra uma | −0,2% [−1,2; 0,7], sem conclusão, 5 de 10 | 1,7% [−0,4; 3,9], sem conclusão, 7 de 11 | 0,5% [−1,5; 2,1], sem conclusão, 3 de 5 | −2,2% [−5,0; 0,3], sem conclusão, 1 de 5 |
+| vizinhos pelos canos contra linha reta | 0,3% [−0,1; 0,6], sem conclusão, 7 de 10 | −1,4% [−2,9; 0,2], sem conclusão, 3 de 11 | – | – |
+
+Pela regra, só há conclusão geral se todas as cidades tiverem a mesma leitura. Isso acontece com a **chuva** e com o
+**modelo escolhido contra o linear**. Nas comparações sem conclusão, não está provado que o efeito seja nulo.
+
+## Todos os candidatos
+
+Mesmo erro, em 30 min. Em negrito, o escolhido no treino para cada versão. Em cinco dos doze casos ele não foi o
+melhor no teste: só chuva em Eastbourne, Odense e Milão, e só sensores em Fehraltorf e Odense. A escolha não muda por
+isso. Na versão com os dois, que responde à pergunta 1, ele foi o melhor nas quatro.
+
+| Versão e modelo | Eastbourne | Fehraltorf | Odense | Milão |
+|---|---:|---:|---:|---:|
+| só chuva, `linear` | 0,681 | 0,748 | 0,750 | 0,659 |
+| só chuva, `kernel` | 0,661 | 0,712 | **0,723** | 0,635 |
+| só chuva, `trees` | 0,654 | 0,717 | 0,725 | 0,703 |
+| só chuva, `trees_all` | 0,660 | 0,727 | 0,733 | 0,702 |
+| só chuva, `network` | 0,690 | 0,727 | 0,720 | 0,604 |
+| só chuva, `mean` | **0,655** | **0,705** | 0,715 | **0,627** |
+| só sensores, `linear` | 0,703 | 0,639 | 0,800 | 0,469 |
+| só sensores, `kernel` | 0,692 | 0,638 | 0,805 | 0,445 |
+| só sensores, `trees` | 0,687 | 0,677 | 0,803 | 0,465 |
+| só sensores, `trees_all` | 0,689 | 0,663 | 0,808 | 0,478 |
+| só sensores, `network` | 0,682 | **0,643** | **0,776** | 0,448 |
+| só sensores, `mean` | **0,673** | 0,626 | 0,764 | **0,436** |
+| os dois, `linear` | 0,670 | 0,625 | 0,727 | 0,416 |
+| os dois, `kernel` | 0,660 | 0,607 | 0,716 | 0,393 |
+| os dois, `trees` | 0,655 | 0,622 | 0,705 | 0,445 |
+| os dois, `trees_all` | 0,656 | 0,611 | 0,702 | 0,455 |
+| os dois, `network` | 0,664 | 0,609 | 0,715 | 0,398 |
+| os dois, `mean` | **0,646** | **0,592** | **0,689** | **0,387** |
+| os dois, `trees`, vizinhos por linha reta | 0,652 | 0,624 | 0,714 | 0,456 |
+| os dois, `trees`, vizinhos por canos | 0,650 | 0,633 | – | – |
+| os dois, `trees`, vizinhos por correlação | 0,655 | 0,622 | 0,705 | 0,445 |
+
+## Descrição: horizontes, número de sensores e estação
+
+| Cidade | 15 min | 30 min | 60 min |
+|---|---:|---:|---:|
+| Eastbourne, escolhido | 0,60 (77 mm) | 0,65 (81 mm) | 0,68 (84 mm) |
+| Eastbourne, linear | 0,63 (82 mm) | 0,67 (85 mm) | 0,70 (88 mm) |
+| Fehraltorf, escolhido | 0,55 (255 mm) | 0,59 (262 mm) | 0,66 (272 mm) |
+| Fehraltorf, linear | 0,59 (272 mm) | 0,62 (277 mm) | 0,69 (287 mm) |
+| Odense, escolhido | 0,65 (294 mm) | 0,69 (300 mm) | 0,78 (316 mm) |
+| Odense, linear | 0,69 (324 mm) | 0,73 (328 mm) | 0,81 (342 mm) |
+| Milão, escolhido | 0,39 (160 mm) | 0,39 (160 mm) | 0,39 (160 mm) |
+| Milão, linear | 0,41 (173 mm) | 0,42 (173 mm) | 0,43 (175 mm) |
+
+Em Eastbourne, com mais sensores (modelo escolhido, 30 min):
+
+| Sensores | Só sensores | Os dois | Só chuva |
+|---|---:|---:|---:|
+| 5 | 0,697 | 0,646 | 0,655 |
+| 10 | 0,673 | 0,646 | 0,655 |
+| 20 | 0,650 | 0,633 | 0,655 |
+
+Por estação do ano, linear → escolhido, com o número de eventos entre parênteses:
+
+| Estação | Eastbourne | Fehraltorf | Odense | Milão |
+|---|---:|---:|---:|---:|
+| inverno (dez a fev) | 0,59 → 0,56 (20) | 0,60 → 0,55 (10) | 0,80 → 0,77 (22) | 0,23 → 0,20 (17) |
+| primavera (mar a mai) | 0,40 → 0,38 (2) | 0,49 → 0,45 (14) | 0,63 → 0,59 (15) | 0,41 → 0,36 (26) |
+| verão (jun a ago) | 0,77 → 0,74 (6) | 0,79 → 0,77 (20) | 0,82 → 0,79 (26) | 0,57 → 0,56 (18) |
+| outono (set a nov) | 0,78 → 0,76 (14) | 0,40 → 0,37 (5) | 0,59 → 0,55 (20) | 0,44 → 0,41 (26) |
+
+## Medidas complementares
+
+Descritivas; quem decide é o RMSE. Um nível é "alto" quando passa do P95 do próprio medidor no treino. Isso não quer
+dizer água na rua. O viés negativo indica pico previsto baixo.
+
+| Medida | Eastbourne | Fehraltorf | Odense | Milão |
+|---|---:|---:|---:|---:|
+| NSE, escolhido: mediana (quartis) | 0,29 (0,05 a 0,48) | 0,66 (0,57 a 0,78) | 0,50 (0,43 a 0,73) | 0,89 (0,84 a 0,89) |
+| NSE, linear: mediana (quartis) | 0,27 (0,04 a 0,48) | 0,67 (0,54 a 0,75) | 0,43 (0,41 a 0,69) | 0,85 (0,82 a 0,90) |
+| NSE, última leitura do próprio medidor: mediana (quartis) | 0,49 (0,14 a 0,81) | 0,85 (0,73 a 0,93) | 0,79 (0,62 a 0,82) | 0,97 (0,96 a 0,98) |
+| erro no pico, escolhido (viés) | 153 mm (−123) | 354 mm (−314) | 341 mm (−243) | 209 mm (−128) |
+| erro no pico, linear (viés) | 154 mm (−118) | 394 mm (−329) | 373 mm (−264) | 225 mm (−120) |
+| erro no pico, última leitura do próprio medidor (viés) | 104 mm (−104) | 203 mm (−203) | 180 mm (−178) | 87 mm (−82) |
+| erro no pico em desvios do treino, escolhido | 1,66 | 1,19 | 1,04 | 0,54 |
+| níveis altos no teste | 5,1% | 6,9% | 9,6% | 8,5% |
+| recall, escolhido | 0,30 | 0,20 | 0,25 | 0,73 |
+| recall, linear | 0,31 | 0,22 | 0,24 | 0,73 |
+| recall, última leitura do próprio medidor | 0,69 | 0,80 | 0,71 | 0,91 |
+| precisão, escolhido | 0,47 | 0,60 | 0,60 | 0,84 |
+| precisão, linear | 0,42 | 0,43 | 0,56 | 0,83 |
+| precisão, última leitura do próprio medidor | 0,69 | 0,79 | 0,70 | 0,92 |
+| F1, escolhido | 0,36 | 0,30 | 0,35 | 0,78 |
+| F1, linear | 0,36 | 0,30 | 0,33 | 0,77 |
+| F1, última leitura do próprio medidor | 0,69 | 0,80 | 0,70 | 0,92 |
+| CSI, escolhido | 0,22 | 0,17 | 0,21 | 0,64 |
+| CSI, linear | 0,22 | 0,17 | 0,20 | 0,63 |
+| CSI, última leitura do próprio medidor | 0,52 | 0,66 | 0,54 | 0,85 |
+| ROC-AUC, escolhido | 0,86 | 0,92 | 0,85 | 0,98 |
+| ROC-AUC, linear | 0,85 | 0,90 | 0,84 | 0,98 |
+| ROC-AUC, última leitura do próprio medidor | 0,88 | 0,92 | 0,89 | 0,99 |
+| acertos / falsos / perdidos / sem aviso, escolhido | 15.188 / 17.176 / 35.678 / 937.332 | 388 / 257 / 1.584 / 26.457 | 540 / 360 / 1.633 / 20.062 | 1.289 / 251 / 488 / 19.000 |
+| redução do erro no pico contra o linear | 0,7% [−0,9; 2,3] | 10,3% [4,9; 15,4] | 8,3% [3,6; 13,5] | 7,2% [1,7; 12,2] |
+| ganho de CSI contra o linear | 0,003 [−0,004; 0,009] | 0,001 [−0,020; 0,018] | 0,013 [0,002; 0,028] | 0,003 [−0,015; 0,023] |
+
+- O modelo escolhido erra menos o pico que o linear em Fehraltorf, Odense e Milão, de 7% a 10%. Em Eastbourne, não há
+  conclusão.
+- No CSI o ganho é de no máximo 0,013. **O modelo melhor quase não melhora o alerta.**
+- O ROC-AUC alto, de 0,85 a 0,98, com recall baixo mostra que o modelo ordena bem os momentos, mas prevê valores baixos
+  demais para passar do limite. Um limite de aviso ajustado no treino talvez ajude. Isso não foi testado aqui, e o
+  teste já está aberto.
+
+**De onde o XGBoost tira a previsão** (parte do ganho total; mostra o que ele usou, não a causa):
+
+| Parte do ganho do XGBoost | Eastbourne | Fehraltorf | Odense | Milão |
+|---|---:|---:|---:|---:|
+| só chuva: chuva | 58% | 84% | 76% | 95% |
+| só chuva: hora e passado do medidor | 42% | 16% | 24% | 5% |
+| só chuva, dentro da chuva: até 1 h | 34% | 18% | 38% | 2% |
+| só chuva, dentro da chuva: 2 a 6 h | 22% | 55% | 32% | 24% |
+| só chuva, dentro da chuva: 12 a 24 h | 20% | 13% | 20% | 50% |
+| só chuva, dentro da chuva: 3 a 7 dias | 24% | 14% | 10% | 23% |
+| os dois: chuva | 18% | 15% | 26% | 10% |
+| os dois: sensores | 68% | 79% | 63% | 86% |
+| os dois: hora e passado do medidor | 14% | 6% | 11% | 4% |
+| os dois, dentro da chuva: até 1 h | 35% | 58% | 41% | 18% |
+| os dois, dentro da chuva: 2 a 6 h | 17% | 17% | 15% | 38% |
+| os dois, dentro da chuva: 12 a 24 h | 21% | 14% | 29% | 18% |
+| os dois, dentro da chuva: 3 a 7 dias | 27% | 11% | 15% | 25% |
+
+Com sensores disponíveis, eles respondem pela maior parte do ganho, também em Eastbourne e em Odense, onde o teste não
+prova que melhoram a previsão. O ganho mede uso, não utilidade. Só com chuva, Milão usa mais os totais de 12 h ou mais, e
+Fehraltorf, os de 2 a 6 h.
+
+## Limites
+
+Valem os do [protocolo](real_data_protocol.md#limites-a-declarar). Os que mais pesam na leitura:
+
+- São quatro cidades, e em Odense e Milão há só cinco medidores. Os intervalos não cobrem a variação entre cidades,
+  entre treinos nem entre sorteios.
+- O ponto escondido teve uma campanha de medição antes. Nada vale para um ponto nunca medido.
+- O nível é o de dentro do esgoto ou do rio, só em chuvas de 5 mm ou mais.
+- O teste já foi aberto. Qualquer ajuste feito a partir destes números é exploratório e precisa de outros dados.
+
+## Conferência e reprodução
+
+- Erro principal, NSE, erro no pico, F1, CSI e ROC-AUC do modelo escolhido foram recalculados com scikit-learn a partir
+  das previsões salvas, por outro programa: deram os mesmos valores nas quatro cidades.
+- Arquivos na pasta de execução `measured_20261226`, só nesta máquina e sem backup. SHA-256:
+
+| Arquivo | SHA-256 |
+|---|---|
+| `report.json` | `d043f52d82913ff5c4e52c1b780de0af4eb34e13bed13ed67d91eabcd88bdc41` |
+| `extra.json` | `fbb1f5244576aa292eb9c9d477ee0bcc27263f02baced0401e8a337df74e797a` |
+| `test_blue_heart.npz` | `a0efb094c90071ce8114597b95ba0c385352e52b5eeb09e5fdf0b156853c2c2c` |
+| `test_uwo.npz` | `a81370006ca10a92cd158a4be36e6b9087ab654fb30de21045f342bb315e421a` |
+| `test_bellinge.npz` | `bf4092177fb790a54b8797fdebd8a0b2b3f94324821e764ceb031f08b44ea564` |
+| `test_lombardia.npz` | `53516379341321064499705c576aec6173c0fa6e05c25dcfb8b6d1221ca05f8e` |
+| `forecast_blue_heart.npz` | `180ae3297f5d8747788cb2121c35b0b48a00a1f5c96fd8455726cfe9693ae08c` |
+| `forecast_uwo.npz` | `5231a52ab3d16fba2b35862563cd46bcf31956eecac9e1a6590132b84c65f31d` |
+| `forecast_bellinge.npz` | `4cd54f219dd5f3ac3cc34603eff80fc36e26f207d62e6d05c019b123ccc29d08` |
+| `forecast_lombardia.npz` | `f9286806532e68732951339227daf335c6f73e4d00c3ee737086e73f48ad13fe` |
