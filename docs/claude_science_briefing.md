@@ -88,8 +88,9 @@ abriu uma vez, em 26/12/2026.
 Grafo com poucos sensores **não é novo**. A contribuição pretendida é a avaliação: a mesma informação para todos os
 métodos, comparadores fortes sem grafo e, agora, dados medidos em mais de uma cidade.
 
-**Lidos só em resumo ou prévia:** os dois He; Liu et al., *Water Research* 308, 126917 (monitoramento esparso); Zheng
-et al. 2026, *Water Research* 300, 125930, PubMed 41997102 (sensores esparsos e chuva incerta), o mais próximo. A lista
+**Lidos só em resumo ou prévia:** os dois He; Liu et al., *Water Research* 308, 126917 (monitoramento esparso). O mais
+próximo, Zheng et al. 2026 (*Water Research* 300, 125930), teve o texto completo lido por Claude em 27/12/2026 e ainda
+precisa da leitura dos autores: cruza sensores com tipos de chuva, mas sem comparador sem grafo nem controle da rede. A lista
 completa está em [matched_information_protocol.md](matched_information_protocol.md) e [literature.md](literature.md).
 
 ## Regras de integridade
