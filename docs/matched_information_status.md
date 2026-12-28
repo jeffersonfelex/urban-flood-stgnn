@@ -4,8 +4,10 @@
 > "Resultado principal" e "Segunda pergunta", no fim. O texto abaixo registra o estado de 22/12.
 >
 > **Atualização de 26/12/2026:** o teste com dados medidos em quatro cidades terminou, com
-> [resultados](real_data_status.md) próprios. A Emenda 4 do [protocolo](matched_information_protocol.md) (controle com
-> vizinhos euclidianos) está em treino desde 26/12. A Emenda 5 retirou o teto de 40 h.
+> [resultados](real_data_status.md) próprios. A Emenda 5 do [protocolo](matched_information_protocol.md) retirou o teto
+> de 40 h.
+>
+> **Atualização de 27/12/2026:** o controle com vizinhos euclidianos (Emenda 4) terminou. Resultado na última seção.
 
 A Etapa 1 de [prompts/matched_information.md](prompts/matched_information.md) está
 **incompleta**. Os achados foram conferidos. Faltam a literatura, o protocolo e a
@@ -330,7 +332,8 @@ família cruza dobras.
 **O que pode ser escrito:** com 1% de sensores, a correção por rede reduz em 5,9% o erro do melhor método sem
 grafo na drenagem do Model_2; a parte ligada à vizinhança real é de cerca de 1,5%, e os controles não convergiram pela
 regra. Não se atribui ganho à hidráulica: a religação também destrói a proximidade espacial. O controle opcional
-com vizinhos euclidianos (9 treinos) exigiria emenda antes de rodar e cerca de 8 h de GPU.
+com vizinhos euclidianos (9 treinos) exigiria emenda antes de rodar e cerca de 8 h de GPU. Foi feito em 27/12; ver a
+última seção.
 
 SHA-256: `decision.json` `abb0eb429bf61d87382a943659803f1886b4b6fb91db2eb14fc4c8a12317e1cb`,
 `contrasts.json` `6015e7abdf971a77d904fd7d3e5ef7cea46d548175dc5d4adfdc75dd67e12727`,
@@ -368,3 +371,53 @@ e as versões sem chuva ficam fora.
   testada: ele só vê os 4 sensores mais próximos, e com mais sensores de superfície o de drenagem sai dessa lista.
 - O `global_ridge` não é sempre linear: a versão com kernel RBF foi escolhida em 3 das 9 combinações de dobra e
   semente no Model_2 e em 1 das 9 no Model_1.
+
+## Controle com vizinhos euclidianos (Emenda 4), 27/12/2026
+
+As 9 redes terminaram às 22h39 de 27/12 (7,8 h de épocas, com uma pausa a pedido do usuário) e a avaliação, às
+22h44, sem erro. Resultado em `near/near.json`, com o código do commit `2fe41d1`. Célula primária: 1% de sensores,
+`CV` 0,25, 30 min. Intervalos de 97,5% por família.
+
+| | (a) todos os nós, só descrição | (b) drenagem do Model_2 |
+|---|---|---|
+| `graph_real`, RMSE em cm | 2,93 | 12,44 |
+| `graph_near` | 2,94 | 12,62 |
+| `graph_rewired` | 2,94 | 12,63 |
+| `no_messages` | 2,96 | 12,80 |
+| `graph_real` − `graph_near`, cm | −0,019 [−0,027; −0,010] | −0,188 [−0,252; −0,134] |
+| `graph_near` − `graph_rewired`, cm | +0,003 [−0,009; +0,015] | −0,003 [−0,100; +0,093] |
+
+**Leitura pela regra, em (b): 1, o traçado real acrescenta além da proximidade, com o aviso de convergência.** Trocar
+os canos reais por ligações entre poços próximos aumenta o erro em 0,19 cm. Isso é 1,5% do erro e cerca de um quarto
+dos 0,78 cm ganhos contra o `global_ridge`. Não apareceu diferença entre ligar poços próximos e religar ao acaso.
+
+**A leitura da segunda pergunta não muda:** "o grafo ajuda" continua sem ser declarado.
+
+**Conferência.** Refeito a partir dos arquivos de escore, com outro código, outro sorteio e 40.000 reamostras:
+estimativas iguais e limites com diferença de até 0,002 cm. Não há escore repetido ou inválido, e nenhuma família cruza
+dobras. A perda da base é idêntica nas quatro variantes em todas as épocas, o que confirma os mesmos lotes.
+`decision.json`, `contrasts.json` e `map_description.json` mantêm os hashes já registrados.
+
+**Quanto o resultado se sustenta** (descritivo, (b)):
+
+- `graph_real` erra menos em 29 de 30 eventos e em 8 das 9 combinações de dobra e semente.
+- Por semente (7, 19 e 43): 2,3%, 1,7% e 0,6%. Por dobra: 1,7%, 1,1% e 1,6%. É mais uniforme que a comparação com
+  `graph_rewired`, mas a semente 43 quase não mostra efeito.
+- Nas quatro combinações em que as duas redes convergiram, 1,8%; nas outras cinco, 1,1%.
+
+**Limites:**
+
+- Pela regra, 5 das 9 redes novas não convergiram: dobra 2 (sementes 19 e 43) e dobra 3 (as três). Com as 27 anteriores,
+  são 18 de 36.
+- O intervalo cobre a variação entre famílias, não a de treinos e sorteios de sensores, que são só três.
+- As ligações trocadas (41% dos canos do Model_2) recebem os atributos de outro cano. O controle não separa o efeito do
+  traçado do efeito de perder o atributo certo.
+- A emenda foi escrita depois de ver o resultado da segunda pergunta. É uma rede só, em simulações, e o efeito fica abaixo
+  da margem de 5% usada no estudo.
+
+**O que pode ser escrito:** na drenagem do Model_2, cerca de um quarto do ganho de 5,9% desaparece quando os canos reais
+são trocados por ligações entre poços próximos. Não se atribui nada à hidráulica além do traçado.
+
+SHA-256: `near/near.json` `f964205b41f19bbc4a6be9a399ab0244a40a9d1f5d00dc57aa4ba5a34e8d0141`,
+`near/networks/convergence.json` `e048e6ec14c12b447e16fe25fd0e3d14b89b8590d7511e78cc095e330a1bae8e`. A pasta da execução tem agora
+2,2 GB e continua só neste computador, sem backup.

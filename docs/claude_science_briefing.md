@@ -41,7 +41,9 @@ uniforme no espaço, não observações de campo. Só o treino foi usado: 84 eve
 - Retirar os sensores do XGBoost quase dobra o erro (+96% em (a), +138% em (b)). A chuva dá +11% em (a), quase tudo de
   um sorteio, e fica sem conclusão em (b). Os atributos de rede dão cerca de 1%, sem conclusão.
 - `global_ridge` nem sempre é linear: em 4 dos 18 ajustes foi escolhida a versão com núcleo gaussiano.
-- O controle com vizinhos euclidianos (Emenda 4), autorizado em 25/12/2026, está em treino desde 26/12.
+- Controle com vizinhos euclidianos (Emenda 4), avaliado em 27/12/2026: trocar os canos reais por ligações entre poços
+  próximos aumenta o erro de (b) em 0,19 cm [0,13; 0,25], cerca de um quarto do ganho do grafo. O traçado real acrescenta
+  além da proximidade, com o mesmo aviso: 5 das 9 redes novas não convergiram pela regra (18 de 36 no total).
 
 ## Estudo com dados medidos: avaliado
 
