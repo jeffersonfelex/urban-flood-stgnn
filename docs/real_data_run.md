@@ -84,7 +84,7 @@ commit** antes do teste. `test` abre cada cidade uma vez, com o mesmo código, d
 
 ## 3. Ler os resultados
 
-Nada é treinado aqui, e os três podem ser repetidos sem limite:
+Nenhuma previsão é refeita aqui, e os três podem ser repetidos sem limite:
 
 ```powershell
 & $P -m urban_flood_stgnn.measured report $D $R
@@ -99,6 +99,8 @@ Nada é treinado aqui, e os três podem ser repetidos sem limite:
 ```
 
 Eles gravam `report.json` (comparações principais), `extra.json` (medidas complementares) e `alert.json` (aviso de nível alto).
+Não limite os núcleos (`OMP_NUM_THREADS`) no `measured_extra`: o XGBoost sorteia por núcleo, e a tabela do que ele usou muda até
+0,04. As outras medidas não mudam.
 
 ## 4. Confirmar o alerta nos anos antigos
 
@@ -119,5 +121,5 @@ Refaz tudo a partir de `paper/results`, sem dados nem treino, em cerca de um min
 Com as pastas de execução, atualiza antes os arquivos de `paper/results`:
 
 ```powershell
-& $P scripts\paper_results.py --collect "$W\runs\matched_20261223_gpu" $R $D
+& $P scripts\paper_results.py --collect "$W\runs\matched_20261223_gpu" $R "$W\runs\alert_20261228" $D
 ```

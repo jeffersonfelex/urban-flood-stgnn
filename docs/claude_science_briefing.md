@@ -60,7 +60,10 @@ abriu uma vez, em 26/12/2026.
 
 - Canos contra linha reta, e quatro cidades contra uma: sem conclusão.
 - A última leitura do próprio medidor, se ele estivesse lá, erra menos que qualquer modelo sem ele.
-- O modelo prevê picos baixos: perde de 70% a 80% dos níveis altos nos esgotos e 27% em Milão.
+- O modelo prevê picos baixos: perde de 70% a 80% dos níveis altos nos esgotos e 27% em Milão. PR-AUC de 0,46 a 0,56 nos
+  esgotos e 0,87 em Milão; sem informação seria de 0,05 a 0,10.
+- Da distância entre não ter medidor (média por hora) e ter a última leitura dele, o modelo cobre de 57% a 79% no erro principal
+  e de 50% a 77% em milímetros, 30 min à frente. Só descrição, pensada depois de ver os erros.
 - Aviso com limite ajustado no treino (28/12/2026): o CSI melhora nas três cidades de esgoto, de +0,03 a +0,11 (exploratório), e a
   melhora se confirmou em Odense em anos não usados, +0,082 [0,039; 0,121]. Em Milão, sem conclusão nas duas vezes. O aviso
   segue fraco: perde de 52% a 60% dos níveis altos no esgoto. Não se pode dizer que avisa antes do que o próprio medidor avisaria.

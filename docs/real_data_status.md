@@ -5,7 +5,8 @@ Regras em [real_data_protocol.md](real_data_protocol.md), escolha dos modelos em
 `a7a1499`, e terminou sem interrupção. É outro estudo, separado das simulações.
 
 > **Acréscimo de 28/12/2026:** o aviso de nível alto com limite ajustado no treino está na seção
-> [Aviso com limite ajustado](#aviso-com-limite-ajustado). Nenhum resultado de 26/12 mudou.
+> [Aviso com limite ajustado](#aviso-com-limite-ajustado). No mesmo dia entraram a PR-AUC e a
+> [parte recuperada do medidor](#quanto-do-medidor-o-modelo-recupera), só como descrição. Nenhum resultado de 26/12 mudou.
 
 ## O que o teste mostrou
 
@@ -144,6 +145,10 @@ dizer água na rua. O viés negativo indica pico previsto baixo.
 | ROC-AUC, escolhido | 0,86 | 0,92 | 0,85 | 0,98 |
 | ROC-AUC, linear | 0,85 | 0,90 | 0,84 | 0,98 |
 | ROC-AUC, última leitura do próprio medidor | 0,88 | 0,92 | 0,89 | 0,99 |
+| PR-AUC, escolhido | 0,46 | 0,49 | 0,56 | 0,87 |
+| PR-AUC, linear | 0,45 | 0,46 | 0,53 | 0,85 |
+| PR-AUC, última leitura do próprio medidor | 0,59 | 0,59 | 0,73 | 0,96 |
+| PR-AUC de uma previsão sem informação | 0,05 | 0,06 | 0,10 | 0,08 |
 | acertos / falsos / perdidos / sem aviso, escolhido | 15.188 / 17.176 / 35.678 / 937.332 | 388 / 257 / 1.584 / 26.457 | 540 / 360 / 1.633 / 20.062 | 1.289 / 251 / 488 / 19.000 |
 | redução do erro no pico contra o linear | 0,7% [−0,9; 2,3] | 10,3% [4,9; 15,4] | 8,3% [3,6; 13,5] | 7,2% [1,7; 12,2] |
 | ganho de CSI contra o linear | 0,003 [−0,004; 0,009] | 0,001 [−0,020; 0,018] | 0,013 [0,002; 0,028] | 0,003 [−0,015; 0,023] |
@@ -154,6 +159,27 @@ dizer água na rua. O viés negativo indica pico previsto baixo.
 - O ROC-AUC alto, de 0,85 a 0,98, com recall baixo mostra que o modelo ordena bem os momentos, mas prevê valores baixos
   demais para passar do limite. Um limite de aviso ajustado no treino talvez ajude. Isso não foi testado aqui, e o
   teste já está aberto.
+- **A PR-AUC**, definida e calculada em 28/12/2026 com o teste já aberto, mostra o que o ROC-AUC esconde. Nos esgotos ela fica
+  em 0,46 a 0,56: de cinco a nove vezes o valor de uma previsão sem informação, mas longe de 1. Fehraltorf tem ROC-AUC de 0,92 e
+  PR-AUC de 0,49. Nos rios de Milão as duas são altas.
+
+### Quanto do medidor o modelo recupera
+
+Parte da distância entre a média por hora (sem medidor) e a última leitura do próprio medidor (com ele) que o modelo escolhido
+cobre. Pensada depois de ver os erros, sem intervalo, só como descrição.
+
+| Erro usado | Eastbourne | Fehraltorf | Odense | Milão |
+|---|---:|---:|---:|---:|
+| desvios do treino (erro principal), 15 min | 54% | 70% | 66% | 70% |
+| **desvios do treino (erro principal), 30 min** | **57%** | **73%** | **79%** | **76%** |
+| desvios do treino (erro principal), 60 min | 67% | 77% | 98% | 87% |
+| milímetros, 30 min | 51% | 53% | 50% | 77% |
+
+- **O número depende da unidade.** Em milímetros, os medidores de maior variação pesam mais, e nos esgotos o modelo recupera
+  cerca de metade. Os dois números devem aparecer juntos.
+- Aos 60 min a parte cresce porque a última leitura envelhece, e não porque o modelo melhora.
+- Repetir a última leitura não é o melhor uso de um medidor. Contra um modelo que também a usasse, a parte recuperada seria
+  provavelmente menor.
 
 **De onde o XGBoost tira a previsão** (parte do ganho total; mostra o que ele usou, não a causa):
 
@@ -250,6 +276,9 @@ Valem os do [protocolo](real_data_protocol.md#limites-a-declarar). Os que mais p
 
 - Erro principal, NSE, erro no pico, F1, CSI e ROC-AUC do modelo escolhido foram recalculados com scikit-learn a partir
   das previsões salvas, por outro programa: deram os mesmos valores nas quatro cidades.
+- A PR-AUC e o F1 de todos os modelos foram recalculados por um segundo programa, com outra conta e sem scikit-learn: diferença
+  máxima de 2 × 10⁻¹⁶ nas quatro cidades. O `extra.json` foi refeito com o commit `73a4b71`, e os 1.506 valores que já existiam
+  saíram idênticos.
 - Os avisos com limite ajustado, nas quatro cidades e nos anos antigos, também foram recontados por outro programa, com o mesmo
   percentil e as mesmas contagens. Para isso o código das medidas complementares foi dividido em partes, e `extra.json` saiu
   igual nas quatro cidades. A conta com a mesma parte de avisos falsos só foi feita uma vez, por um programa que não está no
@@ -260,7 +289,8 @@ Valem os do [protocolo](real_data_protocol.md#limites-a-declarar). Os que mais p
 | Arquivo | SHA-256 |
 |---|---|
 | `report.json` | `d043f52d82913ff5c4e52c1b780de0af4eb34e13bed13ed67d91eabcd88bdc41` |
-| `extra.json` | `fbb1f5244576aa292eb9c9d477ee0bcc27263f02baced0401e8a337df74e797a` |
+| `extra.json`, com a PR-AUC | `c7358c330807af64323c39bafeec18b7f8a5cc7fe648b2f72a8a19b9a887f973` |
+| `extra_first.json`, o de 26/12 | `fbb1f5244576aa292eb9c9d477ee0bcc27263f02baced0401e8a337df74e797a` |
 | `alert.json` | `f42637ac4b4ab0e92d85a22519b493fd6bf26fa21f00bde455dfcdec8eb1d6a4` |
 | `alert_20261228\alert_confirmation.json` | `343d52baab73465766c2d411eb3d888f9b930bf6ec002132bdf99dca646bb102` |
 | `alert_20261228\alert_bellinge_old.npz` | `06e7bccb68de2ddc0c42e0954d21348344080c00150e5333d9ecae30ab994899` |

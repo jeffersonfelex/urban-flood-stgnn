@@ -1,6 +1,5 @@
 {
  "blue_heart": {
-  "gauges": 73,
   "pairs": 8411,
   "gauge": "ARCHERY EASTBOURNE WPS (TV61999309)",
   "start": "2026-01-31T23:15:00",
@@ -197,7 +196,6 @@
   ]
  },
  "uwo": {
-  "gauges": 11,
   "pairs": 188,
   "gauge": "rubbasin_ara bl_plsRKBA1201_rubbasin_ara",
   "start": "2021-06-30T17:00:00",
@@ -373,7 +371,6 @@
   ]
  },
  "bellinge": {
-  "gauges": 5,
   "pairs": 229,
   "gauge": "G80F13P",
   "start": "2019-05-30T06:00:00",
@@ -564,7 +561,6 @@
   ]
  },
  "lombardia": {
-  "gauges": 5,
   "pairs": 115,
   "gauge": "30523 Lainate SP 109",
   "start": "2024-01-05T08:00:00",

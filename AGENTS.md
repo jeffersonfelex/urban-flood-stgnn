@@ -23,6 +23,7 @@ O ramo só tem commits locais: push, PR e merge dependem de autorização do usu
   `docs/real_data_status.md`, conversor em `scripts/convert_measured_levels.py` e estudo em
   `src/urban_flood_stgnn/measured.py` e `measured_extra.py`. O teste das quatro já foi aberto (`docs/real_data_test_*.txt`):
   não repetir, e tratar qualquer ajuste posterior como exploratório. Nunca misturar esses dados às simulações.
+  PR-AUC e parte recuperada do medidor entraram em 28/12, a pedido do usuário, só como descrição.
 - **Aviso de nível alto com limite ajustado: avaliado em 28/12/2026.** Regras em `docs/alert_protocol.md`, código em
   `measured_alert.py`. Exploratório nas quatro cidades; confirmado no esgoto de Odense em 2013 a 2015, e sem conclusão em Milão.
   Os anos antigos já foram abertos (`docs/alert_confirmation_opened.txt`): não repetir.

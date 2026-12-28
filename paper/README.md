@@ -12,8 +12,10 @@ tabelas à mão. O matplotlib está no ambiente `urban-flood-cuda` ([roteiro](..
 |---|---|
 | `tables/matched_errors`, `matched_comparisons` | simulações: erros por método e comparações pareadas |
 | `figures/matched_map` | simulações: melhor método por condição de sensores e chuva (descritivo) |
-| `tables/measured_errors`, `measured_comparisons`, `measured_measures` | quatro cidades com dados medidos |
+| `tables/measured_sites` | as quatro cidades: o que foi medido, anos, medidores e chuvas |
+| `tables/measured_errors`, `measured_comparisons`, `measured_measures` | quatro cidades: erros e parte recuperada do medidor, comparações, F1, CSI, ROC-AUC e PR-AUC |
 | `tables/measured_alert` | aviso de nível alto, com o limite escolhido no treino |
+| `figures/method` | desenho do método: o que o modelo recebe, o medidor escondido e a previsão; as formas não são dados |
 | `figures/measured_value` | redução do erro por fonte de informação e por modelo, com intervalos |
 | `figures/measured_events` | um evento por cidade |
 
