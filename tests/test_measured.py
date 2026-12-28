@@ -316,7 +316,7 @@ def summary(truth, forecast, event):
 def test_perfect_forecast_gets_the_best_marks():
     truth, event = one_storm()
     found, peak, counts = summary(truth, truth.copy(), event)
-    assert found["nse_quartiles"] == [1, 1, 1] and found["auc"] == 1
+    assert found["nse_quartiles"] == [1, 1, 1] and found["auc"] == found["pr_auc"] == 1
     assert found["recall"] == found["precision"] == found["csi"] == 1 and not peak.any()
     assert counts.tolist() == [[4, 0, 0, 8], [0, 0, 0, 12]]
 
@@ -330,12 +330,15 @@ def test_late_forecast_misses_the_peak_and_the_warning():
     # Above 50 at steps 2 and 3, warned at 3 and 4: one hit, one false and one missed per gauge.
     assert found["matrix"] == dict(hit=2, false=2, missed=2, quiet=18)
     assert np.isclose(found["csi"], 1 / 3) and found["f1"] == found["recall"] == 0.5
+    # Forecasts 90, 60 (high), 40, 30, 20, 20, 10 (high): the high levels come 2nd and 7th.
+    assert np.isclose(found["pr_auc"], np.mean([1 / 2, 2 / 7]))
 
 
 def test_mean_forecast_has_no_skill():
     truth, event = one_storm()
     found, _, _ = summary(truth, np.broadcast_to(truth.mean(axis=0), truth.shape), event)
     assert np.allclose(found["nse_quartiles"], 0) and found["auc"] == 0.5
+    assert np.isclose(found["pr_auc"], 2 / 12) and np.isclose(found["pr_auc_without_skill"], 2 / 12)
     assert found["recall"] == 0 and found["precision"] is None
 
 

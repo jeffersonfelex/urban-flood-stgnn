@@ -17,6 +17,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import norm, rankdata
 from scipy.stats import t as student
+from sklearn.metrics import average_precision_score
 
 from . import measured as m
 from .hybrid import digest
@@ -46,6 +47,11 @@ def area(score: np.ndarray, high: np.ndarray) -> float:
     return (rankdata(score)[high].sum() - many * (many + 1) / 2) / (many * few)
 
 
+def rare_area(score: np.ndarray, high: np.ndarray) -> float:
+    """PR-AUC: mean precision as the limit falls; without skill, the share of high levels."""
+    return average_precision_score(high, score) if 0 < high.sum() < len(high) else np.nan
+
+
 def measures(truth, forecast, event, limit, unit) -> tuple[dict, np.ndarray, np.ndarray]:
     """Summary of one model, its peak error by event [E] and its warnings by event [E, 4]."""
     known = np.isfinite(truth)
@@ -67,7 +73,7 @@ def measures(truth, forecast, event, limit, unit) -> tuple[dict, np.ndarray, np.
         peak, counts = np.stack(peak), np.array(counts, float)
         size = np.nanmean(np.abs(peak), axis=1)
         hit, false, missed, quiet = counts.sum(axis=0)
-        auc = [area(value[known[:, c], c], high[known[:, c], c]) for c in range(truth.shape[1])]
+        gauges = [(value[known[:, c], c], high[known[:, c], c]) for c in range(truth.shape[1])]
         found = dict(
             nse_quartiles=np.nanpercentile(nse, (25, 50, 75)).round(3).tolist(),
             peak_mm=float(np.nanmean(size)),
@@ -77,7 +83,9 @@ def measures(truth, forecast, event, limit, unit) -> tuple[dict, np.ndarray, np.
             precision=hit / (hit + false) if hit + false else None,
             f1=2 * hit / max(2 * hit + false + missed, 1),
             csi=hit / max(hit + false + missed, 1),
-            auc=float(np.nanmean(auc)),
+            auc=float(np.nanmean([area(*g) for g in gauges])),
+            pr_auc=float(np.nanmean([rare_area(*g) for g in gauges])),
+            pr_auc_without_skill=float(np.nanmean([rare_area(0 * z, h) for z, h in gauges])),
             matrix=dict(hit=hit, false=false, missed=missed, quiet=quiet),
         )
     return found, size, counts

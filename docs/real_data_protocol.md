@@ -201,6 +201,21 @@ referências, e contam só os pares de medidor e evento que entram no erro princ
 - As janelas de chuva se sobrepõem (a de 1 h contém a de 15 min), então o ganho se reparte entre elas. Ele mostra o que o
   XGBoost usou, não a causa, e não existe nos outros modelos.
 
+**Duas medidas acrescentadas em 28/12/2026, com os testes já abertos.** O usuário perguntou se ROC e F1 tinham sido
+calculados, recebeu a lista do que faltava e respondeu "Adicione para mim". As duas só descrevem: não mudam a escolha do
+modelo nem as seis comparações, e são relatadas como saírem.
+
+| Medida | Como é calculada |
+|---|---|
+| PR-AUC | por medidor, a precisão média (*average precision*) quando o limite de aviso desce aos poucos; depois a média dos medidores com níveis altos e não altos, como no ROC-AUC. Ao lado vai o valor de uma previsão sem informação, que é a parte de níveis altos de cada medidor |
+| parte recuperada do medidor | (erro da média por hora − erro do modelo) / (erro da média por hora − erro da última leitura do próprio medidor), com o erro principal |
+
+- A PR-AUC foi definida aqui antes de ser calculada. Ela completa o ROC-AUC, que pode parecer bom demais quando o nível alto
+  é raro.
+- A parte recuperada foi pensada depois de ver os erros, e os valores de 30 min já eram conhecidos quando esta nota foi escrita.
+  Repetir a última leitura não é o melhor uso possível de um medidor no lugar: contra um modelo que também a usasse, a parte
+  recuperada seria provavelmente menor.
+
 ## Ocorrências na comparação (26/12/2026, testes fechados)
 
 - **A placa de vídeo reiniciou duas vezes**, às 5h26 e às 6h07, no `kernel` da Lombardia. O Windows reinicia a placa
