@@ -150,30 +150,46 @@ def rain_memory(rows: m.Rows, choice: dict) -> dict:
     return found
 
 
-def city(folder: Path, run: Path, name: str) -> dict:
-    path = run / f"forecast_{name}.npz"
-    with np.load(path) as file:  # first: without it the test period is not even loaded
+def tested(folder: Path, run: Path, name: str) -> dict:
+    """Forecasts of the opened test and what is needed to judge them, in the main cell."""
+    with np.load(run / f"forecast_{name}.npz") as file:
+        # First: without this file the test period is not even loaded.
         forecast = {k: np.concatenate(list(file[k]), axis=1) for k in file.files}
     choice = json.loads(m.CHOICE.read_text("utf-8"))[name]
     rows = m.make_rows(m.load(folder, name, test=True))
     tasks, training = m.make_tasks(rows.target.shape[1]), rows.training
     hidden = np.concatenate([t.hidden for t in tasks[m.main_size(tasks)]])
     event = rows.event[~training]
-    truth = judged(rows.target[~training][:, hidden, m.MAIN], event)
-    limit = np.nanpercentile(rows.target[training][:, :, m.MAIN], RARE, axis=0)[hidden]
-    unit = m.spread_in_training(rows)[hidden]
-    found = {k: measures(truth, z, event, limit, unit) for k, z in forecast.items()}
-    week = (rows.city.seconds[rows.city.events[np.unique(event), 0]] // 86400 + 3) // 7
-    best = f"both|{choice['both']['chosen']}"
+    level = rows.target[training][:, :, m.MAIN]
     return dict(
-        forecast=digest(path),
+        rows=rows,
+        choice=choice,
+        chosen=f"both|{choice['both']['chosen']}",
+        forecast=forecast,  # [N, C] mm by model
+        hidden=hidden,  # [C]
+        event=event,  # [N]
+        week=(rows.city.seconds[rows.city.events[np.unique(event), 0]] // 86400 + 3) // 7,  # [E]
+        truth=judged(rows.target[~training][:, hidden, m.MAIN], event),
+        limit=np.nanpercentile(level, RARE, axis=0)[hidden],
+        unit=m.spread_in_training(rows)[hidden],
+    )
+
+
+def city(folder: Path, run: Path, name: str) -> dict:
+    x = tested(folder, run, name)
+    truth, best = x["truth"], x["chosen"]
+    found = {
+        k: measures(truth, z, x["event"], x["limit"], x["unit"]) for k, z in x["forecast"].items()
+    }
+    return dict(
+        forecast=digest(run / f"forecast_{name}.npz"),
         chosen=best,
-        high_share=float((truth > limit).sum() / np.isfinite(truth).sum()),
+        high_share=float((truth > x["limit"]).sum() / np.isfinite(truth).sum()),
         models={k: v[0] for k, v in found.items()},
         against_linear=None
         if best == "both|linear"
-        else against_linear(found[best][1:], found["both|linear"][1:], week),
-        gain=rain_memory(rows, choice),
+        else against_linear(found[best][1:], found["both|linear"][1:], x["week"]),
+        gain=rain_memory(x["rows"], x["choice"]),
     )
 
 

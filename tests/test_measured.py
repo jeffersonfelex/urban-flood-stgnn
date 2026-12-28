@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from urban_flood_stgnn import measured
+from urban_flood_stgnn import measured_alert as alert
 from urban_flood_stgnn import measured_extra as extra
 from urban_flood_stgnn.measured import Fit, Task
 
@@ -367,3 +368,32 @@ def test_gain_comes_from_the_same_trees_and_columns(folder):
 def test_warning_level_needs_both_outcomes():
     assert np.isnan(extra.area(np.arange(4.0), np.zeros(4, bool)))
     assert extra.area(np.array([1.0, 2, 3, 4]), np.array([0, 1, 0, 1], bool)) == pytest.approx(0.75)
+
+
+def test_warning_limit_comes_from_training_and_repairs_low_forecasts():
+    rng = np.random.default_rng(3)
+    event = np.repeat(np.arange(30), 40)
+    truth = rng.gamma(1.0, 100.0, (1200, 4))
+    limit = np.percentile(truth, 95, axis=0)
+    low = 0.4 * truth + rng.normal(0, 5, truth.shape)  # right order, values too small
+    tuned = alert.tune(truth, low, limit)
+    assert 93 <= alert.GRID[tuned["tuned"]] <= 96
+    assert alert.GRID[tuned["sensitive"]] >= alert.GRID[tuned["tuned"]]  # recall is above 80%
+    test = dict(truth=truth[::-1], event=event)
+    found = alert.judge(dict(truth=truth), test, dict(x=(low, low[::-1])), np.arange(30), limit)
+    assert found["x"]["current"]["recall"] < 0.2 < 0.8 < found["x"]["tuned"]["recall"]
+    assert found["x"]["gain"]["reading"] == "better"
+    # The same forecast above the same limit cannot look better.
+    same = alert.gain(*[np.ones((30, 3))] * 2, np.arange(30))
+    assert same["estimate"] == 0 and same["reading"] == "no conclusion"
+
+
+def test_warnings_are_counted_by_hand():
+    truth = np.array([[1.0, 9], [9, 1], [9, np.nan], [1, 1], [2, 9], [1, 1]])
+    warned = np.array([[1, 0], [1, 1], [0, 1], [0, 1], [0, 0], [0, 0]], bool)
+    event, high, known = np.array([0, 0, 0, 1, 1, 1]), truth > 5, np.isfinite(truth)
+    assert alert.counts(high, warned, known, event).tolist() == [[1, 2, 2], [0, 1, 1]]
+    # Gauge 0 of event 0 is warned before its first high level; gauge 1 only afterwards.
+    assert alert.by_event(high, warned, known, event) == dict(
+        with_high=3, warned_in_time=2, without_high=1, false=0
+    )

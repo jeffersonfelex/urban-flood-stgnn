@@ -99,24 +99,31 @@ def draw(cells: list[dict], path: Path) -> None:
     fig.savefig(path, dpi=200)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("run", type=Path)
-    parser.add_argument("figure", type=Path)
-    args = parser.parse_args()
+def collect(run: Path) -> list[dict]:
+    """The 24 cells of the figure; stops if the primary one does not reproduce decision.json."""
     rows = [
         r
         for folder in ("simple", "network_scores")
-        for r in load_rows(args.run / folder, DECISION_FOLDS)
+        for r in load_rows(run / folder, DECISION_FOLDS)
         if r["horizon_minutes"] == PRIMARY_HORIZON
     ]
     cells = [best(rows, o, level, cv) for o in PANELS for level in LEVELS for cv in ERRORS]
-    decision = json.loads((args.run / "decision.json").read_text(encoding="utf-8"))["outcomes"]
+    decision = json.loads((run / "decision.json").read_text(encoding="utf-8"))["outcomes"]
     for c in cells:
         if (c["sensors"], c["cv"]) == PRIMARY:
             saved = decision[c["outcome"]]["rmse_cm"][cell_name(c["method"], *PRIMARY)]
             if abs(saved - c["rmse_cm"]) > 1e-9:
                 raise ValueError("the primary cell does not reproduce decision.json")
+    return cells
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("run", type=Path)
+    parser.add_argument("figure", type=Path)
+    args = parser.parse_args()
+    cells = collect(args.run)
+    for c in cells:
         print(
             f"{c['outcome']} {c['sensors']:>3} {c['cv']:<4} {c['method']:<12} {c['rmse_cm']:6.2f}"
             f"  next {c['runner_up']:<12} {c['runner_up_cm']:6.2f}  gap {100 * c['gap']:5.1f}%"
