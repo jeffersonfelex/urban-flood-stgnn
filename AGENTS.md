@@ -13,7 +13,8 @@ Datas nos nomes das execuções identificam sua criação, não o estado atual.
 ### Estudos atuais (28/12/2026, ramo `feature/matched-information`)
 
 Alvo escolhido pelo usuário: 42º IAHR World Congress, Bari, 28/06 a 02/07/2027, com resumo até 15/01/2027.
-O ramo só tem commits locais: push, PR e merge dependem de autorização do usuário.
+O ramo foi enviado ao GitHub em 28/12/2026, a pedido do usuário, e está no PR #49 para `develop`. Novos envios e o merge
+dependem de autorização do usuário.
 
 - **Informação pareada, em simulações: avaliada.** Regras em `docs/matched_information_protocol.md` e resultados em
   `docs/matched_information_status.md`. Usa só o treino de `ufb_all`; validação, teste, Model_03 e Model_04
