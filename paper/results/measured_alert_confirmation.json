@@ -1,0 +1,422 @@
+{
+ "commit": "70fabe40571f3bc9934277ccb4b0c5fdb51fe597",
+ "device": "cuda",
+ "cities": {
+  "bellinge_old": {
+   "data": "93c6f094314fa816bd12bea7775ce81868b101b948b6963ecbc2a1ff46fe69c0",
+   "gauges": [
+    "G71F04R",
+    "G71F05R",
+    "G71F06R",
+    "G71F68Y",
+    "G80F13P"
+   ],
+   "events": {
+    "training": 126,
+    "test": 100
+   },
+   "error": {
+    "linear": 0.5500338768900963,
+    "kernel": 0.5358041718945463,
+    "trees": 0.5395876259539135,
+    "network": 0.5206531455882808,
+    "mean": 0.5186957699318996,
+    "last reading": 0.5186031368691754
+   },
+   "models": {
+    "mean": {
+     "percentile": {
+      "tuned": 95,
+      "sensitive": 87
+     },
+     "current": {
+      "csi": 0.18347826086956523,
+      "recall": 0.23895809739524349,
+      "precision": 0.44142259414225943,
+      "hit": 211.0,
+      "false": 267.0,
+      "missed": 672.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 28.0,
+       "without_high": 312.0,
+       "false": 56.0
+      }
+     },
+     "tuned": {
+      "csi": 0.265,
+      "recall": 0.4801812004530011,
+      "precision": 0.37160385626643294,
+      "hit": 424.0,
+      "false": 717.0,
+      "missed": 459.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 65.0,
+       "without_high": 312.0,
+       "false": 94.0
+      }
+     },
+     "sensitive": {
+      "csi": 0.21604375569735643,
+      "recall": 0.8052095130237825,
+      "precision": 0.22795767874318693,
+      "hit": 711.0,
+      "false": 2408.0,
+      "missed": 172.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 131.0,
+       "without_high": 312.0,
+       "false": 189.0
+      }
+     },
+     "gain": {
+      "reading": "better",
+      "estimate": 0.08152173913043481,
+      "low": 0.039330396808618516,
+      "high": 0.12127593814270773,
+      "events": 100,
+      "families": 66
+     },
+     "notice_against_own": {
+      "reading": "better",
+      "estimate": 0.34269662921348315,
+      "low": 0.2770524564518992,
+      "high": 0.4038461538461538,
+      "events": 100,
+      "families": 66
+     }
+    },
+    "linear": {
+     "percentile": {
+      "tuned": 94,
+      "sensitive": 85
+     },
+     "current": {
+      "csi": 0.1654259718775848,
+      "recall": 0.22650056625141562,
+      "precision": 0.38022813688212925,
+      "hit": 200.0,
+      "false": 326.0,
+      "missed": 683.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 23.0,
+       "without_high": 312.0,
+       "false": 68.0
+      }
+     },
+     "tuned": {
+      "csi": 0.23965141612200436,
+      "recall": 0.4983012457531144,
+      "precision": 0.31586503948312994,
+      "hit": 440.0,
+      "false": 953.0,
+      "missed": 443.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 72.0,
+       "without_high": 312.0,
+       "false": 117.0
+      }
+     },
+     "sensitive": {
+      "csi": 0.18443359876701773,
+      "recall": 0.8131370328425821,
+      "precision": 0.19259656652360516,
+      "hit": 718.0,
+      "false": 3010.0,
+      "missed": 165.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 142.0,
+       "without_high": 312.0,
+       "false": 215.0
+      }
+     },
+     "gain": {
+      "reading": "better",
+      "estimate": 0.0742254442444196,
+      "low": 0.02257593535831,
+      "high": 0.12362060052943544,
+      "events": 100,
+      "families": 66
+     },
+     "notice_against_own": {
+      "reading": "better",
+      "estimate": 0.3820224719101123,
+      "low": 0.30967741935483867,
+      "high": 0.4491978609625668,
+      "events": 100,
+      "families": 66
+     }
+    },
+    "last reading": {
+     "percentile": {
+      "tuned": 95,
+      "sensitive": 86
+     },
+     "current": {
+      "csi": 0.4666666666666667,
+      "recall": 0.6342015855039638,
+      "precision": 0.6385404789053591,
+      "hit": 560.0,
+      "false": 317.0,
+      "missed": 323.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 2.0,
+       "without_high": 312.0,
+       "false": 0.0
+      }
+     },
+     "tuned": {
+      "csi": 0.4599673202614379,
+      "recall": 0.637599093997735,
+      "precision": 0.6227876106194691,
+      "hit": 563.0,
+      "false": 341.0,
+      "missed": 320.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 4.0,
+       "without_high": 312.0,
+       "false": 4.0
+      }
+     },
+     "sensitive": {
+      "csi": 0.1995325737657026,
+      "recall": 0.7734994337485843,
+      "precision": 0.21191436549798326,
+      "hit": 683.0,
+      "false": 2540.0,
+      "missed": 200.0,
+      "events": {
+       "with_high": 178.0,
+       "warned_in_time": 117.0,
+       "without_high": 312.0,
+       "false": 167.0
+      }
+     },
+     "gain": {
+      "reading": "no conclusion",
+      "estimate": -0.006699346405228679,
+      "low": -0.016881701085597948,
+      "high": 0.0025656395661346537,
+      "events": 100,
+      "families": 66
+     }
+    }
+   }
+  },
+  "lombardia_old": {
+   "data": "1abbd6e5665e982b2fa71c7ecb1bd7c83f051cfe06d1a13725970db591dd1d42",
+   "gauges": [
+    "3118 Milano Niguarda",
+    "8120 Lesmo Peregallo",
+    "8121 Paderno Dugnano Palazzolo",
+    "8125 Milano v.Feltre",
+    "30523 Lainate SP 109"
+   ],
+   "events": {
+    "training": 65,
+    "test": 45
+   },
+   "error": {
+    "linear": 0.2935014971959532,
+    "kernel": 0.27104855684986673,
+    "trees": 0.28493481617358046,
+    "network": 0.2843823062333538,
+    "mean": 0.2630837300207487,
+    "last reading": 0.12859866275705312
+   },
+   "models": {
+    "mean": {
+     "percentile": {
+      "tuned": 95,
+      "sensitive": 93
+     },
+     "current": {
+      "csi": 0.41638225255972694,
+      "recall": 0.5374449339207048,
+      "precision": 0.648936170212766,
+      "hit": 122.0,
+      "false": 66.0,
+      "missed": 105.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 10.0,
+       "without_high": 188.0,
+       "false": 3.0
+      }
+     },
+     "tuned": {
+      "csi": 0.40431266846361186,
+      "recall": 0.6607929515418502,
+      "precision": 0.5102040816326531,
+      "hit": 150.0,
+      "false": 144.0,
+      "missed": 77.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 15.0,
+       "without_high": 188.0,
+       "false": 10.0
+      }
+     },
+     "sensitive": {
+      "csi": 0.3314393939393939,
+      "recall": 0.7709251101321586,
+      "precision": 0.36764705882352944,
+      "hit": 175.0,
+      "false": 301.0,
+      "missed": 52.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 20.0,
+       "without_high": 188.0,
+       "false": 23.0
+      }
+     },
+     "gain": {
+      "reading": "no conclusion",
+      "estimate": -0.012069584096115082,
+      "low": -0.06281850075770283,
+      "high": 0.06301060242511297,
+      "events": 45,
+      "families": 36
+     },
+     "notice_against_own": {
+      "reading": "better",
+      "estimate": 0.34285714285714286,
+      "low": 0.05555555555555554,
+      "high": 0.588235294117647,
+      "events": 45,
+      "families": 36
+     }
+    },
+    "linear": {
+     "percentile": {
+      "tuned": 95,
+      "sensitive": 92
+     },
+     "current": {
+      "csi": 0.3556231003039514,
+      "recall": 0.5154185022026432,
+      "precision": 0.5342465753424658,
+      "hit": 117.0,
+      "false": 102.0,
+      "missed": 110.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 11.0,
+       "without_high": 188.0,
+       "false": 7.0
+      }
+     },
+     "tuned": {
+      "csi": 0.3720316622691293,
+      "recall": 0.6211453744493393,
+      "precision": 0.4812286689419795,
+      "hit": 141.0,
+      "false": 152.0,
+      "missed": 86.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 15.0,
+       "without_high": 188.0,
+       "false": 9.0
+      }
+     },
+     "sensitive": {
+      "csi": 0.2932692307692308,
+      "recall": 0.8061674008810573,
+      "precision": 0.31551724137931036,
+      "hit": 183.0,
+      "false": 397.0,
+      "missed": 44.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 19.0,
+       "without_high": 188.0,
+       "false": 26.0
+      }
+     },
+     "gain": {
+      "reading": "no conclusion",
+      "estimate": 0.016408561965177926,
+      "low": -0.020990854730663044,
+      "high": 0.06570963562582935,
+      "events": 45,
+      "families": 36
+     },
+     "notice_against_own": {
+      "reading": "better",
+      "estimate": 0.34285714285714286,
+      "low": 0.12121212121212122,
+      "high": 0.5238095238095238,
+      "events": 45,
+      "families": 36
+     }
+    },
+    "last reading": {
+     "percentile": {
+      "tuned": 95,
+      "sensitive": 95
+     },
+     "current": {
+      "csi": 0.6690909090909091,
+      "recall": 0.8105726872246696,
+      "precision": 0.7931034482758621,
+      "hit": 184.0,
+      "false": 48.0,
+      "missed": 43.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 5.0,
+       "without_high": 188.0,
+       "false": 0.0
+      }
+     },
+     "tuned": {
+      "csi": 0.6715867158671587,
+      "recall": 0.801762114537445,
+      "precision": 0.8053097345132744,
+      "hit": 182.0,
+      "false": 44.0,
+      "missed": 45.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 3.0,
+       "without_high": 188.0,
+       "false": 0.0
+      }
+     },
+     "sensitive": {
+      "csi": 0.6715867158671587,
+      "recall": 0.801762114537445,
+      "precision": 0.8053097345132744,
+      "hit": 182.0,
+      "false": 44.0,
+      "missed": 45.0,
+      "events": {
+       "with_high": 35.0,
+       "warned_in_time": 3.0,
+       "without_high": 188.0,
+       "false": 0.0
+      }
+     },
+     "gain": {
+      "reading": "no conclusion",
+      "estimate": 0.0024958067762496094,
+      "low": -0.018793262577998092,
+      "high": 0.02034593940210038,
+      "events": 45,
+      "families": 36
+     }
+    }
+   }
+  }
+ }
+}

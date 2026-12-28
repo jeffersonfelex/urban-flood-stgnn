@@ -4,6 +4,9 @@ Regras em [real_data_protocol.md](real_data_protocol.md), escolha dos modelos em
 [real_data_choice.json](real_data_choice.json). O teste de cada cidade foi aberto uma vez, em 26/12/2026, com o commit
 `a7a1499`, e terminou sem interrupção. É outro estudo, separado das simulações.
 
+> **Acréscimo de 28/12/2026:** o aviso de nível alto com limite ajustado no treino está na seção
+> [Aviso com limite ajustado](#aviso-com-limite-ajustado). Nenhum resultado de 26/12 mudou.
+
 ## O que o teste mostrou
 
 Prever o nível onde o medidor foi retirado, 30 min à frente:
@@ -174,6 +177,65 @@ Com sensores disponíveis, eles respondem pela maior parte do ganho, também em 
 prova que melhoram a previsão. O ganho mede uso, não utilidade. Só com chuva, Milão usa mais os totais de 12 h ou mais, e
 Fehraltorf, os de 2 a 6 h.
 
+## Aviso com limite ajustado
+
+Regras em [alert_protocol.md](alert_protocol.md). O modelo prevê picos baixos, então o aviso passou a sair quando a previsão passa
+de um percentil das previsões do próprio modelo no treino. Nenhum modelo ou previsão mudou. 30 min à frente, média dos quatro
+modelos:
+
+| Lugar | CSI atual | CSI ajustado | Ganho [95%] | Leitura | Níveis altos acertados | Avisos certos |
+|---|---:|---:|---|---|---:|---:|
+| Eastbourne | 0,22 | 0,25 | +0,031 [0,006; 0,054] | melhora | 30% → 41% | 47% → 40% |
+| Fehraltorf | 0,17 | 0,29 | +0,113 [0,070; 0,141] | melhora | 20% → 40% | 60% → 51% |
+| Odense | 0,21 | 0,29 | +0,079 [0,047; 0,109] | melhora | 25% → 45% | 60% → 46% |
+| Milão (rios) | 0,64 | 0,62 | −0,015 [−0,030; 0,009] | sem conclusão | 73% → 78% | 84% → 75% |
+| **Odense, 2013 a 2015** | 0,18 | 0,27 | **+0,082 [0,039; 0,121]** | **confirma** | 24% → 48% | 44% → 37% |
+| Milão (rios), 2017 e 2018 | 0,42 | 0,40 | −0,012 [−0,063; 0,063] | sem conclusão | 54% → 66% | 65% → 51% |
+
+- **As quatro primeiras linhas são exploratórias:** o teste já estava aberto. As duas últimas usam anos que nenhuma escolha tinha
+  usado, com regras commitadas antes (`8115f62`), e foram abertas uma vez, em 28/12/2026, com o commit `70fabe4`.
+- **A confirmação vale para o esgoto de Odense.** São outros anos do mesmo lugar, com cinco medidores, e não outra cidade.
+- **Em Milão o ajuste não ajuda**, nem nas quatro cidades nem nos anos antigos. Não há conclusão geral.
+- **O aviso continua fraco no esgoto.** Mesmo ajustado, perde de 52% a 60% dos níveis altos, e de 49% a 63% dos avisos são falsos.
+  Não serve como alerta operacional.
+
+### Avisar antes: modelo contra a última leitura do próprio medidor
+
+Por par de evento e medidor. "Avisado a tempo" quer dizer aviso emitido ao menos 30 min antes do primeiro momento alto. Os dois
+têm limite ajustado no treino.
+
+| Lugar | Avisados a tempo: modelo | medidor | Diferença [95%] | Sem nível alto, com aviso falso: modelo | medidor |
+|---|---:|---:|---|---:|---:|
+| Eastbourne | 30% | 2% | +0,275 [0,211; 0,332] | 22% | 0% |
+| Fehraltorf | 30% | 13% | +0,176 [0,137; 0,220] | 20% | 4% |
+| Odense | 44% | 18% | +0,253 [0,134; 0,361] | 38% | 4% |
+| Milão (rios) | 44% | 10% | +0,348 [0,220; 0,442] | 5% | 0% |
+| Odense, 2013 a 2015 | 37% | 2% | +0,343 [0,277; 0,404] | 30% | 1% |
+| Milão (rios), 2017 e 2018 | 43% | 9% | +0,343 [0,056; 0,588] | 5% | 0% |
+
+Só as duas últimas linhas seguem uma regra escrita antes. **Esta tabela sozinha engana:** o modelo avisa antes, mas também dá muito
+mais avisos falsos. Por isso foi feita outra conta, decidida depois de ver esses números: o limite do medidor foi baixado até ele
+dar, no treino, a mesma parte de avisos falsos que o modelo.
+
+| Lugar | Avisados a tempo: modelo | medidor | Diferença [95%] | Avisos falsos no teste: modelo | medidor |
+|---|---:|---:|---|---:|---:|
+| Eastbourne | 30% | 31% | −0,012 [−0,071; 0,052] | 22% | 20% |
+| Fehraltorf | 30% | 26% | +0,048 [−0,030; 0,120] | 20% | 12% |
+| Odense | 44% | 38% | +0,052 [−0,048; 0,144] | 38% | 16% |
+| Milão (rios) | 44% | 49% | −0,043 [−0,186; 0,070] | 5% | 4% |
+| Odense, 2013 a 2015 | 37% | 17% | +0,197 [0,109; 0,279] | 30% | 10% |
+| Milão (rios), 2017 e 2018 | 43% | 29% | +0,143 [−0,185; 0,400] | 5% | 2% |
+
+Nas quatro cidades a vantagem do modelo some. Em Odense, 2013 a 2015, ela fica, mas com o triplo de avisos falsos no teste, então a
+comparação ali não é igual. **Não se pode dizer que o modelo avisa antes do que o medidor avisaria.** O uso dele é onde o medidor
+foi retirado, porque ali não há leitura própria.
+
+### Erro nos anos antigos (descritivo)
+
+RMSE em desvios-padrão do treino, 30 min à frente: em Odense, média 0,519, linear 0,550 e última leitura do próprio medidor 0,519;
+em Milão, 0,263, 0,294 e 0,129. A média dos quatro também errou menos que o linear nesses anos (5,7% e 10,4%), sem intervalo
+calculado.
+
 ## Limites
 
 Valem os do [protocolo](real_data_protocol.md#limites-a-declarar). Os que mais pesam na leitura:
@@ -188,12 +250,21 @@ Valem os do [protocolo](real_data_protocol.md#limites-a-declarar). Os que mais p
 
 - Erro principal, NSE, erro no pico, F1, CSI e ROC-AUC do modelo escolhido foram recalculados com scikit-learn a partir
   das previsões salvas, por outro programa: deram os mesmos valores nas quatro cidades.
+- Os avisos com limite ajustado, nas quatro cidades e nos anos antigos, também foram recontados por outro programa, com o mesmo
+  percentil e as mesmas contagens. Para isso o código das medidas complementares foi dividido em partes, e `extra.json` saiu
+  igual nas quatro cidades. A conta com a mesma parte de avisos falsos só foi feita uma vez, por um programa que não está no
+  repositório.
+- Para refazer: [real_data_run.md](real_data_run.md).
 - Arquivos na pasta de execução `measured_20261226`, só nesta máquina e sem backup. SHA-256:
 
 | Arquivo | SHA-256 |
 |---|---|
 | `report.json` | `d043f52d82913ff5c4e52c1b780de0af4eb34e13bed13ed67d91eabcd88bdc41` |
 | `extra.json` | `fbb1f5244576aa292eb9c9d477ee0bcc27263f02baced0401e8a337df74e797a` |
+| `alert.json` | `f42637ac4b4ab0e92d85a22519b493fd6bf26fa21f00bde455dfcdec8eb1d6a4` |
+| `alert_20261228\alert_confirmation.json` | `343d52baab73465766c2d411eb3d888f9b930bf6ec002132bdf99dca646bb102` |
+| `alert_20261228\alert_bellinge_old.npz` | `06e7bccb68de2ddc0c42e0954d21348344080c00150e5333d9ecae30ab994899` |
+| `alert_20261228\alert_lombardia_old.npz` | `9efd148cc46dab48907303e150f17b933816ffc49f4f8726359750da86c32724` |
 | `test_blue_heart.npz` | `a0efb094c90071ce8114597b95ba0c385352e52b5eeb09e5fdf0b156853c2c2c` |
 | `test_uwo.npz` | `a81370006ca10a92cd158a4be36e6b9087ab654fb30de21045f342bb315e421a` |
 | `test_bellinge.npz` | `bf4092177fb790a54b8797fdebd8a0b2b3f94324821e764ceb031f08b44ea564` |

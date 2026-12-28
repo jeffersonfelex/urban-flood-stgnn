@@ -1,0 +1,749 @@
+{
+ "commit": "70fabe40571f3bc9934277ccb4b0c5fdb51fe597",
+ "cities": {
+  "blue_heart": {
+   "mean": {
+    "percentile": {
+     "tuned": 94,
+     "sensitive": 80
+    },
+    "current": {
+     "csi": 0.22321507304312044,
+     "recall": 0.2985884480792671,
+     "precision": 0.4692868619453714,
+     "hit": 15188.0,
+     "false": 17176.0,
+     "missed": 35678.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 1326.0,
+      "without_high": 10264.0,
+      "false": 1170.0
+     }
+    },
+    "tuned": {
+     "csi": 0.2540748191325634,
+     "recall": 0.4121810246530099,
+     "precision": 0.39844922936581845,
+     "hit": 20966.0,
+     "false": 31653.0,
+     "missed": 29900.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 2523.0,
+      "without_high": 10264.0,
+      "false": 2294.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.20442154275215302,
+     "recall": 0.671509456218299,
+     "precision": 0.22713489646367252,
+     "hit": 34157.0,
+     "false": 116225.0,
+     "missed": 16709.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 6339.0,
+      "without_high": 10264.0,
+      "false": 6235.0
+     }
+    },
+    "gain": {
+     "reading": "better",
+     "estimate": 0.030859746089442974,
+     "low": 0.00592456221466323,
+     "high": 0.05361704227978226,
+     "events": 43,
+     "families": 25
+    },
+    "notice_against_own": {
+     "reading": "better",
+     "estimate": 0.2754725954107716,
+     "low": 0.21065892995365829,
+     "high": 0.3324989790903395,
+     "events": 43,
+     "families": 25
+    }
+   },
+   "linear": {
+    "percentile": {
+     "tuned": 95,
+     "sensitive": 80
+    },
+    "current": {
+     "csi": 0.22022109054775804,
+     "recall": 0.31370660165926156,
+     "precision": 0.42495339547270305,
+     "hit": 15957.0,
+     "false": 21593.0,
+     "missed": 34909.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 1527.0,
+      "without_high": 10264.0,
+      "false": 1416.0
+     }
+    },
+    "tuned": {
+     "csi": 0.2460185882943984,
+     "recall": 0.3850902370935399,
+     "precision": 0.40519630962723924,
+     "hit": 19588.0,
+     "false": 28754.0,
+     "missed": 31278.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 2299.0,
+      "without_high": 10264.0,
+      "false": 2265.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.1888722664671976,
+     "recall": 0.6751071442613927,
+     "precision": 0.20775606509770705,
+     "hit": 34340.0,
+     "false": 130950.0,
+     "missed": 16526.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 6562.0,
+      "without_high": 10264.0,
+      "false": 6662.0
+     }
+    },
+    "gain": {
+     "reading": "better",
+     "estimate": 0.025797497746640335,
+     "low": 0.007690330119378774,
+     "high": 0.04247352472148961,
+     "events": 43,
+     "families": 25
+    },
+    "notice_against_own": {
+     "reading": "better",
+     "estimate": 0.24884080370942813,
+     "low": 0.18609683865765178,
+     "high": 0.3085281863909619,
+     "events": 43,
+     "families": 25
+    }
+   },
+   "last reading": {
+    "percentile": {
+     "tuned": 96,
+     "sensitive": 83
+    },
+    "current": {
+     "csi": 0.5243392351168613,
+     "recall": 0.6875909251759525,
+     "precision": 0.688321656301661,
+     "hit": 34975.0,
+     "false": 15837.0,
+     "missed": 15891.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 244.0,
+      "without_high": 10264.0,
+      "false": 67.0
+     }
+    },
+    "tuned": {
+     "csi": 0.5142579957695183,
+     "recall": 0.6356898517673888,
+     "precision": 0.7291525729490822,
+     "hit": 32335.0,
+     "false": 12011.0,
+     "missed": 18531.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 206.0,
+      "without_high": 10264.0,
+      "false": 35.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.2743005215337685,
+     "recall": 0.8220225691031338,
+     "precision": 0.2916195896277078,
+     "hit": 41813.0,
+     "false": 101569.0,
+     "missed": 9053.0,
+     "events": {
+      "with_high": 8411.0,
+      "warned_in_time": 5908.0,
+      "without_high": 10264.0,
+      "false": 5816.0
+     }
+    },
+    "gain": {
+     "reading": "no conclusion",
+     "estimate": -0.010081239347343063,
+     "low": -0.02169366703759262,
+     "high": 0.002081996812631749,
+     "events": 43,
+     "families": 25
+    }
+   }
+  },
+  "uwo": {
+   "mean": {
+    "percentile": {
+     "tuned": 94,
+     "sensitive": 84
+    },
+    "current": {
+     "csi": 0.174069089277703,
+     "recall": 0.19675456389452334,
+     "precision": 0.6015503875968993,
+     "hit": 388.0,
+     "false": 257.0,
+     "missed": 1584.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 23.0,
+      "without_high": 203.0,
+      "false": 18.0
+     }
+    },
+    "tuned": {
+     "csi": 0.2867056245434624,
+     "recall": 0.39807302231237324,
+     "precision": 0.5061250805931657,
+     "hit": 785.0,
+     "false": 766.0,
+     "missed": 1187.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 57.0,
+      "without_high": 203.0,
+      "false": 41.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.29451540195341847,
+     "recall": 0.795131845841785,
+     "precision": 0.31869918699186994,
+     "hit": 1568.0,
+     "false": 3352.0,
+     "missed": 404.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 141.0,
+      "without_high": 203.0,
+      "false": 118.0
+     }
+    },
+    "gain": {
+     "reading": "better",
+     "estimate": 0.11263653526575937,
+     "low": 0.07028129809914899,
+     "high": 0.1409322636183294,
+     "events": 49,
+     "families": 30
+    },
+    "notice_against_own": {
+     "reading": "better",
+     "estimate": 0.17553191489361702,
+     "low": 0.13736263736263737,
+     "high": 0.21951219512195122,
+     "events": 49,
+     "families": 30
+    }
+   },
+   "linear": {
+    "percentile": {
+     "tuned": 94,
+     "sensitive": 83
+    },
+    "current": {
+     "csi": 0.17331768388106417,
+     "recall": 0.22464503042596348,
+     "precision": 0.43135345666991237,
+     "hit": 443.0,
+     "false": 584.0,
+     "missed": 1529.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 23.0,
+      "without_high": 203.0,
+      "false": 28.0
+     }
+    },
+    "tuned": {
+     "csi": 0.31345261762756793,
+     "recall": 0.47971602434077076,
+     "precision": 0.4748995983935743,
+     "hit": 946.0,
+     "false": 1046.0,
+     "missed": 1026.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 60.0,
+      "without_high": 203.0,
+      "false": 45.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.25982215036378337,
+     "recall": 0.8149087221095335,
+     "precision": 0.2761168384879725,
+     "hit": 1607.0,
+     "false": 4213.0,
+     "missed": 365.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 133.0,
+      "without_high": 203.0,
+      "false": 119.0
+     }
+    },
+    "gain": {
+     "reading": "better",
+     "estimate": 0.1401349337465038,
+     "low": 0.05130259500275646,
+     "high": 0.1993887083233764,
+     "events": 49,
+     "families": 30
+    },
+    "notice_against_own": {
+     "reading": "better",
+     "estimate": 0.1914893617021277,
+     "low": 0.11515151515151516,
+     "high": 0.26737967914438504,
+     "events": 49,
+     "families": 30
+    }
+   },
+   "last reading": {
+    "percentile": {
+     "tuned": 95,
+     "sensitive": 83
+    },
+    "current": {
+     "csi": 0.6603614964270702,
+     "recall": 0.7966531440162272,
+     "precision": 0.7942366026289182,
+     "hit": 1571.0,
+     "false": 407.0,
+     "missed": 401.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 14.0,
+      "without_high": 203.0,
+      "false": 1.0
+     }
+    },
+    "tuned": {
+     "csi": 0.6464726982861698,
+     "recall": 0.8225152129817445,
+     "precision": 0.7512737378415933,
+     "hit": 1622.0,
+     "false": 537.0,
+     "missed": 350.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 24.0,
+      "without_high": 203.0,
+      "false": 9.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.29410820356397493,
+     "recall": 0.9290060851926978,
+     "precision": 0.3008704220725899,
+     "hit": 1832.0,
+     "false": 4257.0,
+     "missed": 140.0,
+     "events": {
+      "with_high": 188.0,
+      "warned_in_time": 125.0,
+      "without_high": 203.0,
+      "false": 105.0
+     }
+    },
+    "gain": {
+     "reading": "worse",
+     "estimate": -0.013888798140900493,
+     "low": -0.025642281127293325,
+     "high": -0.003192368606767737,
+     "events": 49,
+     "families": 30
+    }
+   }
+  },
+  "bellinge": {
+   "mean": {
+    "percentile": {
+     "tuned": 94,
+     "sensitive": 86
+    },
+    "current": {
+     "csi": 0.21318594551914727,
+     "recall": 0.2485043718361712,
+     "precision": 0.6,
+     "hit": 540.0,
+     "false": 360.0,
+     "missed": 1633.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 39.0,
+      "without_high": 159.0,
+      "false": 29.0
+     }
+    },
+    "tuned": {
+     "csi": 0.2921786035361103,
+     "recall": 0.4486884491486424,
+     "precision": 0.45582047685834504,
+     "hit": 975.0,
+     "false": 1164.0,
+     "missed": 1198.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 100.0,
+      "without_high": 159.0,
+      "false": 61.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.27710843373493976,
+     "recall": 0.6350667280257708,
+     "precision": 0.32959159302603297,
+     "hit": 1380.0,
+     "false": 2807.0,
+     "missed": 793.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 176.0,
+      "without_high": 159.0,
+      "false": 115.0
+     }
+    },
+    "gain": {
+     "reading": "better",
+     "estimate": 0.07899265801696298,
+     "low": 0.04706324757592212,
+     "high": 0.1089026411238749,
+     "events": 84,
+     "families": 50
+    },
+    "notice_against_own": {
+     "reading": "better",
+     "estimate": 0.25327510917030566,
+     "low": 0.1336898395721925,
+     "high": 0.36144864635116986,
+     "events": 84,
+     "families": 50
+    }
+   },
+   "linear": {
+    "percentile": {
+     "tuned": 94,
+     "sensitive": 83
+    },
+    "current": {
+     "csi": 0.19976680917217257,
+     "recall": 0.23653934652554073,
+     "precision": 0.562363238512035,
+     "hit": 514.0,
+     "false": 400.0,
+     "missed": 1659.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 35.0,
+      "without_high": 159.0,
+      "false": 27.0
+     }
+    },
+    "tuned": {
+     "csi": 0.2839616995810892,
+     "recall": 0.436723423838012,
+     "precision": 0.4480642115203022,
+     "hit": 949.0,
+     "false": 1169.0,
+     "missed": 1224.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 92.0,
+      "without_high": 159.0,
+      "false": 62.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.2505112474437628,
+     "recall": 0.6764841233317993,
+     "precision": 0.2846079380445305,
+     "hit": 1470.0,
+     "false": 3695.0,
+     "missed": 703.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 176.0,
+      "without_high": 159.0,
+      "false": 127.0
+     }
+    },
+    "gain": {
+     "reading": "better",
+     "estimate": 0.08419489040891664,
+     "low": 0.0521140905761643,
+     "high": 0.11350505886574135,
+     "events": 84,
+     "families": 50
+    },
+    "notice_against_own": {
+     "reading": "better",
+     "estimate": 0.21834061135371183,
+     "low": 0.09292035398230089,
+     "high": 0.3347107438016529,
+     "events": 84,
+     "families": 50
+    }
+   },
+   "last reading": {
+    "percentile": {
+     "tuned": 95,
+     "sensitive": 80
+    },
+    "current": {
+     "csi": 0.54419595314164,
+     "recall": 0.7054763000460194,
+     "precision": 0.7041800643086816,
+     "hit": 1533.0,
+     "false": 644.0,
+     "missed": 640.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 22.0,
+      "without_high": 159.0,
+      "false": 2.0
+     }
+    },
+    "tuned": {
+     "csi": 0.5425087108013937,
+     "recall": 0.7165209387942936,
+     "precision": 0.6907719609582964,
+     "hit": 1557.0,
+     "false": 697.0,
+     "missed": 616.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 42.0,
+      "without_high": 159.0,
+      "false": 7.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.28675754625121713,
+     "recall": 0.8131615278416935,
+     "precision": 0.30698401667824876,
+     "hit": 1767.0,
+     "false": 3989.0,
+     "missed": 406.0,
+     "events": {
+      "with_high": 229.0,
+      "warned_in_time": 175.0,
+      "without_high": 159.0,
+      "false": 110.0
+     }
+    },
+    "gain": {
+     "reading": "no conclusion",
+     "estimate": -0.0016872423402463088,
+     "low": -0.006128329864328643,
+     "high": 0.004466774235951036,
+     "events": 84,
+     "families": 50
+    }
+   }
+  },
+  "lombardia": {
+   "mean": {
+    "percentile": {
+     "tuned": 95,
+     "sensitive": 93
+    },
+    "current": {
+     "csi": 0.6356015779092702,
+     "recall": 0.7253798536859877,
+     "precision": 0.837012987012987,
+     "hit": 1289.0,
+     "false": 251.0,
+     "missed": 488.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 47.0,
+      "without_high": 319.0,
+      "false": 13.0
+     }
+    },
+    "tuned": {
+     "csi": 0.6208742194469223,
+     "recall": 0.7833427124366911,
+     "precision": 0.7495961227786753,
+     "hit": 1392.0,
+     "false": 465.0,
+     "missed": 385.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 51.0,
+      "without_high": 319.0,
+      "false": 16.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.5943867743175701,
+     "recall": 0.8700056274620146,
+     "precision": 0.6523206751054852,
+     "hit": 1546.0,
+     "false": 824.0,
+     "missed": 231.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 73.0,
+      "without_high": 319.0,
+      "false": 32.0
+     }
+    },
+    "gain": {
+     "reading": "no conclusion",
+     "estimate": -0.01472735846234774,
+     "low": -0.029512027439166515,
+     "high": 0.008529077124325764,
+     "events": 87,
+     "families": 65
+    },
+    "notice_against_own": {
+     "reading": "better",
+     "estimate": 0.3478260869565217,
+     "low": 0.21978021978021978,
+     "high": 0.44230769230769235,
+     "events": 87,
+     "families": 65
+    }
+   },
+   "linear": {
+    "percentile": {
+     "tuned": 95,
+     "sensitive": 93
+    },
+    "current": {
+     "csi": 0.6321951219512195,
+     "recall": 0.7293190770962296,
+     "precision": 0.8260038240917782,
+     "hit": 1296.0,
+     "false": 273.0,
+     "missed": 481.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 38.0,
+      "without_high": 319.0,
+      "false": 9.0
+     }
+    },
+    "tuned": {
+     "csi": 0.6230389959659346,
+     "recall": 0.7822172200337648,
+     "precision": 0.7537960954446855,
+     "hit": 1390.0,
+     "false": 454.0,
+     "missed": 387.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 52.0,
+      "without_high": 319.0,
+      "false": 18.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.5893200153668844,
+     "recall": 0.863252673044457,
+     "precision": 0.65,
+     "hit": 1534.0,
+     "false": 826.0,
+     "missed": 243.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 67.0,
+      "without_high": 319.0,
+      "false": 28.0
+     }
+    },
+    "gain": {
+     "reading": "no conclusion",
+     "estimate": -0.009156125985284813,
+     "low": -0.03171733659286556,
+     "high": 0.016151653154660318,
+     "events": 87,
+     "families": 65
+    },
+    "notice_against_own": {
+     "reading": "better",
+     "estimate": 0.3565217391304348,
+     "low": 0.2254901960784314,
+     "high": 0.4556962025316456,
+     "events": 87,
+     "families": 65
+    }
+   },
+   "last reading": {
+    "percentile": {
+     "tuned": 95,
+     "sensitive": 95
+    },
+    "current": {
+     "csi": 0.8481210855949896,
+     "recall": 0.9144625773776027,
+     "precision": 0.921201814058957,
+     "hit": 1625.0,
+     "false": 139.0,
+     "missed": 152.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 8.0,
+      "without_high": 319.0,
+      "false": 0.0
+     }
+    },
+    "tuned": {
+     "csi": 0.8498435870698644,
+     "recall": 0.9172763083849184,
+     "precision": 0.9203839638622248,
+     "hit": 1630.0,
+     "false": 141.0,
+     "missed": 147.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 11.0,
+      "without_high": 319.0,
+      "false": 0.0
+     }
+    },
+    "sensitive": {
+     "csi": 0.8498435870698644,
+     "recall": 0.9172763083849184,
+     "precision": 0.9203839638622248,
+     "hit": 1630.0,
+     "false": 141.0,
+     "missed": 147.0,
+     "events": {
+      "with_high": 115.0,
+      "warned_in_time": 11.0,
+      "without_high": 319.0,
+      "false": 0.0
+     }
+    },
+    "gain": {
+     "reading": "better",
+     "estimate": 0.001722501474874849,
+     "low": 0.0002647723596455199,
+     "high": 0.003486991780066656,
+     "events": 87,
+     "families": 65
+    }
+   }
+  }
+ }
+}

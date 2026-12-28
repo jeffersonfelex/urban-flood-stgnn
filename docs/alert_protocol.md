@@ -47,6 +47,9 @@ A pergunta é se um limite de aviso próprio, tirado só do treino, melhora o av
 
 ## Confirmação em anos anteriores
 
+> **Aberta uma vez em 28/12/2026**, com o commit `70fabe4`, sem interrupção. Resultado em
+> [real_data_status.md](real_data_status.md#aviso-com-limite-ajustado). O texto abaixo é o que foi commitado antes.
+
 **Regras de 28/12/2026, escritas depois do resultado exploratório das quatro cidades e antes de ajustar qualquer modelo nos
 anos abaixo.** São dados que nenhum treino, escolha ou teste usou.
 

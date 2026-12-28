@@ -213,6 +213,10 @@ mesmo passo de 15 min, em `C:\Users\matur\urban-flood-work\datasets\medidos_15mi
 num `.json` ao lado. Do UWO, uma célula do notebook extrai só nível e chuva dos bancos de cada ano para
 `uwo_extrato`, no Drive; a tabela `person`, com nomes e e-mails, não é extraída.
 
+**Anos antigos, 28/12/2026.** O mesmo programa converteu Odense de 01/08/2010 a 10/05/2015 e Milão de 01/07/2014 a 31/12/2018
+(`bellinge_old.npz` e `lombardia_old.npz`), só para confirmar o [aviso ajustado](alert_protocol.md). Com as datas novas como opção,
+os arquivos originais das duas cidades saem idênticos.
+
 Uma auditoria da conversão achou seis defeitos, corrigidos antes de calcular qualquer erro de previsão: canos paralelos
 somados na distância pela rede, um sensor parado e ecos falsos na UWO, chuva de Bellinge espalhada antes da basculada, um
 degrau falso de 40 mm num medidor de Bellinge e leituras acima de 10 m no Blue Heart. Depois disso, as distâncias pelos

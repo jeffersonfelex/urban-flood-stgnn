@@ -10,7 +10,7 @@ Esta atualização é documental: não inicia treino, transferência de arquivos
 publicação de dados ou merge. Consultar evidências antes de informar progresso.
 Datas nos nomes das execuções identificam sua criação, não o estado atual.
 
-### Estudos atuais (27/12/2026, ramo `feature/matched-information`)
+### Estudos atuais (28/12/2026, ramo `feature/matched-information`)
 
 Alvo escolhido pelo usuário: 42º IAHR World Congress, Bari, 28/06 a 02/07/2027, com resumo até 15/01/2027.
 O ramo só tem commits locais: push, PR e merge dependem de autorização do usuário.
@@ -23,6 +23,11 @@ O ramo só tem commits locais: push, PR e merge dependem de autorização do usu
   `docs/real_data_status.md`, conversor em `scripts/convert_measured_levels.py` e estudo em
   `src/urban_flood_stgnn/measured.py` e `measured_extra.py`. O teste das quatro já foi aberto (`docs/real_data_test_*.txt`):
   não repetir, e tratar qualquer ajuste posterior como exploratório. Nunca misturar esses dados às simulações.
+- **Aviso de nível alto com limite ajustado: avaliado em 28/12/2026.** Regras em `docs/alert_protocol.md`, código em
+  `measured_alert.py`. Exploratório nas quatro cidades; confirmado no esgoto de Odense em 2013 a 2015, e sem conclusão em Milão.
+  Os anos antigos já foram abertos (`docs/alert_confirmation_opened.txt`): não repetir.
+- Tabelas e figuras do artigo do IAHR: `scripts/paper_results.py`, a partir de `paper/results`, no ambiente `urban-flood-cuda`
+  (o travado não tem matplotlib). Roteiros: `docs/matched_information_run.md` e `docs/real_data_run.md`.
 - Dados e execuções ficam em `C:\Users\matur\urban-flood-work` (`datasets`, `runs`), só nesta máquina. As fontes medidas
   têm cópia conferida no Google Drive (`docs/datasets.md`).
 - Os programas dos dois estudos recusam rodar com regras ou código fora de commit. Não editar `src`, `scripts`,

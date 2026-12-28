@@ -1,7 +1,7 @@
 """Tables and figures of the full paper, rebuilt from the small files in paper/results.
 
     python scripts/paper_results.py
-    python scripts/paper_results.py --collect MATCHED_RUN MEASURED_RUN DATA_FOLDER
+    python scripts/paper_results.py --collect MATCHED_RUN MEASURED_RUN ALERT_RUN DATA_FOLDER
 
 The first form needs no dataset and trains nothing. `--collect` refreshes paper/results from the
 run folders. Tables go to paper/tables as .tex and .csv, figures to paper/figures as .pdf and .png.
@@ -95,7 +95,7 @@ def median_event(folder: Path, run: Path, name: str) -> dict:
     )
 
 
-def collect(matched: Path, measured: Path, data: Path) -> None:
+def collect(matched: Path, measured: Path, alert: Path, data: Path) -> None:
     def save(name, found):
         RESULTS.mkdir(parents=True, exist_ok=True)
         (RESULTS / name).write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
@@ -103,8 +103,9 @@ def collect(matched: Path, measured: Path, data: Path) -> None:
     for path in (matched / "decision.json", matched / "contrasts.json", matched / "near/near.json"):
         save(f"matched_{path.name}", load(path))
     save("matched_map.json", map_script()["collect"](matched))
-    for path in (measured / "report.json", measured / "extra.json"):
-        save(f"measured_{path.name}", load(path))
+    for name in ("report", "extra", "alert"):
+        save(f"measured_{name}.json", load(measured / f"{name}.json"))
+    save("measured_alert_confirmation.json", load(alert / "alert_confirmation.json"))
     save("measured_events.json", {n: median_event(data, measured, n) for n in CITIES})
 
 
@@ -277,6 +278,54 @@ def measured_tables(out: Path) -> None:
     )
 
 
+def alert_table(out: Path) -> None:
+    explored, confirmed = (
+        load(RESULTS / f"measured_{n}.json")["cities"] for n in ("alert", "alert_confirmation")
+    )
+    places = {name: explored[n] for n, name in CITIES.items()}
+    places["Odense, 2013 to 2015"] = confirmed["bellinge_old"]["models"]
+    places["Milan (rivers), 2017 to 2018"] = confirmed["lombardia_old"]["models"]
+    both = ("mean", "last reading")
+
+    def gained(found):
+        return f"{span(found, 1, 2)}, {READINGS.get(found['reading'], found['reading'])}"
+
+    def share(found, part, whole):
+        return " / ".join(
+            f"{100 * found[k]['tuned']['events'][part] / found[k]['tuned']['events'][whole]:.0f}%"
+            for k in both
+        )
+
+    table(
+        out,
+        "measured_alert",
+        "Measured data: warning 30 min ahead with the mean of the four models. The limit is a "
+        "percentile of the forecasts, chosen in training. The last two columns compare it with "
+        "the last reading of the gauge itself, whose limit is chosen in the same way. The "
+        "first four rows are exploratory; the last two use years that no choice had used. The "
+        "model warns earlier but also gives more false alarms, so read the two columns together.",
+        [
+            "Place",
+            "CSI, before",
+            "CSI, chosen limit",
+            "Gain (95%)",
+            "Warned in time",
+            "False alarms",
+        ],
+        [
+            [
+                place,
+                f"{found['mean']['current']['csi']:.2f}",
+                f"{found['mean']['tuned']['csi']:.2f}",
+                gained(found["mean"]["gain"]),
+                share(found, "warned_in_time", "with_high"),
+                share(found, "false", "without_high"),
+            ]
+            for place, found in places.items()
+        ],
+    )
+
+
 # Figures --------------------------------------------------------------------------------
 
 
@@ -328,6 +377,7 @@ def value_figure(out: Path) -> None:
                 textcoords="offset points",
                 ha="center",
                 fontsize=7.5,
+                bbox=dict(facecolor="white", edgecolor="none", pad=0.5),
             )
         ax.set_title(COMPARISONS[key], fontsize=8.5)
         ax.set_yticks(range(len(CITIES)), CITIES.values())
@@ -370,6 +420,7 @@ def build(tables: Path, figures: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
     matched_tables(tables)
     measured_tables(tables)
+    alert_table(tables)
     for kind in ("pdf", "png"):
         map_script()["draw"](load(RESULTS / "matched_map.json"), figures / f"matched_map.{kind}")
     value_figure(figures)
@@ -379,7 +430,10 @@ def build(tables: Path, figures: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
-        "--collect", nargs=3, type=Path, metavar=("MATCHED_RUN", "MEASURED_RUN", "DATA_FOLDER")
+        "--collect",
+        nargs=4,
+        type=Path,
+        metavar=("MATCHED_RUN", "MEASURED_RUN", "ALERT_RUN", "DATA_FOLDER"),
     )
     args = parser.parse_args()
     if args.collect:

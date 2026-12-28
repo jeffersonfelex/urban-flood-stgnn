@@ -1,0 +1,242 @@
+[
+ {
+  "outcome": "a",
+  "sensors": "0",
+  "cv": 0.0,
+  "method": "rain_only",
+  "rmse_cm": 6.644872917117353,
+  "runner_up": "graph_real",
+  "runner_up_cm": 7.475728446825047,
+  "gap": 0.11114041067938463
+ },
+ {
+  "outcome": "a",
+  "sensors": "0",
+  "cv": 0.25,
+  "method": "rain_only",
+  "rmse_cm": 8.199074650857787,
+  "runner_up": "graph_real",
+  "runner_up_cm": 9.036340615149296,
+  "gap": 0.0926554232459813
+ },
+ {
+  "outcome": "a",
+  "sensors": "0",
+  "cv": 0.5,
+  "method": "rain_only",
+  "rmse_cm": 9.717465481980737,
+  "runner_up": "graph_real",
+  "runner_up_cm": 10.542160818953066,
+  "gap": 0.07822830168646855
+ },
+ {
+  "outcome": "a",
+  "sensors": "5",
+  "cv": 0.0,
+  "method": "xgb_graph",
+  "rmse_cm": 4.302262588624376,
+  "runner_up": "graph_real",
+  "runner_up_cm": 4.753518641899511,
+  "gap": 0.09493095268367624
+ },
+ {
+  "outcome": "a",
+  "sensors": "5",
+  "cv": 0.25,
+  "method": "xgb_graph",
+  "rmse_cm": 4.425632328335465,
+  "runner_up": "graph_real",
+  "runner_up_cm": 4.997563398034044,
+  "gap": 0.11444198385228432
+ },
+ {
+  "outcome": "a",
+  "sensors": "5",
+  "cv": 0.5,
+  "method": "xgb_graph",
+  "rmse_cm": 4.560752747843963,
+  "runner_up": "graph_real",
+  "runner_up_cm": 5.229635350131667,
+  "gap": 0.12790234069969408
+ },
+ {
+  "outcome": "a",
+  "sensors": "1%",
+  "cv": 0.0,
+  "method": "graph_real",
+  "rmse_cm": 2.843911433845066,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 2.903419765508083,
+  "gap": 0.020495944943945577
+ },
+ {
+  "outcome": "a",
+  "sensors": "1%",
+  "cv": 0.25,
+  "method": "graph_real",
+  "rmse_cm": 2.9255306133719383,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 2.9881306194998896,
+  "gap": 0.02094955478834737
+ },
+ {
+  "outcome": "a",
+  "sensors": "1%",
+  "cv": 0.5,
+  "method": "graph_real",
+  "rmse_cm": 2.988816292917779,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 3.0450197359978977,
+  "gap": 0.018457497143840373
+ },
+ {
+  "outcome": "a",
+  "sensors": "10%",
+  "cv": 0.0,
+  "method": "graph_real",
+  "rmse_cm": 2.588414109937832,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 2.5908988787337086,
+  "gap": 0.000959037350423797
+ },
+ {
+  "outcome": "a",
+  "sensors": "10%",
+  "cv": 0.25,
+  "method": "global_ridge",
+  "rmse_cm": 2.6093447837071277,
+  "runner_up": "graph_real",
+  "runner_up_cm": 2.6128331614384526,
+  "gap": 0.0013350939443084187
+ },
+ {
+  "outcome": "a",
+  "sensors": "10%",
+  "cv": 0.5,
+  "method": "global_ridge",
+  "rmse_cm": 2.605065263091524,
+  "runner_up": "graph_real",
+  "runner_up_cm": 2.6161899355327063,
+  "gap": 0.004252241891954722
+ },
+ {
+  "outcome": "b",
+  "sensors": "0",
+  "cv": 0.0,
+  "method": "rain_only",
+  "rmse_cm": 32.69216447217447,
+  "runner_up": "graph_real",
+  "runner_up_cm": 38.72656233508198,
+  "gap": 0.1558206434822389
+ },
+ {
+  "outcome": "b",
+  "sensors": "0",
+  "cv": 0.25,
+  "method": "rain_only",
+  "rmse_cm": 39.694593214231375,
+  "runner_up": "graph_real",
+  "runner_up_cm": 44.26761475155605,
+  "gap": 0.1033039969058629
+ },
+ {
+  "outcome": "b",
+  "sensors": "0",
+  "cv": 0.5,
+  "method": "rain_only",
+  "rmse_cm": 47.00473709620766,
+  "runner_up": "graph_real",
+  "runner_up_cm": 49.87336587614883,
+  "gap": 0.05751825106540576
+ },
+ {
+  "outcome": "b",
+  "sensors": "5",
+  "cv": 0.0,
+  "method": "xgb_graph",
+  "rmse_cm": 16.067482240068593,
+  "runner_up": "graph_real",
+  "runner_up_cm": 22.704385670876434,
+  "gap": 0.29231812421690795
+ },
+ {
+  "outcome": "b",
+  "sensors": "5",
+  "cv": 0.25,
+  "method": "xgb_graph",
+  "rmse_cm": 15.320734188388776,
+  "runner_up": "graph_real",
+  "runner_up_cm": 23.144622057297752,
+  "gap": 0.3380434491235089
+ },
+ {
+  "outcome": "b",
+  "sensors": "5",
+  "cv": 0.5,
+  "method": "xgb_graph",
+  "rmse_cm": 15.233027571417662,
+  "runner_up": "graph_real",
+  "runner_up_cm": 23.588357742629835,
+  "gap": 0.3542141535403325
+ },
+ {
+  "outcome": "b",
+  "sensors": "1%",
+  "cv": 0.0,
+  "method": "graph_real",
+  "rmse_cm": 12.33152113634459,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 13.155575879908756,
+  "gap": 0.0626391996128931
+ },
+ {
+  "outcome": "b",
+  "sensors": "1%",
+  "cv": 0.25,
+  "method": "graph_real",
+  "rmse_cm": 12.43655191042216,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 13.22014207459446,
+  "gap": 0.059272446525226674
+ },
+ {
+  "outcome": "b",
+  "sensors": "1%",
+  "cv": 0.5,
+  "method": "graph_real",
+  "rmse_cm": 12.560362287657453,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 13.273831051593607,
+  "gap": 0.05375002598443479
+ },
+ {
+  "outcome": "b",
+  "sensors": "10%",
+  "cv": 0.0,
+  "method": "graph_real",
+  "rmse_cm": 10.520721024093165,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 10.619078462045742,
+  "gap": 0.009262332725398226
+ },
+ {
+  "outcome": "b",
+  "sensors": "10%",
+  "cv": 0.25,
+  "method": "graph_real",
+  "rmse_cm": 10.53939265426947,
+  "runner_up": "global_ridge",
+  "runner_up_cm": 10.582793741687405,
+  "gap": 0.004101099244424589
+ },
+ {
+  "outcome": "b",
+  "sensors": "10%",
+  "cv": 0.5,
+  "method": "global_ridge",
+  "rmse_cm": 10.581350180122405,
+  "runner_up": "graph_real",
+  "runner_up_cm": 10.597384402747231,
+  "gap": 0.001513035860119416
+ }
+]

@@ -1,5 +1,9 @@
 # Entradas de execução
 
+Os dois estudos atuais têm roteiro próprio: [simulações](../docs/matched_information_run.md) e
+[dados medidos](../docs/real_data_run.md). `convert_measured_levels.py` prepara os dados medidos, e
+`paper_results.py` refaz as tabelas e figuras do [artigo](../paper/README.md) a partir de `paper/results`, sem dados nem treino.
+
 A [rodada curta](../docs/continuation_study.md) usa
 `python -m urban_flood_stgnn.continuation` para seis continuacoes de tres epocas,
 selecionadas apenas na validacao. A [avaliacao independente](../docs/independent_evaluation.md)

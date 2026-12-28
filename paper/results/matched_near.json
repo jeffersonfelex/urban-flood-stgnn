@@ -1,0 +1,85 @@
+{
+ "commit": "2fe41d14ee32f5cdc0fc1d98b78ea0efafb785a0",
+ "base": "global_ridge",
+ "moved": {
+  "urbanfloodbench_model_1|7": {
+   "drain": 0.25,
+   "drain_to_surface": 0.0
+  },
+  "urbanfloodbench_model_1|19": {
+   "drain": 0.25,
+   "drain_to_surface": 0.0
+  },
+  "urbanfloodbench_model_1|43": {
+   "drain": 0.25,
+   "drain_to_surface": 0.0
+  },
+  "urbanfloodbench_model_2|7": {
+   "drain": 0.41116751269035534,
+   "drain_to_surface": 0.050761421319796954
+  },
+  "urbanfloodbench_model_2|19": {
+   "drain": 0.41116751269035534,
+   "drain_to_surface": 0.050761421319796954
+  },
+  "urbanfloodbench_model_2|43": {
+   "drain": 0.41116751269035534,
+   "drain_to_surface": 0.050761421319796954
+  }
+ },
+ "unconverged": [
+  "graph_near_fold2_seed19",
+  "graph_near_fold2_seed43",
+  "graph_near_fold3_seed7",
+  "graph_near_fold3_seed19",
+  "graph_near_fold3_seed43"
+ ],
+ "outcomes": {
+  "a": {
+   "reading": "real layout adds beyond proximity",
+   "rmse_cm": {
+    "graph_real|1%|0.25": 2.9255306133719383,
+    "graph_near|1%|0.25": 2.9441204419962363,
+    "graph_rewired|1%|0.25": 2.941104552218303,
+    "no_messages|1%|0.25": 2.9564548315395522
+   },
+   "real_minus_near_m": {
+    "estimate": -0.00018589828624298102,
+    "low": -0.00027356549451163675,
+    "high": -0.00010170292046309936,
+    "events": 63,
+    "families": 36
+   },
+   "near_minus_rewired_m": {
+    "estimate": 3.0158897779339333e-05,
+    "low": -8.77972142355363e-05,
+    "high": 0.000149524597595656,
+    "events": 63,
+    "families": 36
+   }
+  },
+  "b": {
+   "reading": "real layout adds beyond proximity",
+   "rmse_cm": {
+    "graph_real|1%|0.25": 12.43655191042216,
+    "graph_near|1%|0.25": 12.624974613016157,
+    "graph_rewired|1%|0.25": 12.628080723191074,
+    "no_messages|1%|0.25": 12.797910072720637
+   },
+   "real_minus_near_m": {
+    "estimate": -0.0018842270259399746,
+    "low": -0.0025224363129977257,
+    "high": -0.001337450667352761,
+    "events": 30,
+    "families": 30
+   },
+   "near_minus_rewired_m": {
+    "estimate": -3.1061101749163544e-05,
+    "low": -0.0010038348250828203,
+    "high": 0.0009320546865053959,
+    "events": 30,
+    "families": 30
+   }
+  }
+ }
+}
