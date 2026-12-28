@@ -50,7 +50,10 @@ class Grid:
     def __init__(self, start: str, stop: str):
         self.start = int(np.datetime64(start, "s").astype(np.int64))
         self.steps = (int(np.datetime64(stop, "s").astype(np.int64)) - self.start) // STEP
-        self.dates = start, str(np.datetime64(stop, "D") + 1)  # a day more: the clocks differ
+        self.dates = (
+            start,
+            str(np.datetime64(stop, "D") + np.timedelta64(1, "D")),
+        )  # a day more: the clocks differ
 
     def ends(self) -> np.ndarray:
         return self.start + STEP * np.arange(1, self.steps + 1)
@@ -266,10 +269,10 @@ def bellinge(source: Path, grid: Grid) -> dict:
 # Milan and its rivers (ARPA Lombardia, Italy) -------------------------------------------
 
 
-def lombardia_series(source: Path, dates: tuple[str, str], kind: str, sensor: str):
+def lombardia_series(source: Path, since: str, kind: str, sensor: str):
     """Taken as standard time, one hour ahead of UTC; levels and rain share the clock."""
     parts = [
-        columns(path, ("data", "valore", "stato"), *dates)
+        columns(path, ("data", "valore", "stato"), since)
         for path in sorted((source / kind).glob(f"{kind}_{sensor}_*.csv"))
     ]
     t, value, state = (sum(column, []) for column in zip(*parts))
@@ -284,7 +287,7 @@ def lombardia(source: Path, grid: Grid) -> dict:
         for sensor in sorted(
             {p.name.split("_")[1] for p in (source / kind).glob("*.csv")}, key=int
         ):
-            t, value, state = lombardia_series(source, grid.dates, kind, sensor)
+            t, value, state = lombardia_series(source, grid.dates[0], kind, sensor)
             if not len(t) or np.median(np.diff(np.sort(t))) > 600:
                 continue  # no record in the period, or hourly totals
             if kind == "nivel":
