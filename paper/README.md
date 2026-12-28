@@ -1,4 +1,28 @@
-# Manuscrito de trabalho (IJCNN 2027)
+# Artigo e seus arquivos
+
+O alvo atual é o **42º IAHR World Congress** (Bari, 28/06 a 02/07/2027): resumo até 15/01/2027 e artigo completo opcional,
+de até oito páginas, entre 16/01 e 15/03/2027. O texto completo desse artigo ainda não foi escrito.
+
+## Tabelas e figuras do artigo do IAHR
+
+`python scripts/paper_results.py` refaz todas a partir dos arquivos pequenos de `results/`, sem dados nem treino. Não edite as
+tabelas à mão. O matplotlib está no ambiente `urban-flood-cuda` ([roteiro](../docs/real_data_run.md)).
+
+| Arquivo | Conteúdo |
+|---|---|
+| `tables/matched_errors`, `matched_comparisons` | simulações: erros por método e comparações pareadas |
+| `figures/matched_map` | simulações: melhor método por condição de sensores e chuva (descritivo) |
+| `tables/measured_sites` | as quatro cidades: o que foi medido, anos, medidores e chuvas |
+| `tables/measured_errors`, `measured_comparisons`, `measured_measures` | quatro cidades: erros e parte recuperada do medidor, comparações, F1, CSI, ROC-AUC e PR-AUC |
+| `tables/measured_alert` | aviso de nível alto, com o limite escolhido no treino |
+| `figures/method` | desenho do método: o que o modelo recebe, o medidor escondido e a previsão; as formas não são dados |
+| `figures/measured_value` | redução do erro por fonte de informação e por modelo, com intervalos |
+| `figures/measured_events` | um evento por cidade |
+
+O evento de cada cidade em `measured_events` não foi escolhido à mão: entre os pares de evento e medidor com nível alto, é o de erro
+mediano. Em Odense a regra caiu num poço de bombas, onde o nível sobe e desce com a bomba e o modelo não acompanha.
+
+## Rascunho anterior (IJCNN 2027)
 
 `main.tex` é o rascunho para o IJCNN 2027 (Cape Town, 14–18/06/2027). A chamada pede
 artigos completos de no máximo seis páginas no formato IEEE de duas colunas para

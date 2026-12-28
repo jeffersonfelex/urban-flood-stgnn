@@ -1,0 +1,103 @@
+{
+ "commit": "7d63910d5f4219fc5e0ca19b0de74d3a1b576449",
+ "base": "global_ridge",
+ "epochs": 15,
+ "outcomes": {
+  "a": {
+   "reading": "small gain",
+   "best_simple": "global_ridge|1%|0.25",
+   "rmse_cm": {
+    "graph_real|1%|0.25": 2.9255306133719383,
+    "graph_rewired|1%|0.25": 2.941104552218303,
+    "no_messages|1%|0.25": 2.9564548315395522,
+    "global_ridge|1%|0.25": 2.9881306194998896,
+    "xgb_graph|1%|0.25": 4.140052331326551
+   },
+   "reduction_vs_best_simple": {
+    "estimate": 0.020949554788347258,
+    "low": 0.011776059350873202,
+    "high": 0.029670722582982006,
+    "events": 63,
+    "families": 36
+   },
+   "difference_vs_rewired_m": {
+    "estimate": -0.0001557393884636417,
+    "low": -0.00026467278042874146,
+    "high": -4.402833551973684e-05,
+    "events": 63,
+    "families": 36
+   },
+   "difference_vs_no_messages_m": {
+    "estimate": -0.0003092421816761372,
+    "low": -0.0004933877707683716,
+    "high": -0.00015484741964921208,
+    "events": 63,
+    "families": 36
+   },
+   "topology_without_messages_suffices": false,
+   "unconverged": [
+    "graph_real_fold2_seed19",
+    "graph_rewired_fold2_seed19",
+    "no_messages_fold2_seed19",
+    "graph_real_fold2_seed43",
+    "graph_rewired_fold2_seed43",
+    "no_messages_fold2_seed43",
+    "graph_real_fold3_seed7",
+    "graph_rewired_fold3_seed7",
+    "no_messages_fold3_seed7",
+    "no_messages_fold3_seed19",
+    "graph_real_fold3_seed43",
+    "graph_rewired_fold3_seed43",
+    "no_messages_fold3_seed43"
+   ]
+  },
+  "b": {
+   "reading": "rule met, control not converged",
+   "best_simple": "global_ridge|1%|0.25",
+   "rmse_cm": {
+    "graph_real|1%|0.25": 12.43655191042216,
+    "graph_rewired|1%|0.25": 12.628080723191074,
+    "no_messages|1%|0.25": 12.797910072720637,
+    "global_ridge|1%|0.25": 13.22014207459446,
+    "xgb_graph|1%|0.25": 16.670100360242078
+   },
+   "reduction_vs_best_simple": {
+    "estimate": 0.059272446525226674,
+    "low": 0.04004564166277507,
+    "high": 0.0778905403657925,
+    "events": 30,
+    "families": 30
+   },
+   "difference_vs_rewired_m": {
+    "estimate": -0.0019152881276891381,
+    "low": -0.002636423072508344,
+    "high": -0.0011997733850538897,
+    "events": 30,
+    "families": 30
+   },
+   "difference_vs_no_messages_m": {
+    "estimate": -0.0036135816229847656,
+    "low": -0.005345531838173294,
+    "high": -0.0021510904261600895,
+    "events": 30,
+    "families": 30
+   },
+   "topology_without_messages_suffices": false,
+   "unconverged": [
+    "graph_real_fold2_seed19",
+    "graph_rewired_fold2_seed19",
+    "no_messages_fold2_seed19",
+    "graph_real_fold2_seed43",
+    "graph_rewired_fold2_seed43",
+    "no_messages_fold2_seed43",
+    "graph_real_fold3_seed7",
+    "graph_rewired_fold3_seed7",
+    "no_messages_fold3_seed7",
+    "no_messages_fold3_seed19",
+    "graph_real_fold3_seed43",
+    "graph_rewired_fold3_seed43",
+    "no_messages_fold3_seed43"
+   ]
+  }
+ }
+}

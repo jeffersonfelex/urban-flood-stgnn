@@ -1,0 +1,2313 @@
+{
+ "blue_heart": {
+  "commit": "a96591a4348f8ec038b419dd335505ec6f2bea69",
+  "code": "e18205800131e6ce125b9866191aecebf5e0a2bd05c75e6b0b434d1cdce9295a",
+  "device": "cuda",
+  "data": {
+   "blue_heart": "6cb98b731268ed8ad2497598f76a40c0590bcc2956c8e6a364a464bd590adda8",
+   "uwo": "17d8da6fdc019088b46d7219cea06e7cb32aa7241cf5ebc03a3f1b6876777aff",
+   "bellinge": "f7e6b44c739cda3b8a2719cf889e090dc6382194ea6ffe54602b295bc5f307e8",
+   "lombardia": "ecddd8c54076f5987f14e2f65d820510ae7f4bb96e3b0f377e864b49e24b546c"
+  },
+  "rain": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.5892112178158077,
+     "variant": [
+      false,
+      3162.2776601683795
+     ],
+     "plan": {
+      "5": [
+       [
+        false,
+        316.22776601683796
+       ],
+       [
+        false,
+        3162.2776601683795
+       ],
+       [
+        false,
+        3162.2776601683795
+       ]
+      ],
+      "10": [
+       [
+        false,
+        316.22776601683796
+       ],
+       [
+        false,
+        3162.2776601683795
+       ],
+       [
+        false,
+        3162.2776601683795
+       ]
+      ],
+      "20": [
+       [
+        false,
+        316.22776601683796
+       ],
+       [
+        false,
+        3162.2776601683795
+       ],
+       [
+        false,
+        3162.2776601683795
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.5634609396160578,
+     "variant": [
+      false,
+      2.0,
+      10.0
+     ],
+     "plan": {
+      "5": [
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        30.0
+       ]
+      ],
+      "10": [
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        30.0
+       ]
+      ],
+      "20": [
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        30.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.5649047525309381,
+     "variant": [
+      "correlation",
+      12,
+      50
+     ],
+     "plan": {
+      "5": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ],
+      "10": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ],
+      "20": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       50
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.5751738050236783,
+     "variant": [
+      "correlation",
+      12,
+      50
+     ],
+     "plan": {
+      "5": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ],
+      "10": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ],
+      "20": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       50
+      ]
+     }
+    },
+    "network": {
+     "error": 0.5872503692978203,
+     "variant": [
+      300
+     ],
+     "plan": {
+      "5": [
+       [
+        300
+       ],
+       [
+        300
+       ],
+       [
+        300
+       ]
+      ],
+      "10": [
+       [
+        300
+       ],
+       [
+        300
+       ],
+       [
+        300
+       ]
+      ],
+      "20": [
+       [
+        300
+       ],
+       [
+        300
+       ],
+       [
+        300
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.5583612631616695
+    }
+   }
+  },
+  "sensors": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.575326364424713,
+     "variant": [
+      true,
+      1000.0
+     ],
+     "plan": {
+      "5": [
+       [
+        true,
+        316.22776601683796
+       ],
+       [
+        true,
+        1000.0
+       ],
+       [
+        true,
+        1000.0
+       ]
+      ],
+      "10": [
+       [
+        true,
+        316.22776601683796
+       ],
+       [
+        true,
+        1000.0
+       ],
+       [
+        true,
+        1000.0
+       ]
+      ],
+      "20": [
+       [
+        true,
+        1000.0
+       ],
+       [
+        true,
+        1000.0
+       ],
+       [
+        false,
+        1000.0
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.5618532426821066,
+     "variant": [
+      true,
+      0.5,
+      10.0
+     ],
+     "plan": {
+      "5": [
+       [
+        true,
+        0.5,
+        3.0
+       ],
+       [
+        true,
+        0.5,
+        10.0
+       ],
+       [
+        true,
+        0.5,
+        10.0
+       ]
+      ],
+      "10": [
+       [
+        true,
+        0.5,
+        3.0
+       ],
+       [
+        true,
+        0.5,
+        10.0
+       ],
+       [
+        true,
+        0.5,
+        10.0
+       ]
+      ],
+      "20": [
+       [
+        false,
+        0.5,
+        3.0
+       ],
+       [
+        false,
+        0.5,
+        10.0
+       ],
+       [
+        false,
+        0.5,
+        30.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.558003424912547,
+     "variant": [
+      "pipe",
+      12,
+      50
+     ],
+     "plan": {
+      "5": [
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ]
+      ],
+      "10": [
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ]
+      ],
+      "20": [
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       50
+      ],
+      "pipe": [
+       "pipe",
+       12,
+       50
+      ],
+      "straight": [
+       "straight",
+       12,
+       50
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.560132592521342,
+     "variant": [
+      "pipe",
+      12,
+      50
+     ],
+     "plan": {
+      "5": [
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ]
+      ],
+      "10": [
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ]
+      ],
+      "20": [
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ],
+       [
+        "pipe",
+        12,
+        50
+       ]
+      ]
+     },
+     "orders": {
+      "pipe": [
+       "pipe",
+       12,
+       50
+      ]
+     }
+    },
+    "network": {
+     "error": 0.5627420550759958,
+     "variant": [
+      1800
+     ],
+     "plan": {
+      "5": [
+       [
+        1200
+       ],
+       [
+        900
+       ],
+       [
+        900
+       ]
+      ],
+      "10": [
+       [
+        1800
+       ],
+       [
+        1800
+       ],
+       [
+        1800
+       ]
+      ],
+      "20": [
+       [
+        3000
+       ],
+       [
+        1800
+       ],
+       [
+        1800
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.5471712950760961
+    }
+   }
+  },
+  "both": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.5532173014526143,
+     "variant": [
+      true,
+      1000.0
+     ],
+     "plan": {
+      "5": [
+       [
+        true,
+        1000.0
+       ],
+       [
+        true,
+        1000.0
+       ],
+       [
+        true,
+        3162.2776601683795
+       ]
+      ],
+      "10": [
+       [
+        true,
+        1000.0
+       ],
+       [
+        true,
+        1000.0
+       ],
+       [
+        true,
+        1000.0
+       ]
+      ],
+      "20": [
+       [
+        true,
+        1000.0
+       ],
+       [
+        true,
+        1000.0
+       ],
+       [
+        false,
+        1000.0
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.5390645387222384,
+     "variant": [
+      false,
+      2.0,
+      10.0
+     ],
+     "plan": {
+      "5": [
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        30.0
+       ]
+      ],
+      "10": [
+       [
+        false,
+        0.5,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        10.0
+       ],
+       [
+        false,
+        2.0,
+        30.0
+       ]
+      ],
+      "20": [
+       [
+        false,
+        0.5,
+        3.0
+       ],
+       [
+        false,
+        0.5,
+        10.0
+       ],
+       [
+        false,
+        0.5,
+        10.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.5326450826594181,
+     "variant": [
+      "correlation",
+      12,
+      50
+     ],
+     "plan": {
+      "5": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ],
+      "10": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ],
+      "20": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       50
+      ],
+      "pipe": [
+       "pipe",
+       12,
+       50
+      ],
+      "straight": [
+       "straight",
+       12,
+       50
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.5353953662836721,
+     "variant": [
+      "correlation",
+      12,
+      50
+     ],
+     "plan": {
+      "5": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ],
+      "10": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ],
+      "20": [
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ],
+       [
+        "correlation",
+        12,
+        50
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       50
+      ]
+     }
+    },
+    "network": {
+     "error": 0.5477987250170145,
+     "variant": [
+      600
+     ],
+     "plan": {
+      "5": [
+       [
+        2400
+       ],
+       [
+        300
+       ],
+       [
+        300
+       ]
+      ],
+      "10": [
+       [
+        900
+       ],
+       [
+        600
+       ],
+       [
+        600
+       ]
+      ],
+      "20": [
+       [
+        1200
+       ],
+       [
+        1200
+       ],
+       [
+        600
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.5262016385548991
+    }
+   }
+  }
+ },
+ "uwo": {
+  "commit": "a96591a4348f8ec038b419dd335505ec6f2bea69",
+  "code": "e18205800131e6ce125b9866191aecebf5e0a2bd05c75e6b0b434d1cdce9295a",
+  "device": "cuda",
+  "data": {
+   "blue_heart": "6cb98b731268ed8ad2497598f76a40c0590bcc2956c8e6a364a464bd590adda8",
+   "uwo": "17d8da6fdc019088b46d7219cea06e7cb32aa7241cf5ebc03a3f1b6876777aff",
+   "bellinge": "f7e6b44c739cda3b8a2719cf889e090dc6382194ea6ffe54602b295bc5f307e8",
+   "lombardia": "ecddd8c54076f5987f14e2f65d820510ae7f4bb96e3b0f377e864b49e24b546c"
+  },
+  "rain": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.6188749811100972,
+     "variant": [
+      false,
+      100.0
+     ],
+     "plan": {
+      "10": [
+       [
+        false,
+        100.0
+       ],
+       [
+        false,
+        100.0
+       ],
+       [
+        false,
+        100.0
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.566299558909821,
+     "variant": [
+      false,
+      2.0,
+      3.0
+     ],
+     "plan": {
+      "10": [
+       [
+        false,
+        2.0,
+        3.0
+       ],
+       [
+        false,
+        2.0,
+        3.0
+       ],
+       [
+        false,
+        2.0,
+        3.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.5784871280201924,
+     "variant": [
+      "correlation",
+      12,
+      100
+     ],
+     "plan": {
+      "10": [
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       100
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.5754855312212781,
+     "variant": [
+      "correlation",
+      12,
+      150
+     ],
+     "plan": {
+      "10": [
+       [
+        "correlation",
+        12,
+        150
+       ],
+       [
+        "correlation",
+        12,
+        150
+       ],
+       [
+        "correlation",
+        12,
+        150
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       150
+      ]
+     }
+    },
+    "network": {
+     "error": 0.5778707150136202,
+     "variant": [
+      900
+     ],
+     "plan": {
+      "10": [
+       [
+        900
+       ],
+       [
+        900
+       ],
+       [
+        900
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.5628829920328847
+    }
+   }
+  },
+  "sensors": {
+   "chosen": "network",
+   "families": {
+    "linear": {
+     "error": 0.5943517662816885,
+     "variant": [
+      true,
+      100.0
+     ],
+     "plan": {
+      "10": [
+       [
+        true,
+        100.0
+       ],
+       [
+        true,
+        100.0
+       ],
+       [
+        true,
+        316.22776601683796
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.562415328908389,
+     "variant": [
+      true,
+      0.5,
+      1.0
+     ],
+     "plan": {
+      "10": [
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        3.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.5722777923840141,
+     "variant": [
+      "correlation",
+      12,
+      100
+     ],
+     "plan": {
+      "10": [
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       100
+      ],
+      "pipe": [
+       "pipe",
+       6,
+       300
+      ],
+      "straight": [
+       "straight",
+       12,
+       100
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.5742536390806748,
+     "variant": [
+      "correlation",
+      12,
+      100
+     ],
+     "plan": {
+      "10": [
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       100
+      ]
+     }
+    },
+    "network": {
+     "error": 0.5494240597966364,
+     "variant": [
+      3600
+     ],
+     "plan": {
+      "10": [
+       [
+        3600
+       ],
+       [
+        3600
+       ],
+       [
+        3600
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.5509662825448883
+    }
+   }
+  },
+  "both": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.5317616836745503,
+     "variant": [
+      true,
+      100.0
+     ],
+     "plan": {
+      "10": [
+       [
+        true,
+        100.0
+       ],
+       [
+        true,
+        100.0
+       ],
+       [
+        true,
+        100.0
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.49878776471147035,
+     "variant": [
+      true,
+      0.5,
+      1.0
+     ],
+     "plan": {
+      "10": [
+       [
+        false,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        1.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.5005748630094571,
+     "variant": [
+      "correlation",
+      12,
+      100
+     ],
+     "plan": {
+      "10": [
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       100
+      ],
+      "pipe": [
+       "pipe",
+       12,
+       100
+      ],
+      "straight": [
+       "straight",
+       12,
+       100
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.504282987956247,
+     "variant": [
+      "correlation",
+      12,
+      150
+     ],
+     "plan": {
+      "10": [
+       [
+        "correlation",
+        12,
+        150
+       ],
+       [
+        "correlation",
+        12,
+        150
+       ],
+       [
+        "correlation",
+        12,
+        150
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       150
+      ]
+     }
+    },
+    "network": {
+     "error": 0.4876357447755564,
+     "variant": [
+      3000
+     ],
+     "plan": {
+      "10": [
+       [
+        4500
+       ],
+       [
+        3000
+       ],
+       [
+        3000
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.48514555420105265
+    }
+   }
+  }
+ },
+ "bellinge": {
+  "commit": "a96591a4348f8ec038b419dd335505ec6f2bea69",
+  "code": "e18205800131e6ce125b9866191aecebf5e0a2bd05c75e6b0b434d1cdce9295a",
+  "device": "cuda",
+  "data": {
+   "blue_heart": "6cb98b731268ed8ad2497598f76a40c0590bcc2956c8e6a364a464bd590adda8",
+   "uwo": "17d8da6fdc019088b46d7219cea06e7cb32aa7241cf5ebc03a3f1b6876777aff",
+   "bellinge": "f7e6b44c739cda3b8a2719cf889e090dc6382194ea6ffe54602b295bc5f307e8",
+   "lombardia": "ecddd8c54076f5987f14e2f65d820510ae7f4bb96e3b0f377e864b49e24b546c"
+  },
+  "rain": {
+   "chosen": "kernel",
+   "families": {
+    "linear": {
+     "error": 0.5887279880108173,
+     "variant": [
+      false,
+      100.0
+     ],
+     "plan": {
+      "4": [
+       [
+        false,
+        31.622776601683793
+       ],
+       [
+        false,
+        100.0
+       ],
+       [
+        false,
+        100.0
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.5429078650731682,
+     "variant": [
+      false,
+      0.5,
+      3.0
+     ],
+     "plan": {
+      "4": [
+       [
+        false,
+        0.5,
+        3.0
+       ],
+       [
+        false,
+        0.5,
+        3.0
+       ],
+       [
+        false,
+        0.5,
+        3.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.5532744222925803,
+     "variant": [
+      "correlation",
+      6,
+      75
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        6,
+        75
+       ],
+       [
+        "correlation",
+        6,
+        75
+       ],
+       [
+        "correlation",
+        6,
+        75
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       6,
+       75
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.5534091242875837,
+     "variant": [
+      "correlation",
+      6,
+      300
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       6,
+       300
+      ]
+     }
+    },
+    "network": {
+     "error": 0.5675975930314788,
+     "variant": [
+      1200
+     ],
+     "plan": {
+      "4": [
+       [
+        1200
+       ],
+       [
+        1200
+       ],
+       [
+        900
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.5473752697415901
+    }
+   }
+  },
+  "sensors": {
+   "chosen": "network",
+   "families": {
+    "linear": {
+     "error": 0.622357433467971,
+     "variant": [
+      true,
+      100.0
+     ],
+     "plan": {
+      "4": [
+       [
+        true,
+        100.0
+       ],
+       [
+        true,
+        100.0
+       ],
+       [
+        true,
+        100.0
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.5760949877597903,
+     "variant": [
+      true,
+      0.5,
+      1.0
+     ],
+     "plan": {
+      "4": [
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        2.0,
+        3.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.5653492734910772,
+     "variant": [
+      "correlation",
+      12,
+      100
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       100
+      ],
+      "straight": [
+       "straight",
+       12,
+       100
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.5675155373005176,
+     "variant": [
+      "correlation",
+      12,
+      150
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        12,
+        150
+       ],
+       [
+        "correlation",
+        12,
+        150
+       ],
+       [
+        "correlation",
+        12,
+        150
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       150
+      ]
+     }
+    },
+    "network": {
+     "error": 0.5398213596037725,
+     "variant": [
+      4500
+     ],
+     "plan": {
+      "4": [
+       [
+        4500
+       ],
+       [
+        4500
+       ],
+       [
+        4500
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.548115114983397
+    }
+   }
+  },
+  "both": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.5424489571589982,
+     "variant": [
+      true,
+      100.0
+     ],
+     "plan": {
+      "4": [
+       [
+        true,
+        100.0
+       ],
+       [
+        true,
+        100.0
+       ],
+       [
+        true,
+        100.0
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.4947413719035732,
+     "variant": [
+      true,
+      0.5,
+      1.0
+     ],
+     "plan": {
+      "4": [
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        3.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.4943241414228429,
+     "variant": [
+      "correlation",
+      12,
+      100
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ],
+       [
+        "correlation",
+        12,
+        100
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       100
+      ],
+      "straight": [
+       "straight",
+       12,
+       100
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.491545272443822,
+     "variant": [
+      "correlation",
+      12,
+      150
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        12,
+        150
+       ],
+       [
+        "correlation",
+        12,
+        150
+       ],
+       [
+        "correlation",
+        12,
+        150
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       12,
+       150
+      ]
+     }
+    },
+    "network": {
+     "error": 0.4884669724445164,
+     "variant": [
+      4500
+     ],
+     "plan": {
+      "4": [
+       [
+        4500
+       ],
+       [
+        4500
+       ],
+       [
+        4500
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.48313468396485015
+    }
+   }
+  }
+ },
+ "lombardia": {
+  "commit": "a96591a4348f8ec038b419dd335505ec6f2bea69",
+  "code": "e18205800131e6ce125b9866191aecebf5e0a2bd05c75e6b0b434d1cdce9295a",
+  "device": "cuda",
+  "data": {
+   "blue_heart": "6cb98b731268ed8ad2497598f76a40c0590bcc2956c8e6a364a464bd590adda8",
+   "uwo": "17d8da6fdc019088b46d7219cea06e7cb32aa7241cf5ebc03a3f1b6876777aff",
+   "bellinge": "f7e6b44c739cda3b8a2719cf889e090dc6382194ea6ffe54602b295bc5f307e8",
+   "lombardia": "ecddd8c54076f5987f14e2f65d820510ae7f4bb96e3b0f377e864b49e24b546c"
+  },
+  "rain": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.5963340834206774,
+     "variant": [
+      false,
+      1000.0
+     ],
+     "plan": {
+      "4": [
+       [
+        false,
+        1000.0
+       ],
+       [
+        false,
+        1000.0
+       ],
+       [
+        false,
+        1000.0
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.5807920302704517,
+     "variant": [
+      false,
+      2.0,
+      30.0
+     ],
+     "plan": {
+      "4": [
+       [
+        false,
+        2.0,
+        30.0
+       ],
+       [
+        false,
+        2.0,
+        30.0
+       ],
+       [
+        false,
+        2.0,
+        30.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.6353207829479841,
+     "variant": [
+      "correlation",
+      3,
+      150
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        3,
+        150
+       ],
+       [
+        "correlation",
+        3,
+        150
+       ],
+       [
+        "correlation",
+        3,
+        150
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       3,
+       150
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.6339859269467568,
+     "variant": [
+      "correlation",
+      3,
+      600
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        3,
+        600
+       ],
+       [
+        "correlation",
+        3,
+        600
+       ],
+       [
+        "correlation",
+        3,
+        600
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       3,
+       600
+      ]
+     }
+    },
+    "network": {
+     "error": 0.5718139596182205,
+     "variant": [
+      300
+     ],
+     "plan": {
+      "4": [
+       [
+        300
+       ],
+       [
+        300
+       ],
+       [
+        300
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.5632863023229336
+    }
+   }
+  },
+  "sensors": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.396091536642174,
+     "variant": [
+      true,
+      31.622776601683793
+     ],
+     "plan": {
+      "4": [
+       [
+        true,
+        31.622776601683793
+       ],
+       [
+        true,
+        31.622776601683793
+       ],
+       [
+        true,
+        31.622776601683793
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.38467572002997763,
+     "variant": [
+      true,
+      0.5,
+      3.0
+     ],
+     "plan": {
+      "4": [
+       [
+        true,
+        0.5,
+        3.0
+       ],
+       [
+        true,
+        0.5,
+        3.0
+       ],
+       [
+        true,
+        0.1,
+        1.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.4239932272013335,
+     "variant": [
+      "correlation",
+      6,
+      300
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       6,
+       300
+      ],
+      "straight": [
+       "straight",
+       3,
+       600
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.4290307194283011,
+     "variant": [
+      "correlation",
+      6,
+      300
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       6,
+       300
+      ]
+     }
+    },
+    "network": {
+     "error": 0.3946978818700947,
+     "variant": [
+      1800
+     ],
+     "plan": {
+      "4": [
+       [
+        1800
+       ],
+       [
+        1800
+       ],
+       [
+        1800
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.3800366417347315
+    }
+   }
+  },
+  "both": {
+   "chosen": "mean",
+   "families": {
+    "linear": {
+     "error": 0.37029717594083794,
+     "variant": [
+      true,
+      31.622776601683793
+     ],
+     "plan": {
+      "4": [
+       [
+        true,
+        31.622776601683793
+       ],
+       [
+        true,
+        31.622776601683793
+       ],
+       [
+        true,
+        31.622776601683793
+       ]
+      ]
+     }
+    },
+    "kernel": {
+     "error": 0.35542001026870673,
+     "variant": [
+      true,
+      0.5,
+      1.0
+     ],
+     "plan": {
+      "4": [
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        1.0
+       ],
+       [
+        true,
+        0.5,
+        1.0
+       ]
+      ]
+     }
+    },
+    "trees": {
+     "error": 0.4047971720532132,
+     "variant": [
+      "correlation",
+      6,
+      300
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       6,
+       300
+      ],
+      "straight": [
+       "straight",
+       6,
+       300
+      ]
+     }
+    },
+    "trees_all": {
+     "error": 0.4106202504023341,
+     "variant": [
+      "correlation",
+      6,
+      300
+     ],
+     "plan": {
+      "4": [
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ],
+       [
+        "correlation",
+        6,
+        300
+       ]
+      ]
+     },
+     "orders": {
+      "correlation": [
+       "correlation",
+       6,
+       300
+      ]
+     }
+    },
+    "network": {
+     "error": 0.3681210104784265,
+     "variant": [
+      1200
+     ],
+     "plan": {
+      "4": [
+       [
+        1200
+       ],
+       [
+        1200
+       ],
+       [
+        1200
+       ]
+      ]
+     }
+    },
+    "mean": {
+     "error": 0.34925671656326446
+    }
+   }
+  }
+ },
+ "general": {
+  "chosen": "mean",
+  "error": {
+   "linear": 0.4994312795567502,
+   "kernel": 0.4720034214014972,
+   "trees": 0.48308531478623284,
+   "trees_all": 0.4854609692715188,
+   "network": 0.47300561317887846,
+   "mean": 0.46093464832101666
+  }
+ }
+}

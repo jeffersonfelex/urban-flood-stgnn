@@ -1,0 +1,42 @@
+{
+ "blue_heart": {
+  "training": "Jul 2024 to Jun 2025",
+  "test": "Jul 2025 to Apr 2026",
+  "gauges": 73,
+  "rain_gauges": 12,
+  "sensors": 10,
+  "pipes": true,
+  "training_events": 43,
+  "test_events": 43
+ },
+ "uwo": {
+  "training": "Jan 2019 to Dec 2020",
+  "test": "Jan 2021 to Dec 2021",
+  "gauges": 11,
+  "rain_gauges": 10,
+  "sensors": 10,
+  "pipes": true,
+  "training_events": 105,
+  "test_events": 49
+ },
+ "bellinge": {
+  "training": "May 2015 to Dec 2018",
+  "test": "Jan 2019 to Oct 2020",
+  "gauges": 5,
+  "rain_gauges": 2,
+  "sensors": 4,
+  "pipes": false,
+  "training_events": 163,
+  "test_events": 84
+ },
+ "lombardia": {
+  "training": "Jan 2019 to Dec 2021",
+  "test": "Jan 2022 to Dec 2024",
+  "gauges": 5,
+  "rain_gauges": 10,
+  "sensors": 4,
+  "pipes": false,
+  "training_events": 94,
+  "test_events": 87
+ }
+}

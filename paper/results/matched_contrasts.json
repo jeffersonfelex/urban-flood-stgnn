@@ -1,0 +1,164 @@
+{
+ "commit": "c44ec30875eba908468c25fe38761bd9737a43d3",
+ "cell": [
+  "1%",
+  0.25
+ ],
+ "horizon_minutes": 30,
+ "outcomes": {
+  "a": {
+   "contributions": {
+    "rain": {
+     "estimate": 0.10810812149471838,
+     "low": 0.02539988181066266,
+     "high": 0.19405322518986498,
+     "events": 63,
+     "families": 36,
+     "reading": "adds"
+    },
+    "sensors": {
+     "estimate": 0.9644947300959206,
+     "low": 0.7849554890418199,
+     "high": 1.163112057324362,
+     "events": 63,
+     "families": 36,
+     "reading": "adds"
+    },
+    "network": {
+     "estimate": 0.006021704569430852,
+     "low": -0.002476151965409718,
+     "high": 0.014650381537029012,
+     "events": 63,
+     "families": 36,
+     "reading": "inconclusive"
+    }
+   },
+   "differences": {
+    "rain - sensors": {
+     "estimate": -0.8563866086012021,
+     "low": -1.087017357417326,
+     "high": -0.6366384866127177,
+     "events": 63,
+     "families": 36
+    },
+    "rain - network": {
+     "estimate": 0.10208641692528758,
+     "low": 0.01643547180280795,
+     "high": 0.18956356017276618,
+     "events": 63,
+     "families": 36
+    },
+    "sensors - network": {
+     "estimate": 0.9584730255264897,
+     "low": 0.7811167792372025,
+     "high": 1.1570235933675075,
+     "events": 63,
+     "families": 36
+    }
+   },
+   "adds_most": "sensors",
+   "rmse_cm": {
+    "climatology": 13.722655508139109,
+    "idw": 10.817287769360616,
+    "rain_only": 8.199074650857787,
+    "global_ridge": 2.9881306194998896,
+    "global_pod": 3.1411368126067876,
+    "xgb_near": 4.164982503367783,
+    "global_ridge_norain": 3.129731186268688,
+    "rain_only_net": 8.13311098721234,
+    "xgb_near_norain": 4.6083842179178065,
+    "xgb_near_norain_net": 4.587625611756095,
+    "xgb_graph": 4.140052331326551
+   },
+   "orders": {
+    "rain first": {
+     "rain_only": 0.6736834450828479,
+     "xgb_near": 0.968573612068732,
+     "xgb_graph": 0.006021704569430852
+    },
+    "sensors first": {
+     "xgb_near_norain": 1.977758550336191,
+     "xgb_near": 0.10645944231254068,
+     "xgb_graph": 0.006021704569430852
+    }
+   }
+  },
+  "b": {
+   "contributions": {
+    "rain": {
+     "estimate": -0.07661247679125038,
+     "low": -0.17446358314091154,
+     "high": 0.01759760984840087,
+     "events": 30,
+     "families": 30,
+     "reading": "inconclusive"
+    },
+    "sensors": {
+     "estimate": 1.3767647563977619,
+     "low": 1.0435446164453488,
+     "high": 1.7802794492340286,
+     "events": 30,
+     "families": 30,
+     "reading": "adds"
+    },
+    "network": {
+     "estimate": 0.011852743058926585,
+     "low": -0.0015483424473867748,
+     "high": 0.025098800781847418,
+     "events": 30,
+     "families": 30,
+     "reading": "inconclusive"
+    }
+   },
+   "differences": {
+    "rain - sensors": {
+     "estimate": -1.453377233189012,
+     "low": -1.9027855653808967,
+     "high": -1.0691685890690934,
+     "events": 30,
+     "families": 30
+    },
+    "rain - network": {
+     "estimate": -0.08846521985017705,
+     "low": -0.19133017954815346,
+     "high": 0.008321774530374903,
+     "events": 30,
+     "families": 30
+    },
+    "sensors - network": {
+     "estimate": 1.364912013338835,
+     "low": 1.034308541026828,
+     "high": 1.7656157492928097,
+     "events": 30,
+     "families": 30
+    }
+   },
+   "adds_most": "sensors",
+   "rmse_cm": {
+    "climatology": 62.70246042221028,
+    "idw": 52.72272604373588,
+    "rain_only": 39.694593214231375,
+    "global_ridge": 13.22014207459446,
+    "global_pod": 14.470711288905674,
+    "xgb_near": 16.867686776578548,
+    "global_ridge_norain": 13.81567272447866,
+    "rain_only_net": 39.620907021837,
+    "xgb_near_norain": 15.488885393478816,
+    "xgb_near_norain_net": 15.392962683285216,
+    "xgb_graph": 16.670100360242078
+   },
+   "orders": {
+    "rain first": {
+     "rain_only": 0.5796221939800628,
+     "xgb_near": 1.3532920512461075,
+     "xgb_graph": 0.011852743058926585
+    },
+    "sensors first": {
+     "xgb_near_norain": 3.0482228920493846,
+     "xgb_near": -0.08174217374099291,
+     "xgb_graph": 0.011852743058926585
+    }
+   }
+  }
+ }
+}

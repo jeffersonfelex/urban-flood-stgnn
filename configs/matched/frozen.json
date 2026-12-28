@@ -1,0 +1,214 @@
+{
+  "base": "global_ridge",
+  "pilot_commit": "5308c8bb78a4a95657d87772019e00c192eb8195",
+  "extra_epochs_fit": false,
+  "timing": {
+    "epoch_seconds": {
+      "graph_real": 204.1565147999936,
+      "graph_rewired": 207.06405500000255,
+      "no_messages": 36.25679929999751
+    },
+    "hours": {
+      "pilot": 5.727397319500001,
+      "contrasts": 4.524295455694444,
+      "map": 6.43481958825001,
+      "base": 1.1699726263981,
+      "epochs": 16.780401341249764,
+      "evaluation": 1.2306531834997076
+    },
+    "total_hours": 35.867539514592025,
+    "extra_epochs_hours": 5.593467113749921,
+    "fits_cap": true,
+    "extra_epochs_fit": false
+  },
+  "inputs_sha256": "6af17c513bf3a22ac03924a486f3dfc7255fde4cfdc368c0a5706695eb867d6f",
+  "inputs": {
+    "manifest_sha256": "389911de23e7cdab800f7e4a4994d666a5893a05d5589a031d768154a06a26a7",
+    "folds_sha256": "a0106e15afd7df73c89094e3438942431162d180af68262543434dbf3f16d729",
+    "files": {
+      "coordinates": "d3b7ff9c837ebb0316e80204d9015782d1056f73b76d94b1758afc59921a079c",
+      "sensors": "0474568a0bcf145b810971b3dea25fc181c6c470627cf7dac8bc12040ac543ca",
+      "rains": "6149e4791cb1241bf132486c3aadcdc2f937a716658b9137754d9e4f2d4edf12",
+      "rewired": "37ddfba44edf20ab3db90a34f84730ec4cf198e5e8d97bedf48648e90dcab138"
+    },
+    "without_depth": {
+      "urbanfloodbench_model_1": 12,
+      "urbanfloodbench_model_2": 0
+    },
+    "dropped_sensors": {
+      "urbanfloodbench_model_1|7": [
+        "surface_3706",
+        "surface_3708",
+        "surface_3710"
+      ],
+      "urbanfloodbench_model_1|19": [],
+      "urbanfloodbench_model_1|43": [],
+      "urbanfloodbench_model_2|7": [],
+      "urbanfloodbench_model_2|19": [],
+      "urbanfloodbench_model_2|43": []
+    },
+    "networks": {
+      "urbanfloodbench_model_1|7": {
+        "moved": {
+          "surface": 0.9997479521109011,
+          "drain": 0.8125,
+          "drain_to_surface": 1.0
+        },
+        "sensors": {
+          "0": 0,
+          "5": 5,
+          "1%": 38,
+          "10%": 371
+        },
+        "evaluated": {
+          "drain": 15,
+          "surface": 3335
+        },
+        "reach_real": {
+          "3 hops": 0.23910447761194029,
+          "36 hops": 1.0
+        },
+        "reach_rewired": {
+          "3 hops": 0.48895522388059703,
+          "36 hops": 1.0
+        }
+      },
+      "urbanfloodbench_model_1|19": {
+        "moved": {
+          "surface": 0.9997479521109011,
+          "drain": 0.8125,
+          "drain_to_surface": 0.9375
+        },
+        "sensors": {
+          "0": 0,
+          "5": 5,
+          "1%": 38,
+          "10%": 374
+        },
+        "evaluated": {
+          "drain": 15,
+          "surface": 3332
+        },
+        "reach_real": {
+          "3 hops": 0.22109351658201373,
+          "36 hops": 1.0
+        },
+        "reach_rewired": {
+          "3 hops": 0.47654616074096207,
+          "36 hops": 1.0
+        }
+      },
+      "urbanfloodbench_model_1|43": {
+        "moved": {
+          "surface": 0.9996219281663516,
+          "drain": 0.9375,
+          "drain_to_surface": 0.9375
+        },
+        "sensors": {
+          "0": 0,
+          "5": 5,
+          "1%": 38,
+          "10%": 374
+        },
+        "evaluated": {
+          "drain": 15,
+          "surface": 3332
+        },
+        "reach_real": {
+          "3 hops": 0.23812369285927695,
+          "36 hops": 1.0
+        },
+        "reach_rewired": {
+          "3 hops": 0.4950702121302659,
+          "36 hops": 1.0
+        }
+      },
+      "urbanfloodbench_model_2|7": {
+        "moved": {
+          "surface": 0.9996962332928311,
+          "drain": 0.9847715736040609,
+          "drain_to_surface": 0.9949238578680203
+        },
+        "sensors": {
+          "0": 0,
+          "5": 5,
+          "1%": 45,
+          "10%": 450
+        },
+        "evaluated": {
+          "drain": 178,
+          "surface": 3869
+        },
+        "reach_real": {
+          "3 hops": 0.2666172473437114,
+          "36 hops": 1.0
+        },
+        "reach_rewired": {
+          "3 hops": 0.5799357548801581,
+          "36 hops": 1.0
+        }
+      },
+      "urbanfloodbench_model_2|19": {
+        "moved": {
+          "surface": 0.9996962332928311,
+          "drain": 0.9746192893401016,
+          "drain_to_surface": 0.9949238578680203
+        },
+        "sensors": {
+          "0": 0,
+          "5": 5,
+          "1%": 45,
+          "10%": 450
+        },
+        "evaluated": {
+          "drain": 178,
+          "surface": 3869
+        },
+        "reach_real": {
+          "3 hops": 0.25920434890042005,
+          "36 hops": 1.0
+        },
+        "reach_rewired": {
+          "3 hops": 0.5824067210279219,
+          "36 hops": 1.0
+        }
+      },
+      "urbanfloodbench_model_2|43": {
+        "moved": {
+          "surface": 0.9997974888618874,
+          "drain": 1.0,
+          "drain_to_surface": 0.9949238578680203
+        },
+        "sensors": {
+          "0": 0,
+          "5": 5,
+          "1%": 45,
+          "10%": 450
+        },
+        "evaluated": {
+          "drain": 178,
+          "surface": 3869
+        },
+        "reach_real": {
+          "3 hops": 0.27551272547566097,
+          "36 hops": 1.0
+        },
+        "reach_rewired": {
+          "3 hops": 0.58117123795404,
+          "36 hops": 1.0
+        }
+      }
+    }
+  },
+  "code_sha256": {
+    "matched": "ce8062669edc8100cf32b5721545c307e02baac9316a535d60021afd55366bfa",
+    "matched_simple": "4f292ed674a9756879353ebde4544e241d374e80dd08cdaaa45e5065c4e6f8a2",
+    "sparse": "81ab6fc7c11fc83b5886a0e899ba395ccb1f6c0e884717094178141f064cbd9b",
+    "hybrid": "d11ea22afd5628c5ec885127c2fe3f27401e3d5e28d146d65e4b12285a2a25cc",
+    "data": "1f63b5ca15ad05ff3509047c66b29bc40512cb3a48511d46d86aba8949966454",
+    "matched_graph": "e03439d4499a914b8d4ff642b0b2ad5f190297a7f2a7da4eddb7045c5254cdbc",
+    "models": "f5876a239a35b7338dcfa22bf7f50328d532b1980355c51ac96e4f9f61eaf0d1",
+    "experiment": "c37963f449b8a8cb925c4be39a17e41f3a3aea8f9d51829fd01e5bf4544345d8",
+    "matched_run": "228854bb1e3bba6c80ce8fd1abb2984d9fe4ff588279418546e5ccc32182dfc0"
+  }
+}

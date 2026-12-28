@@ -1,0 +1,10 @@
+﻿,Eastbourne,Fehraltorf,Odense,Milan (rivers)
+Monitored,Sewers,Sewers,Sewers,Urban rivers
+Training,Jul 2024 to Jun 2025,Jan 2019 to Dec 2020,May 2015 to Dec 2018,Jan 2019 to Dec 2021
+Test,Jul 2025 to Apr 2026,Jan 2021 to Dec 2021,Jan 2019 to Oct 2020,Jan 2022 to Dec 2024
+Level gauges,73,11,5,5
+Level gauges that still report in the test,10,10,4,4
+Rain gauges,12,10,2,10
+Pipe network used,yes,yes,no,no
+Rain events in training,43,105,163,94
+Rain events in the test (evaluated),43 (42),49 (49),84 (83),87 (87)

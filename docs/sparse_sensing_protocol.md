@@ -1,5 +1,8 @@
 # Protocolo proposto: previsão onde não há sensor
 
+> **Não executar.** Desenho substituído em 22/12/2026, antes de qualquer treino, por
+> [matched_information_protocol.md](matched_information_protocol.md). Mantido como registro.
+
 Rascunho de 22/12/2026. **Nenhum treino foi iniciado e nenhum escore foi calculado.**
 Precisa ser aprovado e commitado antes do primeiro treino. Mudança posterior vira
 emenda, com data e motivo, escrita antes de ver os novos erros. Não altera a
