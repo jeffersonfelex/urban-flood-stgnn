@@ -379,8 +379,9 @@ def test_warning_limit_comes_from_training_and_repairs_low_forecasts():
     tuned = alert.tune(truth, low, limit)
     assert 93 <= alert.GRID[tuned["tuned"]] <= 96
     assert alert.GRID[tuned["sensitive"]] >= alert.GRID[tuned["tuned"]]  # recall is above 80%
-    test = dict(truth=truth[::-1], event=event)
-    found = alert.judge(dict(truth=truth), test, dict(x=(low, low[::-1])), np.arange(30), limit)
+    test = dict(truth=truth[::-1], event=event, limit=limit, week=np.arange(30))
+    own = np.vstack([truth[:1], truth[:-1]])  # one step late: never before the first high level
+    found = alert.judge(truth, test, {"x": (low, low[::-1]), alert.OWN: (own, own[::-1])})
     assert found["x"]["current"]["recall"] < 0.2 < 0.8 < found["x"]["tuned"]["recall"]
     assert found["x"]["gain"]["reading"] == "better"
     # The same forecast above the same limit cannot look better.
@@ -394,6 +395,37 @@ def test_warnings_are_counted_by_hand():
     event, high, known = np.array([0, 0, 0, 1, 1, 1]), truth > 5, np.isfinite(truth)
     assert alert.counts(high, warned, known, event).tolist() == [[1, 2, 2], [0, 1, 1]]
     # Gauge 0 of event 0 is warned before its first high level; gauge 1 only afterwards.
-    assert alert.by_event(high, warned, known, event) == dict(
-        with_high=3, warned_in_time=2, without_high=1, false=0
+    assert alert.by_event(high, warned, known, event).tolist() == [[2, 1, 0, 0], [1, 1, 1, 0]]
+
+
+def test_older_years_are_opened_once_with_the_frozen_variants(folder, tmp_path, monkeypatch):
+    monkeypatch.setattr(measured, "committed", lambda *more: "fake")
+    monkeypatch.setattr(measured, "CHOICE", tmp_path / "choice.json")
+    monkeypatch.setattr(alert, "OPENED", tmp_path / "opened.txt")
+    monkeypatch.setattr(alert, "EARLIER", {"old": ("bellinge", measured.SPLIT["bellinge"])})
+    monkeypatch.setattr(measured, "SPLIT", dict(measured.SPLIT))
+    variants = dict(
+        linear=[True, 100.0], kernel=[True, 0.5, 1.0], trees=["correlation", 3, 5], network=[4]
     )
+    families = {k: dict(variant=v) for k, v in variants.items()}
+    choice = dict(bellinge=dict(both=dict(chosen="mean", families=families)))
+    measured.CHOICE.write_text(json.dumps(choice), encoding="utf-8")
+    data, run = tmp_path / "data", tmp_path / "run"
+    data.mkdir()
+    (data / "old.npz").write_bytes((folder / "bellinge.npz").read_bytes())
+    alert.main(["confirm", str(data), str(run), "--device", "cpu"])
+    found = json.loads((run / "alert_confirmation.json").read_text("utf-8"))["cities"]["old"]
+    assert set(found["models"]) == {"mean", "linear", alert.OWN}
+    assert set(found["error"]) == {*measured.AVERAGED, "mean", alert.OWN}
+    assert found["events"]["test"] == found["models"]["mean"]["gain"]["events"]
+    assert "notice_against_own" in found["models"]["mean"]
+    with np.load(run / "alert_old.npz") as file:
+        rows = measured.make_rows(measured.load(data, "old", test=True))
+        assert file["mean|before"].shape == (rows.training.sum(), 5)
+        assert file["mean|after"].shape == ((~rows.training).sum(), 5)
+        # The linear forecasts are those of the study itself, gauge by gauge.
+        fit = Fit(rows, rows.training, ~rows.training, "both", (0, 1, 2))
+        (alone,) = measured.linear(fit, [Task(np.arange(4), np.array([4]))], [(True, 100.0)])
+        assert np.allclose(file["linear|after"][:, 4], alone[0, :, 0, measured.MAIN])
+    with pytest.raises(SystemExit, match="already opened"):
+        alert.main(["confirm", str(data), str(run), "--device", "cpu"])

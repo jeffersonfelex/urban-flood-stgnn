@@ -1,8 +1,9 @@
 """Measured sewer and stream levels of four cities, on one causal 15-minute grid.
 
-    python scripts/convert_measured_levels.py CITY SOURCE_FOLDER OUTPUT.npz
+    python scripts/convert_measured_levels.py CITY SOURCE_FOLDER OUTPUT.npz [START STOP]
 
-CITY is blue_heart, bellinge, uwo or lombardia. Every output has the same arrays
+CITY is blue_heart, bellinge, uwo or lombardia. START and STOP are dates that replace the period
+of bellinge or lombardia. Every output has the same arrays
 (T steps, G level gauges, P rain gauges):
 
 - seconds [T]          end of the step, seconds since 1970 in UTC
@@ -49,6 +50,7 @@ class Grid:
     def __init__(self, start: str, stop: str):
         self.start = int(np.datetime64(start, "s").astype(np.int64))
         self.steps = (int(np.datetime64(stop, "s").astype(np.int64)) - self.start) // STEP
+        self.dates = start, str(np.datetime64(stop, "D") + 1)  # a day more: the clocks differ
 
     def ends(self) -> np.ndarray:
         return self.start + STEP * np.arange(1, self.steps + 1)
@@ -84,14 +86,18 @@ def utc(texts) -> np.ndarray:
     return seconds
 
 
-def columns(path: Path, names=None, since: str = "", delimiter: str = ",") -> list[list[str]]:
-    """Columns of a text table whose first requested column is a time from `since` on."""
+def columns(
+    path: Path, names=None, since: str = "", until: str = "~", delimiter: str = ","
+) -> list[list[str]]:
+    """Columns of a text table whose first requested column is a time in [since, until)."""
     with path.open(encoding="utf-8-sig", newline="") as f:
         rows = csv.reader(f, delimiter=delimiter)
         header = next(rows)
         pick = [header.index(n) for n in names] if names else range(len(header))
         found = [
-            [r[i] for i in pick] for r in rows if len(r) == len(header) and r[pick[0]] >= since
+            [r[i] for i in pick]
+            for r in rows
+            if len(r) == len(header) and since <= r[pick[0]] < until
         ]
     return [list(c) for c in zip(*found)] or [[] for _ in pick]
 
@@ -188,11 +194,11 @@ BELLINGE = {  # one series per structure, from the files that cover the period
 BELLINGE_RAIN = {"5425": (579858.0, 6134248.0), "5427": (587029.0, 6136264.0)}
 
 
-def bellinge_file(source: Path, name: str):
+def bellinge_file(source: Path, dates: tuple[str, str], name: str):
     """Minute means: the one labelled 10:00 is complete at 10:01. Metres to millimetres."""
     fields = ("time", "raw_value", "value_no_errors", "stamp", "outbound")
     path = source / f"x/2_cleaned_data/2_cleaned_data/{name}_proc_v6.csv"
-    t, raw, good, stamp, outside = columns(path, fields, PERIOD["bellinge"][0])
+    t, raw, good, stamp, outside = columns(path, fields, *dates)
     value = 1000 * numbers(raw)  # depth; the source adds another zero to it in each file
     value[(np.array(stamp) == "True") | (np.array(outside) == "True")] = np.nan
     return utc(t) + 60, value, np.array([g == "" for g in good])
@@ -233,7 +239,7 @@ def bellinge_rain(source: Path, grid: Grid, station: str) -> np.ndarray:
 def bellinge(source: Path, grid: Grid) -> dict:
     files = [f for names in BELLINGE.values() for f in names]
     with ProcessPoolExecutor(2) as pool:  # a file takes about 2 GB of memory
-        read = dict(zip(files, pool.map(partial(bellinge_file, source), files)))
+        read = dict(zip(files, pool.map(partial(bellinge_file, source, grid.dates), files)))
     levels = [
         grid.last(*(np.concatenate(part) for part in zip(*(read[f] for f in names))))
         for names in BELLINGE.values()
@@ -260,10 +266,10 @@ def bellinge(source: Path, grid: Grid) -> dict:
 # Milan and its rivers (ARPA Lombardia, Italy) -------------------------------------------
 
 
-def lombardia_series(source: Path, kind: str, sensor: str):
+def lombardia_series(source: Path, dates: tuple[str, str], kind: str, sensor: str):
     """Taken as standard time, one hour ahead of UTC; levels and rain share the clock."""
     parts = [
-        columns(path, ("data", "valore", "stato"), PERIOD["lombardia"][0])
+        columns(path, ("data", "valore", "stato"), *dates)
         for path in sorted((source / kind).glob(f"{kind}_{sensor}_*.csv"))
     ]
     t, value, state = (sum(column, []) for column in zip(*parts))
@@ -278,7 +284,7 @@ def lombardia(source: Path, grid: Grid) -> dict:
         for sensor in sorted(
             {p.name.split("_")[1] for p in (source / kind).glob("*.csv")}, key=int
         ):
-            t, value, state = lombardia_series(source, kind, sensor)
+            t, value, state = lombardia_series(source, grid.dates, kind, sensor)
             if not len(t) or np.median(np.diff(np.sort(t))) > 600:
                 continue  # no record in the period, or hourly totals
             if kind == "nivel":
@@ -393,14 +399,17 @@ def main(argv: list[str]) -> None:
     city, source, output = argv[0], Path(argv[1]), Path(argv[2])
     if output.exists():
         raise SystemExit(f"{output} already exists")
-    grid = Grid(*PERIOD[city])
+    period = argv[3:5] or PERIOD[city]
+    if argv[3:] and city not in ("bellinge", "lombardia"):
+        raise SystemExit(f"{city} has a fixed period")
+    grid = Grid(*period)
     arrays = CITIES[city](source, grid)
     arrays["seconds"] = grid.ends()
     np.savez(output, **arrays)
     level, suspect, rain = (arrays[k] for k in ("level_mm", "suspect", "rain_mm"))
     record = dict(
         city=city,
-        period=PERIOD[city],
+        period=period,
         sha256=hashlib.sha256(output.read_bytes()).hexdigest(),
         steps=grid.steps,
         gauges=level.shape[1],

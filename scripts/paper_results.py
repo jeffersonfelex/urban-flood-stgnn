@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import runpy
 from pathlib import Path
@@ -280,6 +281,7 @@ def measured_tables(out: Path) -> None:
 
 
 def pyplot():
+    os.environ.setdefault("SOURCE_DATE_EPOCH", "1798416000")  # the same PDF on every run
     import matplotlib
 
     matplotlib.use("Agg")
@@ -302,8 +304,7 @@ def pyplot():
 
 def save(fig, out: Path, name: str) -> None:
     for kind in ("pdf", "png"):
-        meta = {"CreationDate": None} if kind == "pdf" else {}
-        fig.savefig(out / f"{name}.{kind}", dpi=300, metadata=meta)
+        fig.savefig(out / f"{name}.{kind}", dpi=300)
 
 
 def value_figure(out: Path) -> None:

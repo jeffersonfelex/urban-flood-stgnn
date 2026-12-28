@@ -44,3 +44,44 @@ A pergunta é se um limite de aviso próprio, tirado só do treino, melhora o av
 - Um limite mais baixo sempre acerta mais níveis altos e também dá mais avisos falsos. O CSI pesa os dois. Um recall maior
   sozinho não é melhora.
 - O resultado é registrado como sair, mesmo que seja negativo.
+
+## Confirmação em anos anteriores
+
+**Regras de 28/12/2026, escritas depois do resultado exploratório das quatro cidades e antes de ajustar qualquer modelo nos
+anos abaixo.** São dados que nenhum treino, escolha ou teste usou.
+
+| Lugar | Treino | Teste | Medidores | Eventos no treino | Eventos no teste |
+|---|---|---|---:|---:|---:|
+| Odense, esgoto | 01/08/2010 a 31/12/2012 | 01/01/2013 a 10/05/2015 | 5 | 126 | 100 |
+| Milão, rios | 01/07/2014 a 31/12/2016 | 01/01/2017 a 31/12/2018 | 5 | 65 | 45 |
+
+- **Dados.** Mesmo programa de conversão, mesmas regras de eventos e de medidores, com estas datas. Em Odense o período
+  termina em 10/05/2015 porque no dia seguinte um cano e um sensor foram trocados. Em Milão começa quando o quinto
+  medidor já existe em quase todo o treino.
+- **Modelos.** Os quatro da média (`linear`, `kernel`, `trees` e `network`), com as variantes já congeladas em
+  `real_data_choice.json` para a mesma cidade, ajustados de novo no treino antigo. Nada é escolhido aqui, a não ser `q`,
+  pela mesma regra e só no treino.
+- **Comparação principal:** a mesma, CSI do aviso ajustado menos CSI do atual, com a média dos quatro modelos.
+  - **Confirma no esgoto:** Odense "melhora".
+  - **Não confirma:** qualquer outra leitura em Odense.
+  - Em Milão o resultado exploratório foi "sem conclusão". Ele é relatado ao lado e não decide a confirmação.
+- **Comparação secundária:** entre os pares de evento e medidor com nível alto, a parte avisada ao menos 30 min antes do
+  primeiro momento alto, com a média dos quatro modelos, menos a mesma parte com a última leitura do próprio medidor. Os
+  dois com limite ajustado no treino. Mesmo intervalo e mesmas leituras. Os avisos falsos dos dois são relatados ao lado:
+  sem eles, a comparação não diz nada.
+- **Descritivo:** o erro (RMSE em desvios-padrão do treino) da média, do `linear` e da última leitura, para mostrar se os
+  modelos funcionam nesses anos.
+- O programa (`measured_alert confirm`) abre os anos uma vez e deixa a marca `alert_confirmation_opened.txt`. Se parar antes
+  de gravar o resultado, a falha é registrada aqui, a causa é corrigida sem mudar as regras, e só então a marca é apagada.
+
+**O que já foi visto destes anos**, sem calcular erro: em Odense, a cobertura por ano, a distribuição geral dos valores
+brutos de todos os anos e, só no treino, a relação entre chuva e nível, para conferir o relógio (o atraso é de 5 a 15 min no
+verão e de 10 a 35 no inverno, sem o salto de uma hora que o horário de verão deixaria). Em Milão, a cobertura e o mínimo, a
+mediana e o máximo dos arquivos. Nos dois, o número de eventos do teste, contado pela chuva.
+
+**Limites.** São outros anos dos mesmos lugares, não outra cidade, e os medidores são quase os mesmos. As variantes dos modelos
+foram escolhidas em anos posteriores. O esgoto depende de um lugar só, com cinco medidores, dos quais dois ficam em poços de
+bombas, onde o nível sobe e desce com a bomba.
+
+**Acréscimo nas quatro cidades, em 28/12/2026, depois do primeiro resultado.** A última leitura do próprio medidor só tinha
+entrado com o limite atual. Para a comparação secundária ser justa, ela passa pelo mesmo ajuste também ali. É descritivo.
