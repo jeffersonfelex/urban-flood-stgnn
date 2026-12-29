@@ -175,7 +175,7 @@ pygments==2.21.0
     #   ipython
     #   ipython-pygments-lexers
     #   pytest
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via
     #   matplotlib
     #   torch-geometric
