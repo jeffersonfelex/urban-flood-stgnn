@@ -223,9 +223,9 @@ sympy==1.14.0
     # via torch
 threadpoolctl==3.8.0
     # via scikit-learn
-torch==2.14.1 ; sys_platform == 'darwin'
+torch==2.16.0+cpu ; sys_platform == 'darwin'
     # via urban-flood-stgnn
-torch==2.14.1+cpu ; sys_platform != 'darwin'
+torch==2.16.0+cpu ; sys_platform != 'darwin'
     # via urban-flood-stgnn
 torch-geometric==2.8.1
     # via urban-flood-stgnn
