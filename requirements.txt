@@ -233,7 +233,7 @@ tornado==6.6.1
     # via
     #   ipykernel
     #   jupyter-client
-tqdm==4.70.1
+tqdm==4.70.2
     # via torch-geometric
 traitlets==5.16.1
     # via
